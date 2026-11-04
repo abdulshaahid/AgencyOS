@@ -7,12 +7,13 @@ import {
   Search,
   Filter,
   Plus,
-  ArrowUpDown,
-  Mail,
-  Phone,
-  Briefcase,
-  ExternalLink,
-  ChevronRight,
+  Table,
+  FolderKanban,
+  List,
+  ChevronDown,
+  Edit2,
+  Trash2,
+  MoreHorizontal,
 } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { Role, EmploymentStatus } from "@prisma/client";
@@ -36,9 +37,11 @@ export function EmployeeList({
   const [departmentFilter, setDepartmentFilter] = useState("ALL");
   const [roleFilter, setRoleFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
-  const [showAddModal, setShowAddModal] = useState(false);
+  const [viewMode, setViewMode] = useState<"table" | "board" | "list">("table");
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-  // Form states
+  // Add Employee Modal
+  const [showAddModal, setShowAddModal] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -47,7 +50,7 @@ export function EmployeeList({
   const [role, setRole] = useState<Role>(Role.EMPLOYEE);
   const [employmentStatus, setEmploymentStatus] = useState<EmploymentStatus>(EmploymentStatus.FULL_TIME);
   const [reportingManagerId, setReportingManagerId] = useState("");
-  const [hourlyRate, setHourlyRate] = useState("50");
+  const [hourlyRate, setHourlyRate] = useState("65");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -66,6 +69,12 @@ export function EmployeeList({
       return matchSearch && matchDept && matchRole && matchStatus;
     });
   }, [employees, search, departmentFilter, roleFilter, statusFilter]);
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+    );
+  };
 
   const handleCreateEmployee = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,181 +104,252 @@ export function EmployeeList({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Page Title & Add Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#202020] dark:text-neutral-100">
-            Employees & Team Directory
+    <div className="space-y-6 max-w-7xl">
+      {/* Title Header (from Image 4: "User management 74") */}
+      <div>
+        <div className="flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold tracking-tight text-white">
+            User management
           </h1>
-          <p className="text-xs text-[#888888] mt-1">
-            Company personnel, departmental assignments, and reporting hierarchies.
-          </p>
+          <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-white/[0.08] text-[#a1a1aa] font-medium">
+            {filteredEmployees.length}
+          </span>
         </div>
-
-        {isAdmin && (
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#202020] dark:bg-white text-white dark:text-[#202020] text-xs font-medium hover:opacity-90 transition-opacity shadow-xs"
-          >
-            <Plus size={14} />
-            <span>Add Employee</span>
-          </button>
-        )}
+        <p className="text-xs text-[#71717a] mt-1">
+          Manage your team members and their account permissions here.
+        </p>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-3 rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-[#FAFAF9] dark:bg-[#1E1E1E]">
-        <div className="relative flex-1">
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name, email, designation, or ID..."
-            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-md border border-[#EAEAEA] dark:border-[#333333] bg-white dark:bg-[#191919] focus:outline-none focus:border-[#202020] dark:focus:border-white transition-colors"
-          />
-          <Search className="absolute left-2.5 top-2 text-[#888888]" size={14} />
+      {/* Control Bar 1: Views & Search (from Image 4) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        {/* View Switcher Pills: Table | Board | List */}
+        <div className="flex items-center bg-[#141416] p-1 rounded-lg border border-white/[0.04] text-xs">
+          <button
+            onClick={() => setViewMode("table")}
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-md transition-colors ${
+              viewMode === "table"
+                ? "bg-[#222226] text-white font-medium"
+                : "text-[#71717a] hover:text-white"
+            }`}
+          >
+            <Table size={13} />
+            <span>Table</span>
+          </button>
+          <button
+            onClick={() => setViewMode("board")}
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-md transition-colors ${
+              viewMode === "board"
+                ? "bg-[#222226] text-white font-medium"
+                : "text-[#71717a] hover:text-white"
+            }`}
+          >
+            <FolderKanban size={13} />
+            <span>Board</span>
+          </button>
+          <button
+            onClick={() => setViewMode("list")}
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-md transition-colors ${
+              viewMode === "list"
+                ? "bg-[#222226] text-white font-medium"
+                : "text-[#71717a] hover:text-white"
+            }`}
+          >
+            <List size={13} />
+            <span>List</span>
+          </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Department Filter */}
+        {/* Right Search Input */}
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search"
+              className="w-48 sm:w-64 pl-8 pr-3 py-1.5 text-xs rounded-lg bg-[#141416] border border-white/[0.04] text-white focus:outline-none placeholder:text-[#52525b]"
+            />
+            <Search size={13} className="absolute left-2.5 top-2 text-[#71717a]" />
+          </div>
+
+          {isAdmin && (
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-black text-xs font-medium hover:bg-neutral-200 transition-colors shadow-xs"
+            >
+              <Plus size={13} />
+              <span>Add Member</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Control Bar 2: Filters Row (from Image 4: Role v, 2F Auth v, + Add filter) */}
+      <div className="flex items-center gap-2 flex-wrap text-xs">
+        {/* Role Filter */}
+        <div className="relative">
+          <select
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value)}
+            className="appearance-none pl-3 pr-7 py-1 rounded-lg bg-[#141416] border border-white/[0.04] text-xs text-[#a1a1aa] hover:text-white focus:outline-none cursor-pointer"
+          >
+            <option value="ALL">Role: All</option>
+            <option value="ADMIN">Role: Admin</option>
+            <option value="MANAGER">Role: Manager</option>
+            <option value="EMPLOYEE">Role: Employee</option>
+          </select>
+          <ChevronDown size={12} className="absolute right-2 top-2 text-[#71717a] pointer-events-none" />
+        </div>
+
+        {/* Department Filter */}
+        <div className="relative">
           <select
             value={departmentFilter}
             onChange={(e) => setDepartmentFilter(e.target.value)}
-            className="px-2.5 py-1.5 text-xs rounded-md border border-[#EAEAEA] dark:border-[#333333] bg-white dark:bg-[#191919] text-neutral-700 dark:text-neutral-300 focus:outline-none"
+            className="appearance-none pl-3 pr-7 py-1 rounded-lg bg-[#141416] border border-white/[0.04] text-xs text-[#a1a1aa] hover:text-white focus:outline-none cursor-pointer"
           >
-            <option value="ALL">All Departments</option>
+            <option value="ALL">Department: All</option>
             {departments.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
               </option>
             ))}
           </select>
+          <ChevronDown size={12} className="absolute right-2 top-2 text-[#71717a] pointer-events-none" />
+        </div>
 
-          {/* Role Filter */}
-          <select
-            value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value)}
-            className="px-2.5 py-1.5 text-xs rounded-md border border-[#EAEAEA] dark:border-[#333333] bg-white dark:bg-[#191919] text-neutral-700 dark:text-neutral-300 focus:outline-none"
-          >
-            <option value="ALL">All Roles</option>
-            <option value="ADMIN">Admin</option>
-            <option value="MANAGER">Manager</option>
-            <option value="EMPLOYEE">Employee</option>
-          </select>
-
-          {/* Status Filter */}
+        {/* Status Filter */}
+        <div className="relative">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-2.5 py-1.5 text-xs rounded-md border border-[#EAEAEA] dark:border-[#333333] bg-white dark:bg-[#191919] text-neutral-700 dark:text-neutral-300 focus:outline-none"
+            className="appearance-none pl-3 pr-7 py-1 rounded-lg bg-[#141416] border border-white/[0.04] text-xs text-[#a1a1aa] hover:text-white focus:outline-none cursor-pointer"
           >
-            <option value="ALL">All Statuses</option>
+            <option value="ALL">Status: All</option>
             <option value="FULL_TIME">Full Time</option>
             <option value="PART_TIME">Part Time</option>
             <option value="CONTRACT">Contract</option>
             <option value="INTERN">Intern</option>
           </select>
+          <ChevronDown size={12} className="absolute right-2 top-2 text-[#71717a] pointer-events-none" />
         </div>
+
+        <button className="px-2.5 py-1 text-xs text-[#71717a] hover:text-white transition-colors">
+          + Add filter
+        </button>
       </div>
 
-      {/* Notion-style Database Table */}
-      <div className="rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-white dark:bg-[#1E1E1E] overflow-hidden">
+      {/* Production-Level Borderless Table (Recreated from Image 4) */}
+      <div className="rounded-xl bg-[#141416] border border-white/[0.04] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="bg-[#FAFAF9] dark:bg-[#171717] text-[#888888] uppercase tracking-wider text-[10px] border-b border-[#EAEAEA] dark:border-[#303030]">
+            <thead className="text-[#71717a] text-[11px] border-b border-white/[0.04]">
               <tr>
-                <th className="py-2.5 px-4 font-medium">Employee</th>
-                <th className="py-2.5 px-3 font-medium">Employee ID</th>
-                <th className="py-2.5 px-3 font-medium">Department</th>
-                <th className="py-2.5 px-3 font-medium">Designation</th>
-                <th className="py-2.5 px-3 font-medium">Role</th>
-                <th className="py-2.5 px-3 font-medium">Reporting To</th>
-                <th className="py-2.5 px-3 font-medium">Status</th>
-                <th className="py-2.5 px-4 font-medium text-right">Actions</th>
+                <th className="py-3 px-3 w-8">
+                  <input
+                    type="checkbox"
+                    checked={
+                      selectedIds.length > 0 &&
+                      selectedIds.length === filteredEmployees.length
+                    }
+                    onChange={() => {
+                      if (selectedIds.length === filteredEmployees.length) {
+                        setSelectedIds([]);
+                      } else {
+                        setSelectedIds(filteredEmployees.map((e) => e.id));
+                      }
+                    }}
+                    className="rounded-xs bg-[#222226] border-0 text-white cursor-pointer"
+                  />
+                </th>
+                <th className="py-3 px-3 font-normal">Full name</th>
+                <th className="py-3 px-3 font-normal">@ Email</th>
+                <th className="py-3 px-3 font-normal">Role</th>
+                <th className="py-3 px-3 font-normal">Status</th>
+                <th className="py-3 px-4 font-normal text-right">Joined</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EAEAEA]/80 dark:divide-[#303030]/80">
+            <tbody className="divide-y divide-white/[0.02]">
               {filteredEmployees.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-xs text-[#888888]">
-                    No employees found matching the filters.
+                  <td colSpan={6} className="py-8 text-center text-xs text-[#71717a]">
+                    No members found matching the filter.
                   </td>
                 </tr>
               ) : (
-                filteredEmployees.map((emp) => (
-                  <tr
-                    key={emp.id}
-                    className="hover:bg-black/2 dark:hover:bg-white/2 transition-colors group"
-                  >
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-full overflow-hidden bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center font-bold text-xs flex-shrink-0">
-                          {emp.user.avatar ? (
-                            <img src={emp.user.avatar} alt={emp.user.name} className="w-full h-full object-cover" />
-                          ) : (
-                            emp.user.name.charAt(0)
-                          )}
-                        </div>
-                        <div>
-                          <Link
-                            href={`/employees/${emp.id}`}
-                            className="font-semibold text-[#202020] dark:text-neutral-100 hover:text-[#2CCB8F] transition-colors"
-                          >
+                filteredEmployees.map((emp) => {
+                  const isSelected = selectedIds.includes(emp.id);
+                  const isActive = emp.user.status === "ACTIVE";
+
+                  return (
+                    <tr
+                      key={emp.id}
+                      className={`transition-colors ${
+                        isSelected ? "bg-white/[0.02]" : "hover:bg-white/[0.015]"
+                      }`}
+                    >
+                      <td className="py-3 px-3">
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => toggleSelect(emp.id)}
+                          className="rounded-xs bg-[#222226] border-0 text-white cursor-pointer"
+                        />
+                      </td>
+
+                      <td className="py-3 px-3">
+                        <Link
+                          href={`/employees/${emp.id}`}
+                          className="flex items-center gap-2.5 group"
+                        >
+                          <div className="w-7 h-7 rounded-full overflow-hidden bg-[#222226] flex items-center justify-center font-bold text-xs text-white flex-shrink-0">
+                            {emp.user.avatar ? (
+                              <img
+                                src={emp.user.avatar}
+                                alt={emp.user.name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              emp.user.name.charAt(0)
+                            )}
+                          </div>
+                          <span className="font-medium text-white group-hover:text-[#34d399] transition-colors">
                             {emp.user.name}
-                          </Link>
-                          <div className="text-[11px] text-[#888888]">{emp.user.email}</div>
-                        </div>
-                      </div>
-                    </td>
+                          </span>
+                        </Link>
+                      </td>
 
-                    <td className="py-3 px-3 font-mono text-[#888888]">
-                      {emp.employeeId}
-                    </td>
+                      <td className="py-3 px-3 text-[#a1a1aa] font-mono">
+                        {emp.user.email}
+                      </td>
 
-                    <td className="py-3 px-3 text-[#202020] dark:text-neutral-200">
-                      {emp.department?.name || "Unassigned"}
-                    </td>
+                      <td className="py-3 px-3 text-white">
+                        {emp.designation}
+                      </td>
 
-                    <td className="py-3 px-3 text-[#202020] dark:text-neutral-200">
-                      {emp.designation}
-                    </td>
+                      <td className="py-3 px-3">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                            isActive
+                              ? "bg-[#34d399]/10 text-[#34d399]"
+                              : "bg-[#f87171]/10 text-[#f87171]"
+                          }`}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              isActive ? "bg-[#34d399]" : "bg-[#f87171]"
+                            }`}
+                          />
+                          <span>{isActive ? "Active" : "Inactive"}</span>
+                        </span>
+                      </td>
 
-                    <td className="py-3 px-3">
-                      <span
-                        className={`text-[9px] uppercase px-1.5 py-0.5 rounded font-semibold ${
-                          emp.user.role === Role.ADMIN
-                            ? "bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300"
-                            : emp.user.role === Role.MANAGER
-                            ? "bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300"
-                            : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-                        }`}
-                      >
-                        {emp.user.role}
-                      </span>
-                    </td>
-
-                    <td className="py-3 px-3 text-[#888888]">
-                      {emp.reportingManager?.user?.name || "—"}
-                    </td>
-
-                    <td className="py-3 px-3">
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#FAFAF9] dark:bg-[#252525] border border-[#EAEAEA] dark:border-[#333333] text-neutral-600 dark:text-neutral-300">
-                        {emp.employmentStatus.replace("_", " ")}
-                      </span>
-                    </td>
-
-                    <td className="py-3 px-4 text-right">
-                      <Link
-                        href={`/employees/${emp.id}`}
-                        className="inline-flex items-center gap-1 text-[11px] text-[#888888] hover:text-[#202020] dark:hover:text-white"
-                      >
-                        <span>Profile</span>
-                        <ChevronRight size={12} />
-                      </Link>
-                    </td>
-                  </tr>
-                ))
+                      <td className="py-3 px-4 text-right text-[#71717a] font-mono">
+                        {formatDate(emp.joiningDate, "dd MMM yyyy")}
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -278,17 +358,17 @@ export function EmployeeList({
 
       {/* Add Employee Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg bg-white dark:bg-[#202020] rounded-xl border border-[#EAEAEA] dark:border-[#303030] shadow-2xl p-6 max-h-[90vh] overflow-y-auto">
-            <h2 className="text-base font-semibold text-[#202020] dark:text-neutral-100 mb-1">
-              Add New Employee
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="w-full max-w-lg bg-[#18181b] rounded-2xl border border-white/[0.08] shadow-2xl p-6 text-xs text-white max-h-[90vh] overflow-y-auto">
+            <h2 className="text-base font-semibold text-white mb-1">
+              Add New Team Member
             </h2>
-            <p className="text-xs text-[#888888] mb-4">
-              Create an employee account. A unique employee ID will be generated automatically.
+            <p className="text-xs text-[#71717a] mb-4">
+              Create an account with role-based access. Employee ID is auto-assigned.
             </p>
 
             {error && (
-              <div className="p-2.5 rounded-md bg-red-50 text-red-700 border border-red-200 text-xs mb-3">
+              <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-xs text-rose-400 mb-3">
                 {error}
               </div>
             )}
@@ -296,7 +376,7 @@ export function EmployeeList({
             <form onSubmit={handleCreateEmployee} className="space-y-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                  <label className="block text-xs font-medium text-[#a1a1aa] mb-1">
                     Full Name *
                   </label>
                   <input
@@ -304,13 +384,13 @@ export function EmployeeList({
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Jessica Taylor"
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
+                    placeholder="e.g. Liam Smith"
+                    className="w-full px-3 py-2 rounded-lg bg-[#141416] border border-white/[0.06] text-white focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                  <label className="block text-xs font-medium text-[#a1a1aa] mb-1">
                     Work Email *
                   </label>
                   <input
@@ -319,51 +399,36 @@ export function EmployeeList({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@agencyos.internal"
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-lg bg-[#141416] border border-white/[0.06] text-white focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                    Phone Number
-                  </label>
-                  <input
-                    type="text"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+1 (555) 000-0000"
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                    Designation *
+                  <label className="block text-xs font-medium text-[#a1a1aa] mb-1">
+                    Role / Title *
                   </label>
                   <input
                     type="text"
                     required
                     value={designation}
                     onChange={(e) => setDesignation(e.target.value)}
-                    placeholder="e.g. Cloud Architect"
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
+                    placeholder="e.g. Product Owner"
+                    className="w-full px-3 py-2 rounded-lg bg-[#141416] border border-white/[0.06] text-white focus:outline-none"
                   />
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                  <label className="block text-xs font-medium text-[#a1a1aa] mb-1">
                     Department
                   </label>
                   <select
                     value={departmentId}
                     onChange={(e) => setDepartmentId(e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-lg bg-[#141416] border border-white/[0.06] text-white focus:outline-none"
                   >
-                    <option value="">-- Select Department --</option>
+                    <option value="">-- Unassigned --</option>
                     {departments.map((d) => (
                       <option key={d.id} value={d.id}>
                         {d.name}
@@ -371,32 +436,32 @@ export function EmployeeList({
                     ))}
                   </select>
                 </div>
+              </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                    Role
+                  <label className="block text-xs font-medium text-[#a1a1aa] mb-1">
+                    Access Permission Level
                   </label>
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value as Role)}
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-lg bg-[#141416] border border-white/[0.06] text-white focus:outline-none"
                   >
                     <option value={Role.EMPLOYEE}>Employee</option>
                     <option value={Role.MANAGER}>Manager</option>
                     <option value={Role.ADMIN}>Administrator</option>
                   </select>
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                  <label className="block text-xs font-medium text-[#a1a1aa] mb-1">
                     Employment Type
                   </label>
                   <select
                     value={employmentStatus}
                     onChange={(e) => setEmploymentStatus(e.target.value as EmploymentStatus)}
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-lg bg-[#141416] border border-white/[0.06] text-white focus:outline-none"
                   >
                     <option value={EmploymentStatus.FULL_TIME}>Full Time</option>
                     <option value={EmploymentStatus.PART_TIME}>Part Time</option>
@@ -404,44 +469,22 @@ export function EmployeeList({
                     <option value={EmploymentStatus.INTERN}>Intern</option>
                   </select>
                 </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                    Reporting Manager
-                  </label>
-                  <select
-                    value={reportingManagerId}
-                    onChange={(e) => setReportingManagerId(e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
-                  >
-                    <option value="">-- None / Direct to Founder --</option>
-                    {managers.map((m) => (
-                      <option key={m.id} value={m.employeeProfile?.id}>
-                        {m.name} ({m.role})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="p-2.5 rounded-lg bg-[#FAFAF9] dark:bg-[#191919] border border-[#EAEAEA] dark:border-[#333333] text-[11px] text-[#888888]">
-                Note: Initial account password will be set to <code className="font-mono">password123</code>. The employee can change it upon logging in.
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-3 py-1.5 rounded-lg border border-[#EAEAEA] dark:border-[#303030] text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-black/5 dark:hover:bg-white/5"
+                  className="px-3.5 py-1.5 rounded-lg border border-white/[0.06] text-[#a1a1aa] hover:text-white"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-3.5 py-1.5 rounded-lg bg-[#202020] dark:bg-white text-white dark:text-[#202020] text-xs font-medium hover:opacity-90 disabled:opacity-50"
+                  className="px-4 py-1.5 rounded-lg bg-white text-black font-medium hover:bg-neutral-200 disabled:opacity-50"
                 >
-                  {loading ? "Creating..." : "Add Employee"}
+                  {loading ? "Creating..." : "Save Member"}
                 </button>
               </div>
             </form>

@@ -7,7 +7,6 @@ import {
   Table,
   Calendar,
   LayoutGrid,
-  Plus,
   ArrowLeft,
   Clock,
   CheckCircle2,
@@ -18,7 +17,7 @@ import {
 import { KanbanBoard } from "@/components/kanban/KanbanBoard";
 import { TaskTableView } from "@/components/tasks/TaskTableView";
 import { TaskCalendarView } from "@/components/tasks/TaskCalendarView";
-import { formatDate, getPriorityColor, getStatusColor } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import { Role } from "@prisma/client";
 
 interface ProjectWorkspaceViewProps {
@@ -52,13 +51,13 @@ export function ProjectWorkspaceView({
 
   return (
     <div className="space-y-6">
-      {/* Header & View Switcher */}
+      {/* Header & View Switcher (Image 4 inspired) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           {project && (
             <Link
               href="/projects"
-              className="inline-flex items-center gap-1.5 text-xs text-[#888888] hover:text-[#202020] dark:hover:text-white transition-colors mb-2"
+              className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-white transition-colors mb-2"
             >
               <ArrowLeft size={13} />
               <span>All Projects</span>
@@ -66,32 +65,32 @@ export function ProjectWorkspaceView({
           )}
 
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight text-[#202020] dark:text-neutral-100">
-              {project ? project.name : title || "Project Workspaces & Tasks"}
+            <h1 className="text-2xl font-semibold tracking-tight text-white">
+              {project ? project.name : title || "Project Workspaces"}
             </h1>
             {project && (
-              <span className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded border font-semibold ${getStatusColor(project.status)}`}>
+              <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-white/[0.06] text-zinc-300 font-medium">
                 {project.status}
               </span>
             )}
           </div>
 
-          <p className="text-xs text-[#888888] mt-1">
+          <p className="text-xs text-zinc-400 mt-1">
             {project
               ? `Client: ${project.client?.name} • Deadline: ${formatDate(project.deadline)}`
               : subtitle || "Unified task tracking across Kanban boards, database tables, and calendar views."}
           </p>
         </div>
 
-        {/* View Switcher Tabs (Notion workspace style) */}
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#FAFAF9] dark:bg-[#1E1E1E] border border-[#EAEAEA] dark:border-[#303030] text-xs">
+        {/* View Switcher Tabs (Image 4 exact pill style: [田 Table] [||| Board] [🗓 Calendar]) */}
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#141416] border border-white/[0.04] text-xs">
           {project && (
             <button
               onClick={() => setActiveView("overview")}
               className={`px-3 py-1.5 rounded-md font-medium transition-colors flex items-center gap-1.5 ${
                 activeView === "overview"
-                  ? "bg-white dark:bg-[#2A2A2A] text-[#202020] dark:text-white shadow-xs"
-                  : "text-[#888888] hover:text-[#202020] dark:hover:text-white"
+                  ? "bg-[#222226] text-white"
+                  : "text-zinc-500 hover:text-zinc-200"
               }`}
             >
               <LayoutGrid size={13} />
@@ -103,8 +102,8 @@ export function ProjectWorkspaceView({
             onClick={() => setActiveView("board")}
             className={`px-3 py-1.5 rounded-md font-medium transition-colors flex items-center gap-1.5 ${
               activeView === "board"
-                ? "bg-white dark:bg-[#2A2A2A] text-[#202020] dark:text-white shadow-xs"
-                : "text-[#888888] hover:text-[#202020] dark:hover:text-white"
+                ? "bg-[#222226] text-white"
+                : "text-zinc-500 hover:text-zinc-200"
             }`}
           >
             <FolderKanban size={13} />
@@ -115,8 +114,8 @@ export function ProjectWorkspaceView({
             onClick={() => setActiveView("table")}
             className={`px-3 py-1.5 rounded-md font-medium transition-colors flex items-center gap-1.5 ${
               activeView === "table"
-                ? "bg-white dark:bg-[#2A2A2A] text-[#202020] dark:text-white shadow-xs"
-                : "text-[#888888] hover:text-[#202020] dark:hover:text-white"
+                ? "bg-[#222226] text-white"
+                : "text-zinc-500 hover:text-zinc-200"
             }`}
           >
             <Table size={13} />
@@ -127,8 +126,8 @@ export function ProjectWorkspaceView({
             onClick={() => setActiveView("calendar")}
             className={`px-3 py-1.5 rounded-md font-medium transition-colors flex items-center gap-1.5 ${
               activeView === "calendar"
-                ? "bg-white dark:bg-[#2A2A2A] text-[#202020] dark:text-white shadow-xs"
-                : "text-[#888888] hover:text-[#202020] dark:hover:text-white"
+                ? "bg-[#222226] text-white"
+                : "text-zinc-500 hover:text-zinc-200"
             }`}
           >
             <Calendar size={13} />
@@ -137,55 +136,84 @@ export function ProjectWorkspaceView({
         </div>
       </div>
 
-      {/* View 1: Project Overview (if in project detail mode) */}
+      {/* Single Project Overview Summary Tab */}
       {project && activeView === "overview" && (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-4 rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-white dark:bg-[#1E1E1E]">
-              <div className="text-[11px] text-[#888888] uppercase">Completion Rate</div>
-              <div className="text-2xl font-bold text-[#202020] dark:text-neutral-100 mt-1 font-mono">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="p-4 rounded-xl bg-[#141416] border border-white/[0.04]">
+              <div className="text-xs text-zinc-500 mb-1 flex items-center justify-between">
+                <span>Deliverable Progress</span>
+                <CheckCircle2 size={14} className="text-emerald-400" />
+              </div>
+              <div className="text-2xl font-bold font-mono text-white">
                 {progressPercent}%
               </div>
-              <div className="text-[10px] text-[#888888]">{completedCount} of {tasks.length} tasks</div>
+              <div className="text-[11px] text-zinc-500 mt-1">
+                {completedCount} of {tasks.length} tasks completed
+              </div>
             </div>
 
-            <div className="p-4 rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-white dark:bg-[#1E1E1E]">
-              <div className="text-[11px] text-[#888888] uppercase">Estimated Hours</div>
-              <div className="text-2xl font-bold text-[#202020] dark:text-neutral-100 mt-1 font-mono">
+            <div className="p-4 rounded-xl bg-[#141416] border border-white/[0.04]">
+              <div className="text-xs text-zinc-500 mb-1 flex items-center justify-between">
+                <span>Project Budget</span>
+                <DollarSign size={14} className="text-zinc-400" />
+              </div>
+              <div className="text-2xl font-bold font-mono text-white">
+                ${Number(project.budget || 0).toLocaleString()}
+              </div>
+              <div className="text-[11px] text-zinc-500 mt-1">Contract value</div>
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#141416] border border-white/[0.04]">
+              <div className="text-xs text-zinc-500 mb-1 flex items-center justify-between">
+                <span>Estimated Hours</span>
+                <Clock size={14} className="text-zinc-400" />
+              </div>
+              <div className="text-2xl font-bold font-mono text-white">
                 {project.estimatedHours || 0}h
               </div>
-              <div className="text-[10px] text-[#888888]">Allocated scope</div>
+              <div className="text-[11px] text-zinc-500 mt-1">Allocated effort</div>
             </div>
 
-            <div className="p-4 rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-white dark:bg-[#1E1E1E]">
-              <div className="text-[11px] text-[#888888] uppercase">Project Budget</div>
-              <div className="text-2xl font-bold text-[#202020] dark:text-neutral-100 mt-1 font-mono">
-                ${project.budget ? project.budget.toLocaleString() : "—"}
+            <div className="p-4 rounded-xl bg-[#141416] border border-white/[0.04]">
+              <div className="text-xs text-zinc-500 mb-1 flex items-center justify-between">
+                <span>Project Lead</span>
+                <Users size={14} className="text-zinc-400" />
               </div>
-              <div className="text-[10px] text-[#888888]">Fixed / T&M cap</div>
-            </div>
-
-            <div className="p-4 rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-white dark:bg-[#1E1E1E]">
-              <div className="text-[11px] text-[#888888] uppercase">Lead Manager</div>
-              <div className="text-base font-semibold text-[#202020] dark:text-neutral-100 mt-1 truncate">
-                {project.projectManager?.name || "Direct Assignment"}
+              <div className="text-base font-semibold text-white truncate">
+                {project.projectManager?.name || "Unassigned"}
               </div>
-              <div className="text-[10px] text-[#888888]">{project.projectManager?.email}</div>
+              <div className="text-[11px] text-zinc-500 mt-1">Delivery Lead</div>
             </div>
           </div>
 
-          <div className="p-5 rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-white dark:bg-[#1E1E1E] space-y-2">
-            <h2 className="text-sm font-semibold text-[#202020] dark:text-neutral-100">
-              Project Scope & Objectives
-            </h2>
-            <p className="text-xs text-[#666666] dark:text-[#999999] leading-relaxed">
-              {project.description || "Detailed deliverable specifications tracked across tasks below."}
+          <div className="p-5 rounded-xl bg-[#141416] border border-white/[0.04] space-y-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              Project Brief & Scope
+            </h3>
+            <p className="text-xs text-zinc-300 leading-relaxed max-w-3xl">
+              {project.description || "Active production engagement with assigned engineering & design team members."}
             </p>
+
+            <div className="pt-4 border-t border-white/[0.04] flex flex-wrap gap-6 text-xs text-zinc-400">
+              <div>
+                <span className="text-zinc-500">Client:</span>{" "}
+                <span className="text-zinc-200 font-medium">{project.client?.name}</span>
+              </div>
+              <div>
+                <span className="text-zinc-500">Contact Email:</span>{" "}
+                <span className="text-zinc-200 font-mono">{project.client?.email || "—"}</span>
+              </div>
+              <div>
+                <span className="text-zinc-500">Target Deadline:</span>{" "}
+                <span className="text-zinc-200 font-mono">{formatDate(project.deadline)}</span>
+              </div>
+            </div>
           </div>
         </div>
       )}
 
-      {/* View 2: Board View (Kanban) */}
+      {/* Board View */}
       {activeView === "board" && (
         <KanbanBoard
           initialTasks={tasks}
@@ -196,12 +224,12 @@ export function ProjectWorkspaceView({
         />
       )}
 
-      {/* View 3: Table View (Notion Database) */}
+      {/* Table View */}
       {activeView === "table" && (
         <TaskTableView tasks={tasks} currentUser={currentUser} />
       )}
 
-      {/* View 4: Calendar View */}
+      {/* Calendar View */}
       {activeView === "calendar" && (
         <TaskCalendarView tasks={tasks} currentUser={currentUser} />
       )}

@@ -17,15 +17,15 @@ import { TaskCard } from "./TaskCard";
 import { TaskDetailDrawer } from "@/components/tasks/TaskDetailDrawer";
 import { TaskStatus, Role, Priority } from "@prisma/client";
 import { updateTaskStatusAction, createTaskAction } from "@/lib/tasks/actions";
-import { Search, Filter, Plus, AlertCircle, ArrowUpDown } from "lucide-react";
+import { Search, Plus, AlertCircle, X } from "lucide-react";
 
 const COLUMNS: { id: TaskStatus; title: string; color: string }[] = [
-  { id: TaskStatus.BACKLOG, title: "Backlog", color: "#888888" },
-  { id: TaskStatus.ASSIGNED, title: "Assigned", color: "#5389C9" },
-  { id: TaskStatus.IN_PROGRESS, title: "In Progress", color: "#2CCB8F" },
-  { id: TaskStatus.UNDER_REVIEW, title: "Under Review", color: "#9333EA" },
-  { id: TaskStatus.REVISION_REQUIRED, title: "Revision Required", color: "#D99A36" },
-  { id: TaskStatus.COMPLETED, title: "Completed", color: "#239B70" },
+  { id: TaskStatus.BACKLOG, title: "Backlog", color: "#71717a" },
+  { id: TaskStatus.ASSIGNED, title: "Assigned", color: "#60a5fa" },
+  { id: TaskStatus.IN_PROGRESS, title: "In Progress", color: "#34d399" },
+  { id: TaskStatus.UNDER_REVIEW, title: "Under Review", color: "#c084fc" },
+  { id: TaskStatus.REVISION_REQUIRED, title: "Revision Required", color: "#fbbf24" },
+  { id: TaskStatus.COMPLETED, title: "Completed", color: "#10b981" },
 ];
 
 interface KanbanBoardProps {
@@ -56,7 +56,7 @@ export function KanbanBoard({
   const [overdueOnly, setOverdueOnly] = useState(false);
   const [selectedProject, setSelectedProject] = useState("ALL");
 
-  // New task quick modal
+  // New task modal
   const [showAddModal, setShowAddModal] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newProjectId, setNewProjectId] = useState(projects[0]?.id || "");
@@ -98,7 +98,7 @@ export function KanbanBoard({
 
   const handleDragStart = (event: DragStartEvent) => {
     const task = tasks.find((t) => t.id === event.active.id);
-    if (task) setActiveTask(task);
+    setActiveTask(task || null);
   };
 
   const handleDragEnd = async (event: DragEndEvent) => {
@@ -107,44 +107,45 @@ export function KanbanBoard({
 
     if (!over) return;
 
-    const taskId = active.id as string;
+    const activeId = active.id as string;
     const overId = over.id as string;
 
-    // Check if target is a column or a task in a column
+    // Determine target column
     let targetStatus: TaskStatus | null = null;
-
-    if (COLUMNS.some((col) => col.id === overId)) {
+    const isColumn = COLUMNS.some((c) => c.id === overId);
+    if (isColumn) {
       targetStatus = overId as TaskStatus;
     } else {
       const overTask = tasks.find((t) => t.id === overId);
-      if (overTask) targetStatus = overTask.status;
+      if (overTask) {
+        targetStatus = overTask.status;
+      }
     }
 
     if (!targetStatus) return;
 
-    const currentTask = tasks.find((t) => t.id === taskId);
+    const currentTask = tasks.find((t) => t.id === activeId);
     if (!currentTask || currentTask.status === targetStatus) return;
 
-    // Guard: Prevent employee from moving to COMPLETED directly
+    // Enforce role rule: Employee cannot mark task directly as COMPLETED
     if (currentUser.role === Role.EMPLOYEE && targetStatus === TaskStatus.COMPLETED) {
-      alert("Employees cannot approve tasks directly. Please drop into 'Under Review' for manager sign-off.");
+      alert("Employees cannot mark tasks as Completed directly. Please move to 'Under Review' to submit for manager approval.");
       return;
     }
 
-    // Optimistic UI Update
-    const previousStatus = currentTask.status;
+    // Optimistically update
     setTasks((prev) =>
-      prev.map((t) => (t.id === taskId ? { ...t, status: targetStatus } : t))
+      prev.map((t) => (t.id === activeId ? { ...t, status: targetStatus } : t))
     );
 
-    try {
-      await updateTaskStatusAction(taskId, targetStatus);
-    } catch (err: any) {
-      // Rollback on failure
+    // Call server action
+    const res = await updateTaskStatusAction(activeId, targetStatus);
+    if ((res as any)?.error) {
+      // Revert if error
       setTasks((prev) =>
-        prev.map((t) => (t.id === taskId ? { ...t, status: previousStatus } : t))
+        prev.map((t) => (t.id === activeId ? { ...t, status: currentTask.status } : t))
       );
-      alert(err.message || "Failed to update task status.");
+      alert((res as any).error);
     }
   };
 
@@ -175,17 +176,17 @@ export function KanbanBoard({
 
   return (
     <div className="space-y-4">
-      {/* Top Filter and Action Bar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-3 rounded-xl border border-[#EAEAEA] dark:border-[#303030] bg-white dark:bg-[#1E1E1E]">
+      {/* Top Filter and Action Bar (Image 1 / Image 4 borderless style) */}
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-2.5 rounded-xl bg-[#141416] border border-white/[0.04]">
         <div className="relative flex-1">
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search board by task ID, title, client, or project..."
-            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none focus:border-[#202020] dark:focus:border-white transition-colors"
+            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg bg-[#0c0c0e] border border-white/[0.04] text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/20 transition-colors"
           />
-          <Search className="absolute left-2.5 top-2 text-[#888888]" size={14} />
+          <Search className="absolute left-2.5 top-2 text-zinc-500" size={14} />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -193,7 +194,7 @@ export function KanbanBoard({
           <select
             value={selectedProject}
             onChange={(e) => setSelectedProject(e.target.value)}
-            className="px-2.5 py-1.5 text-xs rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] text-neutral-700 dark:text-neutral-300 focus:outline-none"
+            className="px-2.5 py-1.5 text-xs rounded-lg bg-[#1a1a1e] border border-white/[0.04] text-zinc-300 focus:outline-none focus:border-white/20"
           >
             <option value="ALL">All Projects</option>
             {projects.map((p) => (
@@ -207,7 +208,7 @@ export function KanbanBoard({
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="px-2.5 py-1.5 text-xs rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] text-neutral-700 dark:text-neutral-300 focus:outline-none"
+            className="px-2.5 py-1.5 text-xs rounded-lg bg-[#1a1a1e] border border-white/[0.04] text-zinc-300 focus:outline-none focus:border-white/20"
           >
             <option value="ALL">All Priorities</option>
             <option value="LOW">Low</option>
@@ -221,8 +222,8 @@ export function KanbanBoard({
             onClick={() => setOverdueOnly(!overdueOnly)}
             className={`px-2.5 py-1.5 text-xs rounded-lg border flex items-center gap-1.5 transition-colors ${
               overdueOnly
-                ? "bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-400 font-semibold"
-                : "border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] text-[#888888] hover:text-[#202020] dark:hover:text-white"
+                ? "bg-rose-500/10 border-rose-500/20 text-rose-400 font-medium"
+                : "border-white/[0.04] bg-[#1a1a1e] text-zinc-400 hover:text-white"
             }`}
           >
             <AlertCircle size={13} />
@@ -235,7 +236,7 @@ export function KanbanBoard({
               setNewStatus(TaskStatus.BACKLOG);
               setShowAddModal(true);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#202020] dark:bg-white text-white dark:text-[#202020] text-xs font-medium hover:opacity-90 transition-opacity shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-zinc-900 text-xs font-medium hover:bg-zinc-200 transition-colors"
           >
             <Plus size={14} />
             <span>New Task</span>
@@ -291,18 +292,28 @@ export function KanbanBoard({
 
       {/* Add Task Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg bg-white dark:bg-[#202020] rounded-xl border border-[#EAEAEA] dark:border-[#303030] shadow-2xl p-6 max-h-[90vh] overflow-y-auto text-xs">
-            <h2 className="text-base font-semibold text-[#202020] dark:text-neutral-100 mb-1">
-              Create New Task
-            </h2>
-            <p className="text-xs text-[#888888] mb-4">
-              Create a task bound to a project and client deliverable.
-            </p>
-
-            <form onSubmit={handleCreateTask} className="space-y-3.5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="w-full max-w-lg bg-[#141416] rounded-2xl border border-white/[0.08] shadow-2xl p-6 max-h-[90vh] overflow-y-auto text-xs">
+            <div className="flex items-center justify-between mb-4">
               <div>
-                <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                <h2 className="text-base font-semibold text-white">
+                  Create New Task
+                </h2>
+                <p className="text-xs text-zinc-400 mt-0.5">
+                  Create a task bound to a project and client deliverable.
+                </p>
+              </div>
+              <button
+                onClick={() => setShowAddModal(false)}
+                className="p-1 rounded-md text-zinc-500 hover:text-white hover:bg-white/[0.06]"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateTask} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
                   Task Title *
                 </label>
                 <input
@@ -311,20 +322,20 @@ export function KanbanBoard({
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="e.g. Implement Webhook Handler for Stripe Events"
-                  className="w-full px-3 py-2 rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0c0c0e] border border-white/[0.06] text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/20"
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
                     Project *
                   </label>
                   <select
                     required
                     value={newProjectId}
                     onChange={(e) => setNewProjectId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0c0c0e] border border-white/[0.06] text-zinc-300 focus:outline-none focus:border-white/20"
                   >
                     {projects.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -335,13 +346,13 @@ export function KanbanBoard({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
                     Department
                   </label>
                   <select
                     value={newDepartmentId}
                     onChange={(e) => setNewDepartmentId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0c0c0e] border border-white/[0.06] text-zinc-300 focus:outline-none focus:border-white/20"
                   >
                     <option value="">-- None / Cross-team --</option>
                     {departments.map((d) => (
@@ -351,17 +362,15 @@ export function KanbanBoard({
                     ))}
                   </select>
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                    Initial Column
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    Initial Status
                   </label>
                   <select
                     value={newStatus}
                     onChange={(e) => setNewStatus(e.target.value as TaskStatus)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0c0c0e] border border-white/[0.06] text-zinc-300 focus:outline-none focus:border-white/20"
                   >
                     {COLUMNS.map((col) => (
                       <option key={col.id} value={col.id}>
@@ -372,59 +381,59 @@ export function KanbanBoard({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
                     Priority
                   </label>
                   <select
                     value={newPriority}
                     onChange={(e) => setNewPriority(e.target.value as Priority)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0c0c0e] border border-white/[0.06] text-zinc-300 focus:outline-none focus:border-white/20"
                   >
-                    <option value={Priority.LOW}>Low</option>
-                    <option value={Priority.MEDIUM}>Medium</option>
-                    <option value={Priority.HIGH}>High</option>
-                    <option value={Priority.URGENT}>Urgent</option>
+                    <option value="LOW">Low</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="HIGH">High</option>
+                    <option value="URGENT">Urgent</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                    Est. Hours
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    Due Date
+                  </label>
+                  <input
+                    type="date"
+                    value={newDueDate}
+                    onChange={(e) => setNewDueDate(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-[#0c0c0e] border border-white/[0.06] text-zinc-300 focus:outline-none focus:border-white/20"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    Estimated Hours
                   </label>
                   <input
                     type="number"
                     step="0.5"
                     value={newEstimatedHours}
                     onChange={(e) => setNewEstimatedHours(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0c0c0e] border border-white/[0.06] text-zinc-300 focus:outline-none focus:border-white/20"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                  Target Due Date
-                </label>
-                <input
-                  type="date"
-                  value={newDueDate}
-                  onChange={(e) => setNewDueDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2">
+              <div className="pt-4 flex items-center justify-end gap-2 border-t border-white/[0.06]">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-3 py-1.5 rounded-lg border border-[#EAEAEA] dark:border-[#303030] text-neutral-700 dark:text-neutral-300 hover:bg-black/5 dark:hover:bg-white/5"
+                  className="px-3.5 py-1.5 rounded-lg border border-white/[0.06] text-zinc-400 hover:text-white hover:bg-white/[0.04]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={addLoading}
-                  className="px-3.5 py-1.5 rounded-lg bg-[#202020] text-white dark:bg-white dark:text-[#202020] font-medium hover:opacity-90 disabled:opacity-50"
+                  className="px-4 py-1.5 rounded-lg bg-white text-zinc-950 font-medium hover:bg-zinc-200 transition-colors disabled:opacity-50"
                 >
                   {addLoading ? "Creating..." : "Create Task"}
                 </button>

@@ -29,22 +29,22 @@ export function KanbanColumn({
   const { setNodeRef, isOver } = useDroppable({ id });
 
   return (
-    <div className="flex flex-col w-72 flex-shrink-0 bg-[#FAFAF9] dark:bg-[#181818] rounded-xl border border-[#EAEAEA] dark:border-[#303030] overflow-hidden max-h-[calc(100vh-170px)]">
+    <div className="flex flex-col w-72 flex-shrink-0 bg-[#111114] rounded-2xl border border-white/[0.04] overflow-hidden max-h-[calc(100vh-175px)]">
       {/* Column Header */}
-      <div className="px-3.5 py-2.5 flex items-center justify-between border-b border-[#EAEAEA]/80 dark:border-[#303030]/80">
+      <div className="px-4 py-3 flex items-center justify-between border-b border-white/[0.04]">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
-          <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
+          <span className="text-xs font-medium text-white/90">
             {title}
           </span>
-          <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-black/5 dark:bg-white/10 text-[#888888]">
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.06] text-zinc-400 font-medium">
             {tasks.length}
           </span>
         </div>
 
         <button
           onClick={() => onAddTask(id)}
-          className="p-1 rounded text-[#888888] hover:text-[#202020] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+          className="p-1 rounded-md text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors"
           title={`Add task to ${title}`}
         >
           <Plus size={14} />
@@ -54,8 +54,8 @@ export function KanbanColumn({
       {/* Task List (Droppable area) */}
       <div
         ref={setNodeRef}
-        className={`flex-1 p-2.5 overflow-y-auto space-y-2.5 transition-colors min-h-[160px] ${
-          isOver ? "bg-[#2CCB8F]/5 ring-1 ring-[#2CCB8F]/40 rounded-b-xl" : ""
+        className={`flex-1 p-2.5 overflow-y-auto space-y-2.5 transition-colors min-h-[180px] ${
+          isOver ? "bg-white/[0.02] ring-1 ring-emerald-500/30 rounded-b-2xl" : ""
         }`}
       >
         <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
@@ -65,8 +65,8 @@ export function KanbanColumn({
         </SortableContext>
 
         {tasks.length === 0 && (
-          <div className="h-24 border border-dashed border-[#EAEAEA] dark:border-[#303030] rounded-lg flex items-center justify-center text-[11px] text-[#888888]">
-            No tasks here
+          <div className="h-28 border border-dashed border-white/[0.05] rounded-xl flex items-center justify-center text-[11px] text-zinc-500">
+            No tasks in this lane
           </div>
         )}
       </div>

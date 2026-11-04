@@ -15,8 +15,9 @@ import {
   Eye,
   Check,
   RotateCcw,
+  ChevronDown,
 } from "lucide-react";
-import { getPriorityColor, formatDate } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import { approveTaskAction, requestTaskRevisionAction } from "@/lib/tasks/reviewActions";
 
 interface ManagerDashboardProps {
@@ -54,22 +55,27 @@ export function ManagerDashboard({ data }: ManagerDashboardProps) {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#202020] dark:text-neutral-100">
+          <div className="flex items-center gap-2 text-xs text-zinc-500 mb-1">
+            <span>{manager?.headedDepartment?.name || "Operations Team"}</span>
+            <span>•</span>
+            <span className="font-mono">{manager?.employeeId}</span>
+          </div>
+          <h1 className="text-2xl font-semibold tracking-tight text-white">
             Manager Operations Workspace
           </h1>
-          <p className="text-xs text-[#888888] mt-1">
-            Department & team oversight for {manager?.headedDepartment?.name || "your assigned teams"}.
+          <p className="text-xs text-zinc-400 mt-1">
+            Department oversight, sprint review queue, and team timesheet approvals.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <Link
             href="/projects"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#2CCB8F] text-white rounded-lg hover:bg-[#24b07a] transition-colors shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white text-zinc-950 rounded-lg hover:bg-zinc-200 transition-colors"
           >
             <FolderKanban size={14} />
             <span>Open Kanban Board</span>
@@ -77,96 +83,89 @@ export function ManagerDashboard({ data }: ManagerDashboardProps) {
         </div>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="p-4 rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-[#FFFFFF] dark:bg-[#1E1E1E]">
-          <div className="flex items-center justify-between text-[#888888] mb-1.5 text-xs">
-            <span>Team Members</span>
-            <Users size={14} />
+      {/* KPI Cards (Image 1 style) */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+        <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.04]">
+          <div className="flex items-center justify-between text-zinc-400 mb-2 text-xs">
+            <span className="flex items-center gap-1">Team Members <ChevronDown size={11} className="text-zinc-500" /></span>
+            <Users size={14} className="text-zinc-500" />
           </div>
-          <div className="text-2xl font-bold tracking-tight text-[#202020] dark:text-neutral-100">
+          <div className="text-2xl font-bold font-mono tracking-tight text-white">
             {teamMembers.length}
           </div>
-          <div className="text-[11px] text-[#888888] mt-0.5">Assigned to your department</div>
+          <div className="text-[11px] text-zinc-500 mt-1">Active team scope</div>
         </div>
 
-        <div className="p-4 rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-[#FFFFFF] dark:bg-[#1E1E1E]">
-          <div className="flex items-center justify-between text-[#888888] mb-1.5 text-xs">
-            <span>Active Team Tasks</span>
-            <FolderKanban size={14} />
+        <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.04]">
+          <div className="flex items-center justify-between text-zinc-400 mb-2 text-xs">
+            <span className="flex items-center gap-1">Active Tasks <ChevronDown size={11} className="text-zinc-500" /></span>
+            <FolderKanban size={14} className="text-zinc-500" />
           </div>
-          <div className="text-2xl font-bold tracking-tight text-[#202020] dark:text-neutral-100">
+          <div className="text-2xl font-bold font-mono tracking-tight text-white">
             {activeTeamTasks}
           </div>
-          <div className="text-[11px] text-[#888888] mt-0.5">Currently in progress</div>
+          <div className="text-[11px] text-emerald-400 font-medium mt-1">↗ In flight</div>
         </div>
 
-        <div className="p-4 rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-[#FFFFFF] dark:bg-[#1E1E1E]">
-          <div className="flex items-center justify-between text-[#888888] mb-1.5 text-xs">
-            <span>Awaiting Review</span>
-            <CheckCircle2 size={14} className="text-purple-600" />
+        <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.04]">
+          <div className="flex items-center justify-between text-zinc-400 mb-2 text-xs">
+            <span className="flex items-center gap-1">Under Review <ChevronDown size={11} className="text-zinc-500" /></span>
+            <FileCheck2 size={14} className="text-purple-400" />
           </div>
-          <div className="text-2xl font-bold tracking-tight text-purple-600 dark:text-purple-400">
+          <div className="text-2xl font-bold font-mono tracking-tight text-purple-400">
             {reviewList.length}
           </div>
-          <div className="text-[11px] text-[#888888] mt-0.5">Requires manager review</div>
+          <div className="text-[11px] text-zinc-500 mt-1">Requires approval</div>
         </div>
 
-        <div className="p-4 rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-[#FFFFFF] dark:bg-[#1E1E1E]">
-          <div className="flex items-center justify-between text-[#888888] mb-1.5 text-xs">
-            <span>Pending Timesheets</span>
-            <FileCheck2 size={14} className="text-blue-600" />
+        <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.04]">
+          <div className="flex items-center justify-between text-zinc-400 mb-2 text-xs">
+            <span className="flex items-center gap-1">Overdue Tasks <ChevronDown size={11} className="text-zinc-500" /></span>
+            <AlertTriangle size={14} className="text-rose-400" />
           </div>
-          <div className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
-            {pendingTimesheets.length}
+          <div className="text-2xl font-bold font-mono tracking-tight text-rose-400">
+            {overdueTasks}
           </div>
-          <div className="text-[11px] text-[#888888] mt-0.5">Weekly submissions</div>
+          <div className="text-[11px] text-zinc-500 mt-1">Past target deadline</div>
         </div>
       </div>
 
-      {/* Main Review Section: Tasks Awaiting Approval */}
-      <div className="rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-[#FFFFFF] dark:bg-[#1E1E1E] overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#EAEAEA] dark:border-[#303030] flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-semibold text-[#202020] dark:text-neutral-100">
-              Task Deliverable Review Queue
+      {/* Review Queue (Deliverables awaiting manager approval) */}
+      <div className="p-5 rounded-2xl bg-[#141416] border border-white/[0.04] space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-white">
+              Deliverable Approval Queue
             </h2>
-            <p className="text-xs text-[#888888]">
-              Submitted by team members for manager approval or revision
-            </p>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 font-medium">
+              {reviewList.length} pending
+            </span>
           </div>
-          <span className="text-xs font-mono font-medium text-purple-700 bg-purple-50 dark:bg-purple-950/40 dark:text-purple-300 px-2.5 py-0.5 rounded-full">
-            {reviewList.length} pending
+          <span className="text-xs text-zinc-500">
+            Approve deliverables or request revision with notes
           </span>
         </div>
 
         {reviewList.length === 0 ? (
-          <div className="p-8 text-center text-xs text-[#888888]">
-            ✨ All submitted tasks have been reviewed! No items pending in queue.
+          <div className="py-8 text-center text-xs text-zinc-500 border border-dashed border-white/[0.04] rounded-xl">
+            No deliverables currently awaiting review in your team queue.
           </div>
         ) : (
-          <div className="divide-y divide-[#EAEAEA]/80 dark:divide-[#303030]/80">
+          <div className="space-y-2">
             {reviewList.map((task: any) => (
               <div
                 key={task.id}
-                className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-black/2 dark:hover:bg-white/2 transition-colors"
+                className="p-3.5 rounded-xl bg-[#161619] border border-white/[0.04] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
-                <div className="space-y-1">
+                <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-mono text-[#888888]">{task.taskId}</span>
-                    <span className="text-xs font-semibold text-[#202020] dark:text-neutral-100">
-                      {task.title}
-                    </span>
-                    <span className={`text-[10px] px-1.5 py-0.2 rounded border font-medium ${getPriorityColor(task.priority)}`}>
-                      {task.priority}
-                    </span>
+                    <span className="font-mono text-xs text-zinc-500">{task.taskId}</span>
+                    <span className="font-medium text-white text-xs">{task.title}</span>
                   </div>
-                  <div className="text-xs text-[#888888] flex items-center gap-2">
-                    <span>Client: <strong className="font-medium text-neutral-700 dark:text-neutral-300">{task.project?.client?.name}</strong></span>
+                  <div className="text-[11px] text-zinc-400 mt-1 flex items-center gap-3">
+                    <span>{task.project?.name}</span>
                     <span>•</span>
-                    <span>Project: {task.project?.name}</span>
-                    <span>•</span>
-                    <span>Assignee: {task.assignments.map((a: any) => a.employee?.user?.name).join(", ") || "Unassigned"}</span>
+                    <span>Assignee: {task.assignments[0]?.employee?.user?.name || "Team member"}</span>
                   </div>
                 </div>
 
@@ -174,19 +173,18 @@ export function ManagerDashboard({ data }: ManagerDashboardProps) {
                   <button
                     disabled={loadingId === task.id}
                     onClick={() => handleApprove(task.id)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition-colors disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-medium text-xs flex items-center gap-1.5 transition-colors disabled:opacity-50"
                   >
                     <Check size={13} />
                     <span>Approve</span>
                   </button>
-
                   <button
                     disabled={loadingId === task.id}
                     onClick={() => handleRevision(task.id)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-300 hover:bg-amber-500/20 font-medium text-xs flex items-center gap-1.5 transition-colors disabled:opacity-50"
                   >
                     <RotateCcw size={13} />
-                    <span>Request Revision</span>
+                    <span>Revision</span>
                   </button>
                 </div>
               </div>
@@ -195,90 +193,62 @@ export function ManagerDashboard({ data }: ManagerDashboardProps) {
         )}
       </div>
 
-      {/* Team Directory & Pending Timesheets */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Team Members List */}
-        <div className="rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-[#FFFFFF] dark:bg-[#1E1E1E] overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#EAEAEA] dark:border-[#303030] flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[#202020] dark:text-neutral-100">
-              Department Team Members
-            </h2>
-            <span className="text-xs text-[#888888]">{teamMembers.length} staff</span>
-          </div>
-
-          <div className="divide-y divide-[#EAEAEA]/80 dark:divide-[#303030]/80">
-            {teamMembers.map((emp: any) => (
-              <div key={emp.id} className="p-3.5 flex items-center justify-between text-xs hover:bg-black/2 dark:hover:bg-white/2">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden flex items-center justify-center font-semibold text-xs">
-                    {emp.user.avatar ? (
-                      <img src={emp.user.avatar} alt={emp.user.name} className="w-full h-full object-cover" />
-                    ) : (
-                      emp.user.name.charAt(0)
-                    )}
-                  </div>
-                  <div>
-                    <div className="font-medium text-[#202020] dark:text-neutral-100">
-                      {emp.user.name}
-                    </div>
-                    <div className="text-[11px] text-[#888888]">
-                      {emp.designation} • <span className="font-mono">{emp.employeeId}</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 font-medium">
-                    {emp.employmentStatus.replace("_", " ")}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+      {/* Team Members List (Image 4 borderless table style) */}
+      <div className="p-5 rounded-2xl bg-[#141416] border border-white/[0.04] space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-white">
+            Team Members
+          </h2>
+          <Link
+            href="/employees"
+            className="text-xs text-zinc-400 hover:text-white flex items-center gap-1 transition-colors"
+          >
+            <span>View directory</span>
+            <ArrowRight size={12} />
+          </Link>
         </div>
 
-        {/* Pending Timesheets */}
-        <div className="rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-[#FFFFFF] dark:bg-[#1E1E1E] overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#EAEAEA] dark:border-[#303030] flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[#202020] dark:text-neutral-100">
-              Timesheet Submissions
-            </h2>
-            <Link href="/timesheets" className="text-xs text-[#239B70] hover:underline flex items-center gap-1">
-              Review timesheets <ArrowRight size={12} />
-            </Link>
-          </div>
-
-          <div className="p-4 space-y-3">
-            {pendingTimesheets.length === 0 ? (
-              <div className="py-6 text-center text-xs text-[#888888]">
-                No pending timesheets submitted today.
-              </div>
-            ) : (
-              pendingTimesheets.map((ts: any) => (
-                <div
-                  key={ts.id}
-                  className="p-3 rounded-lg border border-[#EAEAEA] dark:border-[#303030] flex items-center justify-between text-xs"
-                >
-                  <div>
-                    <div className="font-medium text-[#202020] dark:text-neutral-100">
-                      {ts.employee?.user?.name}
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs text-left">
+            <thead className="bg-[#111113] text-zinc-400 text-[11px] border-b border-white/[0.04]">
+              <tr>
+                <th className="py-2.5 px-3 font-normal">Team Member</th>
+                <th className="py-2.5 px-3 font-normal">Designation</th>
+                <th className="py-2.5 px-3 font-normal">Employee ID</th>
+                <th className="py-2.5 px-3 font-normal">Active Tasks</th>
+                <th className="py-2.5 px-3 font-normal text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/[0.03]">
+              {teamMembers.map((emp: any) => (
+                <tr key={emp.id} className="hover:bg-white/[0.02] transition-colors">
+                  <td className="py-3 px-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-6 h-6 rounded-full overflow-hidden bg-zinc-800 text-[10px] font-bold flex items-center justify-center text-zinc-300">
+                        {emp.user?.avatar ? (
+                          <img src={emp.user.avatar} alt={emp.user.name} className="w-full h-full object-cover" />
+                        ) : (
+                          emp.user?.name?.charAt(0) || "U"
+                        )}
+                      </div>
+                      <span className="font-medium text-white">{emp.user?.name}</span>
                     </div>
-                    <div className="text-[11px] text-[#888888]">
-                      Week: {formatDate(ts.weekStartDate)} - {formatDate(ts.weekEndDate)}
-                    </div>
-                  </div>
-                  <Link
-                    href="/timesheets"
-                    className="px-2.5 py-1 text-xs bg-[#202020] dark:bg-white text-white dark:text-[#202020] rounded-md font-medium hover:opacity-90 transition-opacity"
-                  >
-                    Inspect
-                  </Link>
-                </div>
-              ))
-            )}
-          </div>
+                  </td>
+                  <td className="py-3 px-3 text-zinc-400">{emp.designation || "Engineer"}</td>
+                  <td className="py-3 px-3 font-mono text-zinc-500">{emp.employeeId}</td>
+                  <td className="py-3 px-3 font-mono text-zinc-300">{emp.assignedTasks?.length || 0} tasks</td>
+                  <td className="py-3 px-3 text-right">
+                    <span className="inline-flex items-center gap-1.5 text-emerald-400 text-[11px]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      Active
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
   );
 }
-

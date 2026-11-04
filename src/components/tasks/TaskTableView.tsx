@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Search, ChevronRight, Clock, AlertCircle } from "lucide-react";
-import { formatDate, getPriorityColor, getStatusColor } from "@/lib/utils";
+import { Search, ChevronRight, Clock, AlertCircle, Filter, Calendar, Layers } from "lucide-react";
+import { formatDate } from "@/lib/utils";
 import { TaskDetailDrawer } from "./TaskDetailDrawer";
 import { Role } from "@prisma/client";
 
@@ -36,26 +36,23 @@ export function TaskTableView({ tasks: initialTasks, currentUser }: TaskTableVie
     });
   }, [tasks, search, statusFilter, priorityFilter]);
 
+  // Total hours across filtered tasks
+  const totalEstimatedHours = filtered.reduce((acc, t) => acc + (t.estimatedHours || 0), 0);
+
   return (
     <div className="space-y-4">
-      {/* Search and Filters */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-[#FAFAF9] dark:bg-[#1E1E1E]">
-        <div className="relative flex-1">
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search table by task ID, title, or client..."
-            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-md border border-[#EAEAEA] dark:border-[#333333] bg-white dark:bg-[#191919] focus:outline-none focus:border-[#202020] dark:focus:border-white transition-colors"
-          />
-          <Search className="absolute left-2.5 top-2 text-[#888888]" size={14} />
-        </div>
+      {/* Filters bar styled exactly like Image 2 Notion filter bar */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-2.5 rounded-xl bg-[#141416] border border-white/[0.04]">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 text-xs text-zinc-500 font-medium px-2">
+            <Filter size={13} />
+            <span>Filters:</span>
+          </div>
 
-        <div className="flex items-center gap-2">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-2.5 py-1.5 text-xs rounded-md border border-[#EAEAEA] dark:border-[#333333] bg-white dark:bg-[#191919] text-neutral-700 dark:text-neutral-300 focus:outline-none"
+            className="px-2.5 py-1 text-xs rounded-lg bg-[#1a1a1e] border border-white/[0.04] text-zinc-300 focus:outline-none"
           >
             <option value="ALL">All Statuses</option>
             <option value="BACKLOG">Backlog</option>
@@ -69,7 +66,7 @@ export function TaskTableView({ tasks: initialTasks, currentUser }: TaskTableVie
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="px-2.5 py-1.5 text-xs rounded-md border border-[#EAEAEA] dark:border-[#333333] bg-white dark:bg-[#191919] text-neutral-700 dark:text-neutral-300 focus:outline-none"
+            className="px-2.5 py-1 text-xs rounded-lg bg-[#1a1a1e] border border-white/[0.04] text-zinc-300 focus:outline-none"
           >
             <option value="ALL">All Priorities</option>
             <option value="LOW">Low</option>
@@ -78,28 +75,39 @@ export function TaskTableView({ tasks: initialTasks, currentUser }: TaskTableVie
             <option value="URGENT">Urgent</option>
           </select>
         </div>
+
+        <div className="relative w-full sm:w-64">
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search tasks..."
+            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-[#0c0c0e] border border-white/[0.04] text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/20"
+          />
+          <Search className="absolute left-2.5 top-2 text-zinc-500" size={13} />
+        </div>
       </div>
 
-      {/* Notion Database Table */}
-      <div className="rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-white dark:bg-[#1E1E1E] overflow-hidden">
+      {/* Notion Database Table (Borderless, Image 2 style) */}
+      <div className="rounded-xl bg-[#141416] border border-white/[0.04] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="bg-[#FAFAF9] dark:bg-[#171717] text-[#888888] uppercase tracking-wider text-[10px] border-b border-[#EAEAEA] dark:border-[#303030]">
+            <thead className="bg-[#111113] text-zinc-400 text-[11px] border-b border-white/[0.04]">
               <tr>
-                <th className="py-2.5 px-4 font-medium">Task</th>
-                <th className="py-2.5 px-3 font-medium">Project / Client</th>
-                <th className="py-2.5 px-3 font-medium">Priority</th>
-                <th className="py-2.5 px-3 font-medium">Status</th>
-                <th className="py-2.5 px-3 font-medium">Assignees</th>
-                <th className="py-2.5 px-3 font-medium font-mono text-center">Hours</th>
-                <th className="py-2.5 px-4 font-medium text-right">Due Date</th>
+                <th className="py-3 px-4 font-normal">Task ID & Title</th>
+                <th className="py-3 px-3 font-normal">Project & Client</th>
+                <th className="py-3 px-3 font-normal">Priority</th>
+                <th className="py-3 px-3 font-normal">Status</th>
+                <th className="py-3 px-3 font-normal">Team</th>
+                <th className="py-3 px-3 font-normal font-mono text-center">Hours</th>
+                <th className="py-3 px-4 font-normal text-right">Due Date</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EAEAEA]/80 dark:divide-[#303030]/80">
+            <tbody className="divide-y divide-white/[0.03]">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-xs text-[#888888]">
-                    No tasks found matching criteria.
+                  <td colSpan={7} className="py-12 text-center text-zinc-500">
+                    No tasks found matching filter criteria
                   </td>
                 </tr>
               ) : (
@@ -118,53 +126,76 @@ export function TaskTableView({ tasks: initialTasks, currentUser }: TaskTableVie
                     <tr
                       key={task.id}
                       onClick={() => setSelectedTask(task)}
-                      className="hover:bg-black/2 dark:hover:bg-white/2 cursor-pointer transition-colors group"
+                      className="hover:bg-white/[0.02] cursor-pointer transition-colors group"
                     >
+                      {/* Task ID and Title */}
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-[10px] text-[#888888]">
+                          <span className="font-mono text-[11px] text-zinc-500 group-hover:text-zinc-400">
                             {task.taskId}
                           </span>
-                          <span className="font-medium text-neutral-800 dark:text-neutral-100 group-hover:text-[#2CCB8F] transition-colors">
+                          <span className="font-medium text-white/90 group-hover:text-white line-clamp-1 max-w-xs">
                             {task.title}
                           </span>
                         </div>
                       </td>
 
-                      <td className="py-3 px-3 text-[#666666] dark:text-[#999999]">
-                        <div>{task.project?.name}</div>
-                        <div className="text-[10px] text-[#888888]">
-                          {task.project?.client?.name}
+                      {/* Project and Client */}
+                      <td className="py-3 px-3">
+                        <div className="flex items-center gap-1.5 text-zinc-400 truncate max-w-[200px]">
+                          <span className="text-zinc-300 font-medium">{task.project?.client?.name}</span>
+                          <span className="text-zinc-600">•</span>
+                          <span className="truncate">{task.project?.name}</span>
                         </div>
                       </td>
 
+                      {/* Priority */}
                       <td className="py-3 px-3">
                         <span
-                          className={`text-[9px] px-1.5 py-0.2 rounded border font-medium uppercase ${getPriorityColor(
-                            task.priority
-                          )}`}
+                          className={`px-2 py-0.5 rounded text-[10px] font-medium tracking-wide uppercase ${
+                            task.priority === "URGENT"
+                              ? "text-rose-400 bg-rose-500/10"
+                              : task.priority === "HIGH"
+                              ? "text-amber-400 bg-amber-500/10"
+                              : task.priority === "MEDIUM"
+                              ? "text-blue-400 bg-blue-500/10"
+                              : "text-zinc-400 bg-zinc-800/60"
+                          }`}
                         >
                           {task.priority}
                         </span>
                       </td>
 
+                      {/* Status with dot */}
                       <td className="py-3 px-3">
-                        <span
-                          className={`text-[9px] px-1.5 py-0.2 rounded border font-semibold uppercase ${getStatusColor(
-                            task.status
-                          )}`}
-                        >
-                          {task.status.replace("_", " ")}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              task.status === "COMPLETED"
+                                ? "bg-emerald-400"
+                                : task.status === "IN_PROGRESS"
+                                ? "bg-blue-400"
+                                : task.status === "UNDER_REVIEW"
+                                ? "bg-purple-400"
+                                : task.status === "REVISION_REQUIRED"
+                                ? "bg-amber-400"
+                                : "bg-zinc-500"
+                            }`}
+                          />
+                          <span className="text-zinc-300 text-[11px]">
+                            {task.status.replace("_", " ")}
+                          </span>
+                        </div>
                       </td>
 
+                      {/* Assignees stack */}
                       <td className="py-3 px-3">
                         <div className="flex -space-x-1.5 overflow-hidden">
-                          {task.assignments?.map((a: any) => (
+                          {task.assignments?.slice(0, 3).map((a: any) => (
                             <div
                               key={a.employeeId}
                               title={a.employee?.user?.name}
-                              className="w-5 h-5 rounded-full overflow-hidden bg-neutral-200 dark:bg-neutral-800 border border-white dark:border-[#202020] text-[9px] flex items-center justify-center font-bold"
+                              className="w-5 h-5 rounded-full overflow-hidden bg-zinc-800 border border-[#141416] text-[9px] flex items-center justify-center font-bold text-zinc-300"
                             >
                               {a.employee?.user?.avatar ? (
                                 <img
@@ -180,20 +211,26 @@ export function TaskTableView({ tasks: initialTasks, currentUser }: TaskTableVie
                         </div>
                       </td>
 
-                      <td className="py-3 px-3 text-center font-mono text-[11px] text-[#888888]">
-                        <span className="text-[#2CCB8F] font-semibold">{loggedHours}h</span>
-                        <span> / </span>
+                      {/* Hours */}
+                      <td className="py-3 px-3 font-mono text-center text-zinc-400">
+                        <span className="text-emerald-400 font-medium">{loggedHours}h</span>
+                        <span className="text-zinc-600"> / </span>
                         <span>{task.estimatedHours || 0}h</span>
                       </td>
 
+                      {/* Due date */}
                       <td className="py-3 px-4 text-right">
-                        <span
-                          className={`font-mono text-[11px] ${
-                            isOverdue ? "text-rose-600 font-semibold" : "text-[#888888]"
-                          }`}
-                        >
-                          {formatDate(task.dueDate)}
-                        </span>
+                        {task.dueDate ? (
+                          <span
+                            className={`font-mono text-[11px] ${
+                              isOverdue ? "text-rose-400 font-medium" : "text-zinc-400"
+                            }`}
+                          >
+                            {formatDate(task.dueDate, "MMM d, yyyy")}
+                          </span>
+                        ) : (
+                          <span className="text-zinc-600">—</span>
+                        )}
                       </td>
                     </tr>
                   );
@@ -202,8 +239,27 @@ export function TaskTableView({ tasks: initialTasks, currentUser }: TaskTableVie
             </tbody>
           </table>
         </div>
+
+        {/* Bottom summary bar (exact match to Image 2 footer) */}
+        <div className="px-4 py-2.5 bg-[#111113] border-t border-white/[0.04] flex items-center justify-between text-[11px] text-zinc-500 font-mono">
+          <div>
+            Total: <span className="text-zinc-300 font-medium">{filtered.length} tasks</span>
+          </div>
+          <div className="flex items-center gap-6">
+            <div>
+              Active: <span className="text-zinc-300 font-medium">{filtered.filter((t) => t.status === "IN_PROGRESS").length}</span>
+            </div>
+            <div>
+              Review: <span className="text-zinc-300 font-medium">{filtered.filter((t) => t.status === "UNDER_REVIEW").length}</span>
+            </div>
+            <div>
+              Sum: <span className="text-zinc-300 font-medium">{totalEstimatedHours}h est</span>
+            </div>
+          </div>
+        </div>
       </div>
 
+      {/* Task Detail Contextual Drawer */}
       {selectedTask && (
         <TaskDetailDrawer
           task={selectedTask}

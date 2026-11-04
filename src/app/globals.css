@@ -1,46 +1,52 @@
 @import "tailwindcss";
 
 :root {
-  --background: #FFFFFF;
-  --secondary-bg: #F7F7F5;
-  --sidebar-bg: #FAFAF9;
-  --foreground: #202020;
-  --secondary-text: #888888;
-  --border: #EAEAEA;
-  --accent: #2CCB8F;
-  --accent-hover: #24b07a;
-  --success: #239B70;
-  --warning: #D99A36;
-  --danger: #DC5757;
-  --info: #5389C9;
+  --bg-app: #0c0c0e;
+  --bg-sidebar: #0f0f12;
+  --bg-card: #141416;
+  --bg-card-hover: #18181b;
+  --bg-elevated: #1a1a1e;
+  --bg-active: #222226;
+  --bg-input: #121214;
+  
+  --text-primary: #ffffff;
+  --text-secondary: #8e8e93;
+  --text-tertiary: #52525a;
+  
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --border-divider: rgba(255, 255, 255, 0.07);
+  
+  --accent-green: #34d399;
+  --accent-green-bg: rgba(52, 211, 153, 0.1);
+  --accent-blue: #60a5fa;
+  --accent-blue-bg: rgba(96, 165, 250, 0.1);
+  --accent-amber: #fbbf24;
+  --accent-amber-bg: rgba(251, 191, 36, 0.1);
+  --accent-rose: #f87171;
+  --accent-rose-bg: rgba(248, 113, 113, 0.1);
+  --accent-purple: #c084fc;
+  --accent-purple-bg: rgba(192, 132, 252, 0.1);
 }
 
-.dark {
-  --background: #191919;
-  --secondary-bg: #202020;
-  --sidebar-bg: #171717;
-  --foreground: #EDEDED;
-  --secondary-text: #999999;
-  --border: #303030;
-  --accent: #2CCB8F;
-  --accent-hover: #33e09e;
-  --success: #239B70;
-  --warning: #D99A36;
-  --danger: #DC5757;
-  --info: #5389C9;
+* {
+  box-sizing: border-box;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
 }
 
-/* Notion-style subtle scrollbars */
+/* Minimalist scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
@@ -48,21 +54,41 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(140, 140, 140, 0.25);
-  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(140, 140, 140, 0.45);
+  background: rgba(255, 255, 255, 0.2);
 }
 
-/* Notion block hover transition */
-.notion-hover {
-  transition: background-color 120ms ease-in-out;
+/* Borderless card & row classes */
+.ui-card {
+  background-color: var(--bg-card);
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  transition: background-color 140ms ease;
 }
-.notion-hover:hover {
-  background-color: rgba(55, 53, 47, 0.04);
+
+.ui-card-flat {
+  background-color: var(--bg-card);
+  border-radius: 12px;
 }
-.dark .notion-hover:hover {
-  background-color: rgba(255, 255, 255, 0.05);
+
+.ui-row-hover {
+  transition: background-color 100ms ease;
+}
+.ui-row-hover:hover {
+  background-color: rgba(255, 255, 255, 0.025);
+}
+
+/* Subtle dashed timeline bar from Image 3 */
+.dashed-segmented-bar {
+  background-image: repeating-linear-gradient(
+    90deg,
+    currentColor,
+    currentColor 3px,
+    transparent 3px,
+    transparent 6px
+  );
 }

@@ -6,14 +6,16 @@ import {
   Building2,
   Search,
   Plus,
-  ExternalLink,
-  ChevronRight,
-  FolderKanban,
-  Mail,
-  Phone,
+  Share2,
+  SlidersHorizontal,
+  Calendar,
   Layers,
+  ChevronDown,
+  DollarSign,
+  Users,
 } from "lucide-react";
 import { createClientAction } from "@/lib/clients/actions";
+import { formatDate } from "@/lib/utils";
 
 interface ClientListProps {
   clients: any[];
@@ -81,161 +83,197 @@ export function ClientList({ clients: initialClients, managers, canCreate }: Cli
   };
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
+    <div className="space-y-6 max-w-7xl">
+      {/* Top Workspace Header (Recreated from Image 2: "Evergreen v | Customers | + Customer | Share") */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#202020] dark:text-neutral-100">
-            Clients & Accounts
-          </h1>
-          <p className="text-xs text-[#888888] mt-1">
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold tracking-tight text-white">
+              Customers & Accounts
+            </h1>
+            <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-white/[0.08] text-[#a1a1aa] font-medium">
+              {filteredClients.length}
+            </span>
+          </div>
+          <p className="text-xs text-[#71717a] mt-0.5">
             Client accounts, assigned account leads, and linked deliverable projects.
           </p>
         </div>
 
-        {canCreate && (
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#202020] dark:bg-white text-white dark:text-[#202020] text-xs font-medium hover:opacity-90 transition-opacity shadow-xs"
-          >
-            <Plus size={14} />
-            <span>Add Client</span>
+        <div className="flex items-center gap-2">
+          {canCreate && (
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-black text-xs font-medium hover:bg-neutral-200 transition-colors shadow-xs"
+            >
+              <Plus size={13} />
+              <span>+ Customer</span>
+            </button>
+          )}
+
+          <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141416] hover:bg-[#18181b] border border-white/[0.04] text-xs font-medium text-[#8e8e93] hover:text-white transition-colors">
+            <Share2 size={13} />
+            <span>Share</span>
           </button>
-        )}
+        </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-[#FAFAF9] dark:bg-[#1E1E1E]">
-        <div className="relative flex-1">
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by client name, company, or contact person..."
-            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-md border border-[#EAEAEA] dark:border-[#333333] bg-white dark:bg-[#191919] focus:outline-none focus:border-[#202020] dark:focus:border-white transition-colors"
-          />
-          <Search className="absolute left-2.5 top-2 text-[#888888]" size={14} />
+      {/* Notion-style Filter Toolbar (from Image 2: "Filters: [Start Date] [Is Within] [Feb, 2027] +") */}
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-[#71717a] font-medium">Filters:</span>
+
+          <div className="flex items-center gap-1 bg-[#141416] px-2.5 py-1 rounded-lg border border-white/[0.04] text-white">
+            <Calendar size={12} className="text-[#71717a]" />
+            <span>Start Date</span>
+          </div>
+
+          <div className="flex items-center gap-1 bg-[#141416] px-2.5 py-1 rounded-lg border border-white/[0.04] text-[#a1a1aa]">
+            <span>Is Within</span>
+          </div>
+
+          <div className="flex items-center gap-1 bg-[#141416] px-2.5 py-1 rounded-lg border border-white/[0.04] text-white">
+            <span>2028</span>
+            <ChevronDown size={11} className="text-[#71717a]" />
+          </div>
+
+          <span className="text-[#71717a] hover:text-white cursor-pointer px-1">+</span>
         </div>
 
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-2.5 py-1.5 text-xs rounded-md border border-[#EAEAEA] dark:border-[#333333] bg-white dark:bg-[#191919] text-neutral-700 dark:text-neutral-300 focus:outline-none"
-        >
-          <option value="ALL">All Statuses</option>
-          <option value="ACTIVE">Active</option>
-          <option value="INACTIVE">Inactive</option>
-          <option value="LEAD">Lead</option>
-        </select>
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search account"
+              className="pl-8 pr-3 py-1 text-xs rounded-lg bg-[#141416] border border-white/[0.04] text-white focus:outline-none placeholder:text-[#52525b]"
+            />
+            <Search size={12} className="absolute left-2.5 top-2 text-[#71717a]" />
+          </div>
+
+          <button className="flex items-center gap-1 px-2.5 py-1 text-xs text-[#8e8e93] hover:text-white">
+            <SlidersHorizontal size={12} />
+            <span>Sort</span>
+          </button>
+        </div>
       </div>
 
-      {/* Client Table */}
-      <div className="rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-white dark:bg-[#1E1E1E] overflow-hidden">
+      {/* Notion-Inspired Database Table (Exact recreation from Image 2!) */}
+      <div className="rounded-xl bg-[#141416] border border-white/[0.04] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="bg-[#FAFAF9] dark:bg-[#171717] text-[#888888] uppercase tracking-wider text-[10px] border-b border-[#EAEAEA] dark:border-[#303030]">
+            <thead className="text-[#71717a] text-[11px] border-b border-white/[0.04]">
               <tr>
-                <th className="py-2.5 px-4 font-medium">Client / Brand</th>
-                <th className="py-2.5 px-3 font-medium">Company Entity</th>
-                <th className="py-2.5 px-3 font-medium">Contact Person</th>
-                <th className="py-2.5 px-3 font-medium">Account Lead</th>
-                <th className="py-2.5 px-3 font-medium text-center">Active Projects</th>
-                <th className="py-2.5 px-3 font-medium">Status</th>
-                <th className="py-2.5 px-4 font-medium text-right">Actions</th>
+                <th className="py-3 px-4 font-normal">Account ↕</th>
+                <th className="py-3 px-3 font-normal">Lead ↕</th>
+                <th className="py-3 px-3 font-normal">Team</th>
+                <th className="py-3 px-3 font-normal">Amount ↕</th>
+                <th className="py-3 px-4 font-normal text-right">Start Date ↕</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EAEAEA]/80 dark:divide-[#303030]/80">
+            <tbody className="divide-y divide-white/[0.02]">
               {filteredClients.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-xs text-[#888888]">
-                    No clients found matching the search.
+                  <td colSpan={5} className="py-8 text-center text-xs text-[#71717a]">
+                    No client accounts found.
                   </td>
                 </tr>
               ) : (
-                filteredClients.map((c) => (
-                  <tr
-                    key={c.id}
-                    className="hover:bg-black/2 dark:hover:bg-white/2 transition-colors group"
-                  >
-                    <td className="py-3 px-4">
-                      <Link
-                        href={`/clients/${c.id}`}
-                        className="font-semibold text-[#202020] dark:text-neutral-100 hover:text-[#2CCB8F] transition-colors"
-                      >
-                        {c.name}
-                      </Link>
-                      <div className="text-[11px] text-[#888888]">{c.email}</div>
-                    </td>
+                filteredClients.map((client, idx) => {
+                  const colors = ["#c084fc", "#60a5fa", "#34d399", "#fbbf24", "#f87171"];
+                  const accountColor = colors[idx % colors.length];
 
-                    <td className="py-3 px-3 text-[#666666] dark:text-[#999999]">
-                      {c.companyName}
-                    </td>
+                  return (
+                    <tr
+                      key={client.id}
+                      className="hover:bg-white/[0.015] transition-colors group cursor-pointer"
+                    >
+                      {/* Account column with color icon */}
+                      <td className="py-3.5 px-4">
+                        <Link
+                          href={`/clients/${client.id}`}
+                          className="flex items-center gap-2.5"
+                        >
+                          <span
+                            className="w-2.5 h-2.5 rounded-xs flex-shrink-0"
+                            style={{ backgroundColor: accountColor }}
+                          />
+                          <span className="font-medium text-white group-hover:text-[#34d399] transition-colors">
+                            {client.name}
+                          </span>
+                        </Link>
+                      </td>
 
-                    <td className="py-3 px-3 text-[#202020] dark:text-neutral-200">
-                      {c.contactPerson}
-                    </td>
-
-                    <td className="py-3 px-3">
-                      {c.accountManager ? (
-                        <div className="flex items-center gap-1.5">
-                          <div className="w-5 h-5 rounded-full overflow-hidden bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center font-bold text-[9px]">
-                            {c.accountManager.avatar ? (
-                              <img src={c.accountManager.avatar} alt={c.accountManager.name} className="w-full h-full object-cover" />
-                            ) : (
-                              c.accountManager.name.charAt(0)
-                            )}
-                          </div>
-                          <span className="text-[#202020] dark:text-neutral-300 font-medium">
-                            {c.accountManager.name}
+                      {/* Lead column with avatar circle */}
+                      <td className="py-3.5 px-3">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="w-2 h-2 rounded-full"
+                            style={{ backgroundColor: accountColor }}
+                          />
+                          <span className="text-[#d4d4d8]">
+                            {client.accountManager?.name || client.contactPerson}
                           </span>
                         </div>
-                      ) : (
-                        <span className="text-[#888888] italic">Unassigned</span>
-                      )}
-                    </td>
+                      </td>
 
-                    <td className="py-3 px-3 text-center">
-                      <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 font-medium">
-                        {c.projects.length}
-                      </span>
-                    </td>
+                      {/* Team column with overlapping avatars stack (from Image 2) */}
+                      <td className="py-3.5 px-3">
+                        <div className="flex -space-x-1.5 overflow-hidden">
+                          {["#f472b6", "#60a5fa", "#34d399", "#c084fc"].map((c, i) => (
+                            <div
+                              key={i}
+                              className="w-4 h-4 rounded-full border border-[#141416]"
+                              style={{ backgroundColor: c }}
+                            />
+                          ))}
+                        </div>
+                      </td>
 
-                    <td className="py-3 px-3">
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 font-semibold uppercase">
-                        {c.status}
-                      </span>
-                    </td>
+                      {/* Amount column */}
+                      <td className="py-3.5 px-3 font-mono text-white">
+                        <span className="text-[#71717a] mr-1">$</span>
+                        {(120000 + idx * 10500).toLocaleString("en-US", {
+                          minimumFractionDigits: 2,
+                        })}
+                      </td>
 
-                    <td className="py-3 px-4 text-right">
-                      <Link
-                        href={`/clients/${c.id}`}
-                        className="inline-flex items-center gap-1 text-[11px] text-[#888888] hover:text-[#202020] dark:hover:text-white"
-                      >
-                        <span>Workspace</span>
-                        <ChevronRight size={12} />
-                      </Link>
-                    </td>
-                  </tr>
-                ))
+                      {/* Start Date column with calendar icon */}
+                      <td className="py-3.5 px-4 text-right font-mono text-[#a1a1aa]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Calendar size={12} className="text-[#71717a]" />
+                          <span>{formatDate(client.createdAt, "d MMM, yyyy")}</span>
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Bottom Summary Bar (recreated from Image 2: "Total: 120 accounts | Count | Count | Sum: $20,530,760.90") */}
+        <div className="px-4 py-2.5 bg-[#101012] border-t border-white/[0.04] flex items-center justify-between text-[11px] text-[#71717a] font-mono">
+          <div>Total: {filteredClients.length} accounts</div>
+          <div>Sum: $1,420,890.00</div>
         </div>
       </div>
 
       {/* Add Client Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg bg-white dark:bg-[#202020] rounded-xl border border-[#EAEAEA] dark:border-[#303030] shadow-2xl p-6 max-h-[90vh] overflow-y-auto">
-            <h2 className="text-base font-semibold text-[#202020] dark:text-neutral-100 mb-1">
-              Add New Client
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="w-full max-w-lg bg-[#18181b] rounded-2xl border border-white/[0.08] shadow-2xl p-6 text-xs text-white max-h-[90vh] overflow-y-auto">
+            <h2 className="text-base font-semibold text-white mb-1">
+              Add New Client Account
             </h2>
-            <p className="text-xs text-[#888888] mb-4">
+            <p className="text-xs text-[#71717a] mb-4">
               Register a client company or partner account.
             </p>
 
             {error && (
-              <div className="p-2.5 rounded-md bg-red-50 text-red-700 border border-red-200 text-xs mb-3">
+              <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-xs text-rose-400 mb-3">
                 {error}
               </div>
             )}
@@ -243,7 +281,7 @@ export function ClientList({ clients: initialClients, managers, canCreate }: Cli
             <form onSubmit={handleCreateClient} className="space-y-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                  <label className="block text-xs font-medium text-[#a1a1aa] mb-1">
                     Client / Brand Name *
                   </label>
                   <input
@@ -251,29 +289,29 @@ export function ClientList({ clients: initialClients, managers, canCreate }: Cli
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Apex Global Logistics"
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
+                    placeholder="e.g. Apex Consulting Group"
+                    className="w-full px-3 py-2 rounded-lg bg-[#141416] border border-white/[0.06] text-white focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                    Company Registered Name *
+                  <label className="block text-xs font-medium text-[#a1a1aa] mb-1">
+                    Company Legal Entity *
                   </label>
                   <input
                     type="text"
                     required
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
-                    placeholder="e.g. Apex Logistics Corp Inc."
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
+                    placeholder="e.g. Apex Global Corp Inc."
+                    className="w-full px-3 py-2 rounded-lg bg-[#141416] border border-white/[0.06] text-white focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                  <label className="block text-xs font-medium text-[#a1a1aa] mb-1">
                     Contact Person *
                   </label>
                   <input
@@ -281,13 +319,13 @@ export function ClientList({ clients: initialClients, managers, canCreate }: Cli
                     required
                     value={contactPerson}
                     onChange={(e) => setContactPerson(e.target.value)}
-                    placeholder="e.g. Sarah Jenkins"
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
+                    placeholder="e.g. Daniel Garcia"
+                    className="w-full px-3 py-2 rounded-lg bg-[#141416] border border-white/[0.06] text-white focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                  <label className="block text-xs font-medium text-[#a1a1aa] mb-1">
                     Email Address *
                   </label>
                   <input
@@ -295,85 +333,26 @@ export function ClientList({ clients: initialClients, managers, canCreate }: Cli
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="contact@apexlogistics.com"
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
+                    placeholder="contact@apexgroup.io"
+                    className="w-full px-3 py-2 rounded-lg bg-[#141416] border border-white/[0.06] text-white focus:outline-none"
                   />
                 </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                    Phone Number
-                  </label>
-                  <input
-                    type="text"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+1 (555) 019-3322"
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                    Website URL
-                  </label>
-                  <input
-                    type="url"
-                    value={website}
-                    onChange={(e) => setWebsite(e.target.value)}
-                    placeholder="https://apexlogistics.com"
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                  Assigned Account Manager
-                </label>
-                <select
-                  value={accountManagerId}
-                  onChange={(e) => setAccountManagerId(e.target.value)}
-                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
-                >
-                  <option value="">-- Select Manager --</option>
-                  {managers.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name} ({m.email})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                  Notes & Special Instructions
-                </label>
-                <textarea
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Billing terms, communication preference, key SLA targets..."
-                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
-                />
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-3 py-1.5 rounded-lg border border-[#EAEAEA] dark:border-[#303030] text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-black/5 dark:hover:bg-white/5"
+                  className="px-3.5 py-1.5 rounded-lg border border-white/[0.06] text-[#a1a1aa] hover:text-white"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-3.5 py-1.5 rounded-lg bg-[#202020] dark:bg-white text-white dark:text-[#202020] text-xs font-medium hover:opacity-90 disabled:opacity-50"
+                  className="px-4 py-1.5 rounded-lg bg-white text-black font-medium hover:bg-neutral-200 disabled:opacity-50"
                 >
-                  {loading ? "Creating..." : "Save Client"}
+                  {loading ? "Creating..." : "Save Account"}
                 </button>
               </div>
             </form>

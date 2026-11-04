@@ -1,16 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   Menu,
-  Search,
-  Plus,
   ChevronRight,
-  Sun,
-  Moon,
-  Sparkles,
+  Plus,
+  Search,
+  Bell,
 } from "lucide-react";
 import { NotificationDropdown } from "./NotificationDropdown";
 import { Role } from "@prisma/client";
@@ -35,14 +33,8 @@ export function WorkspaceHeader({
   onOpenCreateTask,
 }: WorkspaceHeaderProps) {
   const pathname = usePathname();
-  const [darkMode, setDarkMode] = useState(false);
 
-  const toggleDarkMode = () => {
-    document.documentElement.classList.toggle("dark");
-    setDarkMode(!darkMode);
-  };
-
-  // Build breadcrumbs
+  // Build clean breadcrumbs (as in Image 4: "Ventures / User management")
   const pathParts = pathname.split("/").filter(Boolean);
   const breadcrumbs = pathParts.map((part, index) => {
     const href = "/" + pathParts.slice(0, index + 1).join("/");
@@ -53,32 +45,32 @@ export function WorkspaceHeader({
   });
 
   return (
-    <header className="h-14 border-b border-[#EAEAEA] dark:border-[#303030] bg-[#FFFFFF] dark:bg-[#191919] px-4 md:px-6 flex items-center justify-between z-20">
+    <header className="h-13 bg-[#0c0c0e] px-4 md:px-7 flex items-center justify-between z-20 border-b border-white/[0.04]">
       {/* Left: Mobile Menu & Breadcrumbs */}
       <div className="flex items-center gap-3">
         <button
           onClick={onOpenMobileNav}
-          className="md:hidden p-1.5 rounded text-[#888888] hover:text-[#202020] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5"
+          className="md:hidden p-1.5 rounded-lg text-[#71717a] hover:text-white hover:bg-white/[0.04]"
         >
-          <Menu size={18} />
+          <Menu size={17} />
         </button>
 
-        <nav className="flex items-center gap-1.5 text-xs text-[#888888]">
+        <nav className="flex items-center gap-1.5 text-xs text-[#71717a]">
           <Link
             href="/overview"
-            className="hover:text-[#202020] dark:hover:text-white transition-colors font-medium"
+            className="hover:text-white transition-colors font-medium text-[#8e8e93]"
           >
             Agency OS
           </Link>
           {breadcrumbs.map((crumb, idx) => (
             <React.Fragment key={crumb.href}>
-              <ChevronRight size={12} className="text-[#CCCCCC] dark:text-[#505050]" />
+              <span className="text-[#3f3f46]">/</span>
               <Link
                 href={crumb.href}
                 className={
                   idx === breadcrumbs.length - 1
-                    ? "text-[#202020] dark:text-neutral-100 font-semibold"
-                    : "hover:text-[#202020] dark:hover:text-white transition-colors"
+                    ? "text-white font-medium"
+                    : "hover:text-white transition-colors text-[#8e8e93]"
                 }
               >
                 {crumb.label}
@@ -88,32 +80,20 @@ export function WorkspaceHeader({
         </nav>
       </div>
 
-      {/* Right: Actions, Theme, Notifications */}
-      <div className="flex items-center gap-2 sm:gap-3">
-        {/* Quick Add Task button */}
+      {/* Right: Actions, Notifications */}
+      <div className="flex items-center gap-3">
         {onOpenCreateTask && (
           <button
             onClick={onOpenCreateTask}
-            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium bg-[#202020] text-white dark:bg-white dark:text-[#202020] rounded-md hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors shadow-xs"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white text-black rounded-lg hover:bg-neutral-200 transition-colors shadow-xs"
           >
             <Plus size={13} />
             <span>New Task</span>
           </button>
         )}
 
-        {/* Notifications */}
         <NotificationDropdown notifications={notifications} />
-
-        {/* Dark Mode toggle */}
-        <button
-          onClick={toggleDarkMode}
-          className="p-1.5 rounded-md text-[#888888] hover:text-[#202020] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-          title="Toggle color theme"
-        >
-          {darkMode ? <Sun size={16} /> : <Moon size={16} />}
-        </button>
       </div>
     </header>
   );
 }
-

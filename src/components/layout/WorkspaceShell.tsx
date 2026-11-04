@@ -46,7 +46,7 @@ export function WorkspaceShell({ user, notifications, children }: WorkspaceShell
   ];
 
   return (
-    <div className="flex h-screen w-full bg-[#FFFFFF] dark:bg-[#191919] overflow-hidden text-[#202020] dark:text-[#EDEDED]">
+    <div className="flex h-screen w-full bg-[#0c0c0e] text-[#ffffff] overflow-hidden select-none">
       {/* Desktop Persistent Sidebar */}
       <div className="hidden md:flex flex-shrink-0 h-full">
         <Sidebar user={user} />
@@ -56,14 +56,14 @@ export function WorkspaceShell({ user, notifications, children }: WorkspaceShell
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
           <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
             onClick={() => setMobileNavOpen(false)}
           />
-          <div className="relative flex flex-col w-72 max-w-[80vw] h-full bg-[#FAFAF9] dark:bg-[#171717] z-50 shadow-2xl">
+          <div className="relative flex flex-col w-72 max-w-[80vw] h-full bg-[#0f0f12] z-50 shadow-2xl border-r border-white/[0.04]">
             <div className="absolute top-3 right-3">
               <button
                 onClick={() => setMobileNavOpen(false)}
-                className="p-1.5 rounded-md text-[#888888] hover:text-[#202020] dark:hover:text-white"
+                className="p-1.5 rounded-lg text-[#71717a] hover:text-white"
               >
                 <X size={18} />
               </button>
@@ -74,21 +74,23 @@ export function WorkspaceShell({ user, notifications, children }: WorkspaceShell
       )}
 
       {/* Main Workspace Frame */}
-      <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden">
+      <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden bg-[#0c0c0e]">
         <WorkspaceHeader
           user={user}
           notifications={notifications}
           onOpenMobileNav={() => setMobileNavOpen(true)}
         />
 
-        <main className="flex-1 overflow-y-auto px-4 py-6 md:px-8 md:py-8 pb-20 md:pb-8">
+        <main className="flex-1 overflow-y-auto px-4 py-5 md:px-8 md:py-7 pb-20 md:pb-8">
           <div className="max-w-7xl mx-auto">{children}</div>
         </main>
 
         {/* Mobile Bottom Navigation Bar */}
-        <div className="md:hidden fixed bottom-0 left-0 right-0 h-14 bg-white/95 dark:bg-[#191919]/95 backdrop-blur-md border-t border-[#EAEAEA] dark:border-[#303030] flex items-center justify-around z-30 px-2">
+        <div className="md:hidden fixed bottom-0 left-0 right-0 h-14 bg-[#0f0f12]/95 backdrop-blur-md border-t border-white/[0.04] flex items-center justify-around z-30 px-2">
           {mobileNavItems.map((item) => {
-            const active = pathname === item.href || (item.href !== "/overview" && pathname.startsWith(item.href));
+            const active =
+              pathname === item.href ||
+              (item.href !== "/overview" && pathname.startsWith(item.href));
             const Icon = item.icon;
             return (
               <Link
@@ -96,12 +98,10 @@ export function WorkspaceShell({ user, notifications, children }: WorkspaceShell
                 href={item.href}
                 className={cn(
                   "flex flex-col items-center justify-center gap-1 w-14 py-1 text-[10px] font-medium transition-colors",
-                  active
-                    ? "text-[#202020] dark:text-white font-semibold"
-                    : "text-[#888888] hover:text-[#202020] dark:hover:text-white"
+                  active ? "text-white font-semibold" : "text-[#71717a] hover:text-white"
                 )}
               >
-                <Icon size={18} className={active ? "text-[#2CCB8F]" : ""} />
+                <Icon size={17} className={active ? "text-[#34d399]" : ""} />
                 <span>{item.name}</span>
               </Link>
             );
@@ -111,4 +111,3 @@ export function WorkspaceShell({ user, notifications, children }: WorkspaceShell
     </div>
   );
 }
-

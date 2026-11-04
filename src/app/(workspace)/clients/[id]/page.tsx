@@ -18,3 +18,4 @@ export default async function ClientDetailPage({
 
   return <ClientWorkspaceView client={client} />;
 }
+

@@ -3,8 +3,8 @@
 import React from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { CheckSquare, Clock, Calendar, CheckCircle2 } from "lucide-react";
-import { getPriorityColor, formatDate, formatHours } from "@/lib/utils";
+import { CheckSquare, Clock, AlertCircle } from "lucide-react";
+import { formatDate } from "@/lib/utils";
 
 interface TaskCardProps {
   task: any;
@@ -43,6 +43,16 @@ export function TaskCard({ task, onClick }: TaskCardProps) {
     new Date(task.dueDate) < new Date() &&
     task.status !== "COMPLETED";
 
+  // Priority color styling (flat, zero glow, matte)
+  const priorityBadgeStyle =
+    task.priority === "URGENT"
+      ? "text-rose-400 bg-rose-500/10"
+      : task.priority === "HIGH"
+      ? "text-amber-400 bg-amber-500/10"
+      : task.priority === "MEDIUM"
+      ? "text-blue-400 bg-blue-500/10"
+      : "text-zinc-400 bg-zinc-800/60";
+
   return (
     <div
       ref={setNodeRef}
@@ -50,50 +60,46 @@ export function TaskCard({ task, onClick }: TaskCardProps) {
       {...attributes}
       {...listeners}
       onClick={onClick}
-      className="p-3 rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-white dark:bg-[#1E1E1E] hover:border-[#CCCCCC] dark:hover:border-[#444444] shadow-xs cursor-grab active:cursor-grabbing transition-all select-none group text-xs space-y-2.5"
+      className="p-3.5 rounded-xl border border-white/[0.04] bg-[#161619] hover:bg-[#1c1c21] transition-all cursor-grab active:cursor-grabbing select-none group text-xs space-y-2.5"
     >
-      {/* Top: Task ID, Priority, Client */}
-      <div className="flex items-center justify-between text-[10px]">
-        <span className="font-mono text-[#888888] font-medium">{task.taskId}</span>
-        <div className="flex items-center gap-1.5">
-          <span
-            className={`px-1.5 py-0.2 rounded border font-medium uppercase text-[9px] ${getPriorityColor(
-              task.priority
-            )}`}
-          >
-            {task.priority}
-          </span>
-        </div>
+      {/* Top row: Task ID & Priority */}
+      <div className="flex items-center justify-between text-[11px]">
+        <span className="font-mono text-zinc-500 group-hover:text-zinc-400 font-medium tracking-tight">
+          {task.taskId}
+        </span>
+        <span className={`px-2 py-0.5 rounded text-[10px] font-medium tracking-wide uppercase ${priorityBadgeStyle}`}>
+          {task.priority}
+        </span>
       </div>
 
       {/* Title */}
-      <div className="font-medium text-neutral-800 dark:text-neutral-100 group-hover:text-[#2CCB8F] transition-colors leading-snug line-clamp-2">
+      <div className="font-medium text-white/90 group-hover:text-white transition-colors leading-snug line-clamp-2 text-[13px]">
         {task.title}
       </div>
 
       {/* Project & Client */}
-      <div className="text-[11px] text-[#888888] truncate">
-        <span className="font-medium text-neutral-700 dark:text-neutral-300">
+      <div className="text-[11px] text-zinc-400 truncate flex items-center gap-1.5">
+        <span className="font-medium text-zinc-300">
           {task.project?.client?.name}
         </span>
-        {" • "}
-        <span>{task.project?.name}</span>
+        <span className="text-zinc-600">•</span>
+        <span className="text-zinc-400 truncate">{task.project?.name}</span>
       </div>
 
       {/* Metadata Footer: Checklist, Hours, Due date, Assignee Avatars */}
-      <div className="pt-2 border-t border-[#EAEAEA]/70 dark:border-[#303030]/70 flex items-center justify-between text-[11px] text-[#888888]">
-        <div className="flex items-center gap-2">
+      <div className="pt-2.5 border-t border-white/[0.04] flex items-center justify-between text-[11px] text-zinc-400">
+        <div className="flex items-center gap-2.5">
           {totalChecks > 0 && (
-            <div className="flex items-center gap-1 text-[#888888]">
-              <CheckSquare size={12} />
+            <div className="flex items-center gap-1 text-zinc-400">
+              <CheckSquare size={12} className="text-zinc-500" />
               <span>
                 {completedChecks}/{totalChecks}
               </span>
             </div>
           )}
 
-          <div className="flex items-center gap-1 font-mono text-[10px]">
-            <Clock size={11} />
+          <div className="flex items-center gap-1 font-mono text-[11px] text-zinc-400">
+            <Clock size={11} className="text-zinc-500" />
             <span>
               {loggedHours}h / {task.estimatedHours || 0}h
             </span>
@@ -103,21 +109,22 @@ export function TaskCard({ task, onClick }: TaskCardProps) {
         <div className="flex items-center gap-2">
           {task.dueDate && (
             <span
-              className={`text-[10px] font-mono flex items-center gap-0.5 ${
-                isOverdue ? "text-rose-600 font-semibold" : "text-[#888888]"
+              className={`text-[10px] font-mono flex items-center gap-1 ${
+                isOverdue ? "text-rose-400 font-medium" : "text-zinc-400"
               }`}
             >
+              {isOverdue && <AlertCircle size={10} />}
               {formatDate(task.dueDate, "MMM d")}
             </span>
           )}
 
-          {/* Assignees Avatars */}
+          {/* Assignees Avatars Stack */}
           <div className="flex -space-x-1.5 overflow-hidden">
             {task.assignments?.slice(0, 3).map((a: any) => (
               <div
                 key={a.employeeId}
                 title={a.employee?.user?.name}
-                className="w-5 h-5 rounded-full overflow-hidden bg-neutral-200 dark:bg-neutral-800 border border-white dark:border-[#202020] text-[9px] flex items-center justify-center font-bold"
+                className="w-5 h-5 rounded-full overflow-hidden bg-zinc-800 border border-[#161619] text-[9px] flex items-center justify-center font-bold text-zinc-300"
               >
                 {a.employee?.user?.avatar ? (
                   <img

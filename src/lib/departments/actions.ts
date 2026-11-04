@@ -83,3 +83,4 @@ export async function createDepartmentAction(formData: FormData) {
   revalidatePath("/departments");
   return { success: true };
 }
+

@@ -33,3 +33,4 @@ export default async function EmployeeDetailPage({
 
   return <EmployeeProfileView employee={employee} />;
 }
+

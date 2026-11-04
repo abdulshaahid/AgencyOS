@@ -42,22 +42,22 @@ export function NotificationDropdown({ notifications: initialNotifications }: No
     <div className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="relative p-1.5 rounded-md text-[#888888] hover:text-[#202020] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+        className="relative p-2 rounded-lg text-[#8e8e93] hover:text-white hover:bg-white/[0.04] transition-colors"
         title="Notifications"
       >
-        <Bell size={17} />
+        <Bell size={16} />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#2CCB8F]" />
+          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#34d399]" />
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-[#1E1E1E] rounded-lg border border-[#EAEAEA] dark:border-[#303030] shadow-xl z-50 overflow-hidden">
-          <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[#EAEAEA] dark:border-[#303030]">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-[#18181b] rounded-xl border border-white/[0.08] shadow-2xl z-50 overflow-hidden text-xs">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-[#202020] dark:text-neutral-100">Notifications</span>
+              <span className="font-semibold text-white">Notifications</span>
               {unreadCount > 0 && (
-                <span className="text-[10px] bg-[#2CCB8F]/15 text-[#239B70] px-1.5 py-0.2 rounded font-medium">
+                <span className="text-[10px] bg-[#34d399]/15 text-[#34d399] px-2 py-0.5 rounded-full font-medium">
                   {unreadCount} new
                 </span>
               )}
@@ -65,16 +65,16 @@ export function NotificationDropdown({ notifications: initialNotifications }: No
             {unreadCount > 0 && (
               <button
                 onClick={handleMarkAllRead}
-                className="text-[11px] text-[#888888] hover:text-[#202020] dark:hover:text-white flex items-center gap-1"
+                className="text-[11px] text-[#71717a] hover:text-white flex items-center gap-1"
               >
                 <Check size={12} /> Mark all read
               </button>
             )}
           </div>
 
-          <div className="max-h-80 overflow-y-auto divide-y divide-[#EAEAEA]/60 dark:divide-[#303030]/60">
+          <div className="max-h-80 overflow-y-auto divide-y divide-white/[0.04]">
             {notifications.length === 0 ? (
-              <div className="py-8 text-center text-xs text-[#888888]">
+              <div className="py-8 text-center text-xs text-[#71717a]">
                 No notifications right now
               </div>
             ) : (
@@ -82,21 +82,21 @@ export function NotificationDropdown({ notifications: initialNotifications }: No
                 <div
                   key={n.id}
                   className={cn(
-                    "p-3 text-xs transition-colors hover:bg-black/2 dark:hover:bg-white/3 flex items-start gap-2.5",
-                    !n.isRead && "bg-emerald-500/4 font-medium"
+                    "p-3.5 text-xs transition-colors hover:bg-white/[0.02] flex items-start gap-2.5",
+                    !n.isRead && "bg-white/[0.02]"
                   )}
                 >
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between mb-0.5">
-                      <span className="font-semibold text-neutral-800 dark:text-neutral-200 truncate">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="font-semibold text-white truncate">
                         {n.title}
                       </span>
-                      <span className="text-[10px] text-[#888888] flex items-center gap-1">
+                      <span className="text-[10px] text-[#71717a] flex items-center gap-1 font-mono">
                         <Clock size={10} />
                         {formatDate(n.createdAt, "MMM d")}
                       </span>
                     </div>
-                    <p className="text-[#666666] dark:text-[#999999] text-[12px] leading-relaxed line-clamp-2">
+                    <p className="text-[#a1a1aa] text-[12px] leading-relaxed line-clamp-2">
                       {n.message}
                     </p>
                     {n.link && (
@@ -106,7 +106,7 @@ export function NotificationDropdown({ notifications: initialNotifications }: No
                           setOpen(false);
                           if (!n.isRead) handleMarkAsRead(n.id);
                         }}
-                        className="inline-flex items-center gap-1 mt-1 text-[11px] text-[#239B70] hover:underline"
+                        className="inline-flex items-center gap-1 mt-1 text-[11px] text-[#34d399] hover:underline"
                       >
                         View details <ExternalLink size={10} />
                       </Link>
@@ -116,7 +116,7 @@ export function NotificationDropdown({ notifications: initialNotifications }: No
                   {!n.isRead && (
                     <button
                       onClick={() => handleMarkAsRead(n.id)}
-                      className="text-[#888888] hover:text-emerald-600 p-0.5 rounded"
+                      className="text-[#71717a] hover:text-[#34d399] p-1 rounded"
                       title="Mark as read"
                     >
                       <Check size={13} />
@@ -131,4 +131,3 @@ export function NotificationDropdown({ notifications: initialNotifications }: No
     </div>
   );
 }
-

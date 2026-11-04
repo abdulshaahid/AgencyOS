@@ -67,11 +67,11 @@ export function ReportsView({ data }: ReportsViewProps) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#202020] dark:text-neutral-100">
+          <h1 className="text-2xl font-semibold tracking-tight text-white">
             Operations & Performance Reports
           </h1>
-          <p className="text-xs text-[#888888] mt-1">
-            Data-backed metrics computed from approved timesheets, deliverable completions, and project budgets.
+          <p className="text-xs text-zinc-400 mt-1">
+            Metrics calculated from persistent timesheets, task deliverables, and budgets.
           </p>
         </div>
 
@@ -82,214 +82,176 @@ export function ReportsView({ data }: ReportsViewProps) {
             if (activeTab === "projects") exportToCSV(projectReports, "agencyos_project_report");
             if (activeTab === "departments") exportToCSV(departmentReports, "agencyos_department_report");
           }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#EAEAEA] dark:border-[#303030] bg-white dark:bg-[#1E1E1E] text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/5 transition-colors shadow-xs"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1a1a1e] border border-white/[0.04] text-xs font-medium text-white hover:bg-[#222226] transition-colors"
         >
           <Download size={13} />
           <span>Export CSV</span>
         </button>
       </div>
 
-      {/* Report Category Tabs */}
-      <div className="flex items-center gap-1 border-b border-[#EAEAEA] dark:border-[#303030] pb-px text-xs font-medium">
+      {/* Category Tabs (Image 4 pill style) */}
+      <div className="flex items-center gap-1 p-1 rounded-lg bg-[#141416] border border-white/[0.04] text-xs w-fit">
         <button
           onClick={() => setActiveTab("employees")}
-          className={`px-3.5 py-2 border-b-2 font-medium transition-colors flex items-center gap-1.5 ${
+          className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
             activeTab === "employees"
-              ? "border-[#202020] dark:border-white text-[#202020] dark:text-white"
-              : "border-transparent text-[#888888] hover:text-[#202020] dark:hover:text-white"
+              ? "bg-[#222226] text-white"
+              : "text-zinc-500 hover:text-white"
           }`}
         >
-          <Users size={13} />
-          <span>Employee Output</span>
+          Employee Productivity
         </button>
-
-        <button
-          onClick={() => setActiveTab("projects")}
-          className={`px-3.5 py-2 border-b-2 font-medium transition-colors flex items-center gap-1.5 ${
-            activeTab === "projects"
-              ? "border-[#202020] dark:border-white text-[#202020] dark:text-white"
-              : "border-transparent text-[#888888] hover:text-[#202020] dark:hover:text-white"
-          }`}
-        >
-          <FolderKanban size={13} />
-          <span>Project Progress</span>
-        </button>
-
         <button
           onClick={() => setActiveTab("clients")}
-          className={`px-3.5 py-2 border-b-2 font-medium transition-colors flex items-center gap-1.5 ${
+          className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
             activeTab === "clients"
-              ? "border-[#202020] dark:border-white text-[#202020] dark:text-white"
-              : "border-transparent text-[#888888] hover:text-[#202020] dark:hover:text-white"
+              ? "bg-[#222226] text-white"
+              : "text-zinc-500 hover:text-white"
           }`}
         >
-          <Building2 size={13} />
-          <span>Client Allocation</span>
+          Client Engagement
         </button>
-
+        <button
+          onClick={() => setActiveTab("projects")}
+          className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+            activeTab === "projects"
+              ? "bg-[#222226] text-white"
+              : "text-zinc-500 hover:text-white"
+          }`}
+        >
+          Project Profitability
+        </button>
         <button
           onClick={() => setActiveTab("departments")}
-          className={`px-3.5 py-2 border-b-2 font-medium transition-colors flex items-center gap-1.5 ${
+          className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
             activeTab === "departments"
-              ? "border-[#202020] dark:border-white text-[#202020] dark:text-white"
-              : "border-transparent text-[#888888] hover:text-[#202020] dark:hover:text-white"
+              ? "bg-[#222226] text-white"
+              : "text-zinc-500 hover:text-white"
           }`}
         >
-          <Network size={13} />
-          <span>Department Workload</span>
+          Department Load
         </button>
       </div>
 
-      {/* Tab 1: Employee Output */}
-      {activeTab === "employees" && (
-        <div className="space-y-6">
-          <div className="p-5 rounded-xl border border-[#EAEAEA] dark:border-[#303030] bg-white dark:bg-[#1E1E1E]">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#888888] mb-4">
-              Logged Hours by Employee (Approved vs Pending Timesheets)
-            </h3>
-            <div className="h-60 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={employeeReports}>
-                  <XAxis dataKey="name" stroke="#888888" fontSize={11} tickLine={false} />
-                  <YAxis stroke="#888888" fontSize={11} tickLine={false} unit="h" />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "#1F1F1F",
-                      border: "none",
-                      borderRadius: "6px",
-                      color: "#FFF",
-                      fontSize: "12px",
-                    }}
-                  />
-                  <Bar dataKey="totalHours" name="Total Hours" fill="#2CCB8F" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="approvedHours" name="Approved Hours" fill="#5389C9" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+      {/* Chart Preview (Flat, zero glow, monochrome/emerald) */}
+      <div className="p-5 rounded-2xl bg-[#141416] border border-white/[0.04] space-y-4">
+        <h3 className="text-xs font-semibold text-white">
+          {activeTab === "employees" && "Logged Hours by Employee"}
+          {activeTab === "clients" && "Total Hours Logged per Client"}
+          {activeTab === "projects" && "Hours Spent vs Budgeted"}
+          {activeTab === "departments" && "Hours Logged by Department"}
+        </h3>
+
+        <div className="h-64 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={
+                activeTab === "employees"
+                  ? employeeReports
+                  : activeTab === "clients"
+                  ? clientReports
+                  : activeTab === "projects"
+                  ? projectReports
+                  : departmentReports
+              }
+              margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+            >
+              <XAxis
+                dataKey="name"
+                stroke="#52525b"
+                fontSize={11}
+                tickLine={false}
+                axisLine={false}
+              />
+              <YAxis
+                stroke="#52525b"
+                fontSize={11}
+                tickLine={false}
+                axisLine={false}
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "#18181b",
+                  border: "1px solid rgba(255,255,255,0.08)",
+                  borderRadius: "8px",
+                  fontSize: "12px",
+                  color: "#fff",
+                }}
+              />
+              <Bar dataKey="totalHours" fill="#34d399" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Database Table (Borderless, Image 2 style) */}
+      <div className="rounded-2xl bg-[#141416] border border-white/[0.04] overflow-hidden">
+        <table className="w-full text-xs text-left">
+          <thead className="bg-[#111113] text-zinc-400 text-[11px] border-b border-white/[0.04]">
+            <tr>
+              <th className="py-3 px-4 font-normal">Name</th>
+              <th className="py-3 px-3 font-normal">Scope / Team</th>
+              <th className="py-3 px-3 font-normal font-mono text-center">Tasks Completed</th>
+              <th className="py-3 px-3 font-normal font-mono text-center">Total Hours</th>
+              <th className="py-3 px-4 font-normal text-right">Metric Value</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-white/[0.03]">
+            {(activeTab === "employees"
+              ? employeeReports
+              : activeTab === "clients"
+              ? clientReports
+              : activeTab === "projects"
+              ? projectReports
+              : departmentReports
+            ).map((row: any, i: number) => (
+              <tr key={i} className="hover:bg-white/[0.02]">
+                <td className="py-3 px-4 font-medium text-white">{row.name}</td>
+                <td className="py-3 px-3 text-zinc-400">
+                  {row.department || row.client || "Core Operations"}
+                </td>
+                <td className="py-3 px-3 font-mono text-center text-zinc-300">
+                  {row.completedTasks ?? "—"}
+                </td>
+                <td className="py-3 px-3 font-mono text-center text-emerald-400 font-medium">
+                  {row.totalHours}h
+                </td>
+                <td className="py-3 px-4 font-mono text-right text-zinc-300">
+                  {row.budget ? `$${Number(row.budget).toLocaleString()}` : `${row.totalHours} hrs`}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        {/* Bottom summary row (Image 2 style) */}
+        <div className="px-4 py-2.5 bg-[#111113] border-t border-white/[0.04] flex items-center justify-between text-[11px] text-zinc-500 font-mono">
+          <div>
+            Total: <span className="text-zinc-300 font-medium">
+              {(activeTab === "employees"
+                ? employeeReports
+                : activeTab === "clients"
+                ? clientReports
+                : activeTab === "projects"
+                ? projectReports
+                : departmentReports
+              ).length} records
+            </span>
           </div>
-
-          <div className="rounded-xl border border-[#EAEAEA] dark:border-[#303030] bg-white dark:bg-[#1E1E1E] overflow-hidden">
-            <table className="w-full text-xs text-left">
-              <thead className="bg-[#FAFAF9] dark:bg-[#171717] text-[#888888] uppercase text-[10px] border-b border-[#EAEAEA] dark:border-[#303030]">
-                <tr>
-                  <th className="py-2.5 px-4 font-medium">Employee</th>
-                  <th className="py-2.5 px-3 font-medium">Department</th>
-                  <th className="py-2.5 px-3 font-medium text-center font-mono">Approved Hours</th>
-                  <th className="py-2.5 px-3 font-medium text-center font-mono">Total Hours</th>
-                  <th className="py-2.5 px-3 font-medium text-center">Completed Tasks</th>
-                  <th className="py-2.5 px-3 font-medium text-center">Overdue</th>
-                  <th className="py-2.5 px-4 font-medium text-right font-mono">Attendance Days</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EAEAEA]/80 dark:divide-[#303030]/80">
-                {employeeReports.map((emp: any) => (
-                  <tr key={emp.id} className="hover:bg-black/2 dark:hover:bg-white/2">
-                    <td className="py-3 px-4 font-semibold text-neutral-800 dark:text-neutral-100">
-                      {emp.name} <span className="font-mono text-[10px] text-[#888888]">({emp.employeeId})</span>
-                    </td>
-                    <td className="py-3 px-3 text-[#666666] dark:text-[#999999]">{emp.department}</td>
-                    <td className="py-3 px-3 text-center font-mono text-[#5389C9] font-semibold">{emp.approvedHours}h</td>
-                    <td className="py-3 px-3 text-center font-mono font-bold text-[#2CCB8F]">{emp.totalHours}h</td>
-                    <td className="py-3 px-3 text-center font-semibold text-emerald-600">{emp.completedTasks}</td>
-                    <td className="py-3 px-3 text-center font-semibold text-rose-600">{emp.overdueTasks}</td>
-                    <td className="py-3 px-4 text-right font-mono text-[#888888]">{emp.attendanceDays} days</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div>
+            Sum: <span className="text-zinc-300 font-medium">
+              {(activeTab === "employees"
+                ? employeeReports
+                : activeTab === "clients"
+                ? clientReports
+                : activeTab === "projects"
+                ? projectReports
+                : departmentReports
+              ).reduce((acc: number, r: any) => acc + (r.totalHours || 0), 0)}h total
+            </span>
           </div>
         </div>
-      )}
-
-      {/* Tab 2: Project Progress */}
-      {activeTab === "projects" && (
-        <div className="rounded-xl border border-[#EAEAEA] dark:border-[#303030] bg-white dark:bg-[#1E1E1E] overflow-hidden">
-          <table className="w-full text-xs text-left">
-            <thead className="bg-[#FAFAF9] dark:bg-[#171717] text-[#888888] uppercase text-[10px] border-b border-[#EAEAEA] dark:border-[#303030]">
-              <tr>
-                <th className="py-2.5 px-4 font-medium">Project</th>
-                <th className="py-2.5 px-3 font-medium">Client</th>
-                <th className="py-2.5 px-3 font-medium text-center font-mono">Actual / Est Hours</th>
-                <th className="py-2.5 px-3 font-medium text-center">Tasks Done</th>
-                <th className="py-2.5 px-3 font-medium text-center">Overdue</th>
-                <th className="py-2.5 px-4 font-medium text-right">Completion Rate</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EAEAEA]/80 dark:divide-[#303030]/80">
-              {projectReports.map((p: any) => (
-                <tr key={p.id} className="hover:bg-black/2 dark:hover:bg-white/2">
-                  <td className="py-3 px-4 font-semibold text-neutral-800 dark:text-neutral-100">{p.name}</td>
-                  <td className="py-3 px-3 text-[#666666] dark:text-[#999999]">{p.client}</td>
-                  <td className="py-3 px-3 text-center font-mono">
-                    <span className="font-bold text-[#2CCB8F]">{p.actualHours}h</span> / {p.estimatedHours}h
-                  </td>
-                  <td className="py-3 px-3 text-center">{p.completedTasks}/{p.totalTasks}</td>
-                  <td className="py-3 px-3 text-center text-rose-600 font-semibold">{p.overdueTasks}</td>
-                  <td className="py-3 px-4 text-right font-mono font-bold">{p.completionRate}%</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {/* Tab 3: Client Allocation */}
-      {activeTab === "clients" && (
-        <div className="rounded-xl border border-[#EAEAEA] dark:border-[#303030] bg-white dark:bg-[#1E1E1E] overflow-hidden">
-          <table className="w-full text-xs text-left">
-            <thead className="bg-[#FAFAF9] dark:bg-[#171717] text-[#888888] uppercase text-[10px] border-b border-[#EAEAEA] dark:border-[#303030]">
-              <tr>
-                <th className="py-2.5 px-4 font-medium">Client</th>
-                <th className="py-2.5 px-3 font-medium">Company</th>
-                <th className="py-2.5 px-3 font-medium text-center font-mono">Total Projects</th>
-                <th className="py-2.5 px-3 font-medium text-center">Active Tasks</th>
-                <th className="py-2.5 px-3 font-medium text-center">Completed Tasks</th>
-                <th className="py-2.5 px-4 font-medium text-right font-mono">Total Hours Logged</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EAEAEA]/80 dark:divide-[#303030]/80">
-              {clientReports.map((c: any) => (
-                <tr key={c.id} className="hover:bg-black/2 dark:hover:bg-white/2">
-                  <td className="py-3 px-4 font-semibold text-neutral-800 dark:text-neutral-100">{c.name}</td>
-                  <td className="py-3 px-3 text-[#666666] dark:text-[#999999]">{c.company}</td>
-                  <td className="py-3 px-3 text-center font-mono font-medium">{c.totalProjects}</td>
-                  <td className="py-3 px-3 text-center text-blue-600 font-semibold">{c.activeTasks}</td>
-                  <td className="py-3 px-3 text-center text-emerald-600 font-semibold">{c.completedTasks}</td>
-                  <td className="py-3 px-4 text-right font-mono font-bold text-[#2CCB8F]">{c.totalHours}h</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {/* Tab 4: Department Workload */}
-      {activeTab === "departments" && (
-        <div className="rounded-xl border border-[#EAEAEA] dark:border-[#303030] bg-white dark:bg-[#1E1E1E] overflow-hidden">
-          <table className="w-full text-xs text-left">
-            <thead className="bg-[#FAFAF9] dark:bg-[#171717] text-[#888888] uppercase text-[10px] border-b border-[#EAEAEA] dark:border-[#303030]">
-              <tr>
-                <th className="py-2.5 px-4 font-medium">Department</th>
-                <th className="py-2.5 px-3 font-medium text-center font-mono">Specialists</th>
-                <th className="py-2.5 px-3 font-medium text-center font-mono">In Progress Tasks</th>
-                <th className="py-2.5 px-3 font-medium text-center font-mono">Total Tasks</th>
-                <th className="py-2.5 px-4 font-medium text-right font-mono">Total Hours Logged</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EAEAEA]/80 dark:divide-[#303030]/80">
-              {departmentReports.map((d: any) => (
-                <tr key={d.id} className="hover:bg-black/2 dark:hover:bg-white/2">
-                  <td className="py-3 px-4 font-semibold text-neutral-800 dark:text-neutral-100">{d.name}</td>
-                  <td className="py-3 px-3 text-center font-mono font-medium">{d.employeeCount}</td>
-                  <td className="py-3 px-3 text-center font-mono text-blue-600 font-semibold">{d.activeTasks}</td>
-                  <td className="py-3 px-3 text-center font-mono">{d.totalTasks}</td>
-                  <td className="py-3 px-4 text-right font-mono font-bold text-[#2CCB8F]">{d.totalHours}h</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      </div>
     </div>
   );
 }

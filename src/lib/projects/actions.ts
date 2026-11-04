@@ -95,3 +95,4 @@ export async function createProjectAction(formData: FormData) {
   revalidatePath("/projects");
   return { success: true, projectId: project.id };
 }
+

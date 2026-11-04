@@ -13,8 +13,9 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  X,
 } from "lucide-react";
-import { formatDate, formatHours, getStatusColor } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import {
   logWorkHoursAction,
   submitTimesheetAction,
@@ -98,375 +99,390 @@ export function TimesheetsView({
     }
   };
 
-  const handleReviewTimesheet = async (
-    timesheetId: string,
-    status: TimesheetStatus
-  ) => {
-    const comment = prompt(
-      status === TimesheetStatus.APPROVED
-        ? "Add optional approval comments:"
-        : "Enter reason for timesheet revision / rejection:",
-      status === TimesheetStatus.APPROVED ? "Hours approved." : "Please correct hours logged on Wednesday."
+  const handleReviewTimesheet = async (timesheetId: string, status: "APPROVED" | "REJECTED") => {
+    const comments = prompt(
+      status === "APPROVED" ? "Approval notes (optional):" : "Reason for timesheet rejection:"
     );
+    if (status === "REJECTED" && !comments) return;
 
-    if (comment === null) return;
     setReviewLoadingId(timesheetId);
-    await reviewTimesheetAction(timesheetId, status, comment);
+    const res = await reviewTimesheetAction(timesheetId, status, comments || undefined);
+    if ((res as any)?.error) {
+      alert((res as any).error);
+    } else {
+      window.location.reload();
+    }
     setReviewLoadingId(null);
-    window.location.reload();
   };
 
   return (
-    <div className="space-y-8">
-      {/* Page Header */}
+    <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#202020] dark:text-neutral-100">
-            Work Logs & Timesheet Management
+          <h1 className="text-2xl font-semibold tracking-tight text-white">
+            Timesheets & Work Logs
           </h1>
-          <p className="text-xs text-[#888888] mt-1">
-            Manual time tracking against authorized task deliverables and weekly submission approvals.
+          <p className="text-xs text-zinc-400 mt-1">
+            Manual work-hour logging, weekly submissions, and managerial review workflows.
           </p>
         </div>
 
         <button
           onClick={() => setShowLogModal(true)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#202020] dark:bg-white text-white dark:text-[#202020] text-xs font-medium hover:opacity-90 transition-opacity shadow-xs"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white text-zinc-950 text-xs font-medium hover:bg-zinc-200 transition-colors"
         >
-          <Clock size={14} />
+          <Plus size={14} />
           <span>Log Work Hours</span>
         </button>
       </div>
 
-      {/* Current Weekly Timesheet Card (For Employee or Self) */}
-      {currentTimesheet && (
-        <div className="rounded-xl border border-[#EAEAEA] dark:border-[#303030] bg-white dark:bg-[#1E1E1E] p-6 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#EAEAEA] dark:border-[#303030]">
-            <div>
-              <div className="text-[11px] uppercase tracking-wider text-[#888888] font-medium">
-                Current Week Period
-              </div>
-              <h2 className="text-lg font-bold text-[#202020] dark:text-neutral-100">
-                {formatDate(currentTimesheet.weekStartDate)} — {formatDate(currentTimesheet.weekEndDate)}
-              </h2>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div className="text-right">
-                <div className="text-[11px] text-[#888888]">Week Total</div>
-                <div className="text-xl font-bold font-mono text-[#2CCB8F]">
-                  {currentTotalHours} hrs
-                </div>
-              </div>
-
-              <span
-                className={`text-[10px] uppercase font-mono px-2.5 py-1 rounded border font-semibold ${getStatusColor(
-                  currentTimesheet.status
-                )}`}
-              >
-                {currentTimesheet.status}
+      {/* Current Week Timesheet Banner Card */}
+      <div className="p-5 rounded-2xl bg-[#141416] border border-white/[0.04] space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-xs text-zinc-400 font-medium">Active Weekly Period:</span>
+              <span className="text-xs font-mono font-medium text-white">
+                {currentTimesheet
+                  ? `${formatDate(currentTimesheet.startDate)} — ${formatDate(currentTimesheet.endDate)}`
+                  : "Current Week"}
               </span>
-
-              {currentTimesheet.status !== "APPROVED" && currentTimesheet.status !== "SUBMITTED" && (
-                <button
-                  onClick={handleSubmitWeeklyTimesheet}
-                  className="px-3.5 py-1.5 rounded-lg bg-[#2CCB8F] hover:bg-[#24b07a] text-white text-xs font-medium flex items-center gap-1.5 shadow-xs transition-colors"
-                >
-                  <Send size={13} />
-                  <span>Submit Timesheet</span>
-                </button>
-              )}
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-3xl font-bold font-mono tracking-tight text-white">
+                {currentTotalHours}h
+              </span>
+              <span className="text-xs text-zinc-500 font-mono">logged this week</span>
             </div>
           </div>
 
-          {/* Daily Work Logs for current week */}
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#888888] mb-3">
-              Work Logs in This Timesheet ({currentTimesheet.workLogs?.length || 0})
-            </h3>
+          <div className="flex items-center gap-2">
+            <span
+              className={`text-[10px] font-mono uppercase px-2.5 py-1 rounded-md font-medium ${
+                currentTimesheet?.status === TimesheetStatus.APPROVED
+                  ? "bg-emerald-500/10 text-emerald-400"
+                  : currentTimesheet?.status === TimesheetStatus.SUBMITTED
+                  ? "bg-purple-500/10 text-purple-400"
+                  : currentTimesheet?.status === TimesheetStatus.REJECTED
+                  ? "bg-rose-500/10 text-rose-400"
+                  : "bg-white/[0.06] text-zinc-300"
+              }`}
+            >
+              Status: {currentTimesheet?.status || "DRAFT"}
+            </span>
 
-            {currentTimesheet.workLogs?.length === 0 ? (
-              <div className="p-8 text-center text-xs text-[#888888] bg-[#FAFAF9] dark:bg-[#181818] rounded-lg border border-dashed border-[#EAEAEA] dark:border-[#303030]">
-                No hours logged yet for this week. Click "Log Work Hours" to record time.
-              </div>
-            ) : (
-              <div className="rounded-lg border border-[#EAEAEA] dark:border-[#303030] overflow-hidden">
-                <table className="w-full text-xs text-left">
-                  <thead className="bg-[#FAFAF9] dark:bg-[#171717] text-[#888888] uppercase text-[10px] border-b border-[#EAEAEA] dark:border-[#303030]">
-                    <tr>
-                      <th className="py-2.5 px-4 font-medium">Date</th>
-                      <th className="py-2.5 px-3 font-medium">Task</th>
-                      <th className="py-2.5 px-3 font-medium">Project / Client</th>
-                      <th className="py-2.5 px-3 font-medium">Activity Description</th>
-                      <th className="py-2.5 px-4 font-medium text-right font-mono">Duration</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#EAEAEA]/80 dark:divide-[#303030]/80">
-                    {currentTimesheet.workLogs?.map((log: any) => (
-                      <tr key={log.id} className="hover:bg-black/2 dark:hover:bg-white/2">
-                        <td className="py-3 px-4 font-mono text-[#888888]">
-                          {formatDate(log.workDate, "EEE, MMM d")}
-                        </td>
-                        <td className="py-3 px-3 font-semibold text-neutral-800 dark:text-neutral-200">
-                          {log.task?.title}
-                        </td>
-                        <td className="py-3 px-3 text-[#666666] dark:text-[#999999]">
-                          {log.task?.project?.name} ({log.task?.project?.client?.name})
-                        </td>
-                        <td className="py-3 px-3 text-neutral-700 dark:text-neutral-300">
-                          {log.description}
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono font-bold text-[#2CCB8F]">
-                          {formatHours(log.hours, log.minutes)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            {currentTimesheet?.status === TimesheetStatus.DRAFT && (
+              <button
+                onClick={handleSubmitWeeklyTimesheet}
+                className="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-medium flex items-center gap-1.5 transition-colors"
+              >
+                <Send size={12} />
+                <span>Submit Weekly Timesheet</span>
+              </button>
             )}
           </div>
         </div>
-      )}
 
-      {/* Manager / Admin Review Queue */}
+        {/* Work logs table inside current timesheet */}
+        <div className="rounded-xl bg-[#111113] border border-white/[0.04] overflow-hidden">
+          <table className="w-full text-xs text-left">
+            <thead className="bg-[#0c0c0e] text-zinc-400 text-[11px] border-b border-white/[0.04]">
+              <tr>
+                <th className="py-2.5 px-3 font-normal">Date</th>
+                <th className="py-2.5 px-3 font-normal">Task & Project</th>
+                <th className="py-2.5 px-3 font-normal">Notes</th>
+                <th className="py-2.5 px-4 font-normal text-right">Logged Duration</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/[0.03]">
+              {currentTimesheet?.workLogs?.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="py-6 text-center text-zinc-500 text-xs">
+                    No work hours logged yet for this week. Click "Log Work Hours" above.
+                  </td>
+                </tr>
+              ) : (
+                currentTimesheet?.workLogs?.map((log: any) => (
+                  <tr key={log.id} className="hover:bg-white/[0.02]">
+                    <td className="py-2.5 px-3 font-mono text-zinc-400">
+                      {formatDate(log.workDate)}
+                    </td>
+                    <td className="py-2.5 px-3">
+                      <div className="font-medium text-white">{log.task?.title}</div>
+                      <div className="text-[11px] text-zinc-500">
+                        {log.task?.project?.client?.name} • {log.task?.project?.name}
+                      </div>
+                    </td>
+                    <td className="py-2.5 px-3 text-zinc-400">
+                      {log.description || "Implementation & deliverable execution"}
+                    </td>
+                    <td className="py-2.5 px-4 text-right font-mono font-medium text-emerald-400">
+                      {log.hours}h {log.minutes > 0 ? `${log.minutes}m` : ""}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Manager Timesheet Review Queue (Image 4 table style) */}
       {(isAdmin || isManager) && (
-        <div className="rounded-xl border border-[#EAEAEA] dark:border-[#303030] bg-white dark:bg-[#1E1E1E] overflow-hidden">
-          <div className="px-6 py-4 border-b border-[#EAEAEA] dark:border-[#303030] flex items-center justify-between">
+        <div className="p-5 rounded-2xl bg-[#141416] border border-white/[0.04] space-y-4">
+          <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-semibold text-[#202020] dark:text-neutral-100">
-                Team Timesheets Review Queue
+              <h2 className="text-sm font-semibold text-white">
+                Team Timesheets Review
               </h2>
-              <p className="text-xs text-[#888888]">
-                Review submitted hours before client invoicing and payroll protection.
+              <p className="text-xs text-zinc-400 mt-0.5">
+                Review submitted weekly timesheets from your reporting engineers and designers.
               </p>
             </div>
-            <span className="text-xs font-mono font-medium text-blue-700 bg-blue-50 dark:bg-blue-950/40 dark:text-blue-300 px-2.5 py-0.5 rounded-full">
-              {allTimesheets.filter((t) => t.status === "SUBMITTED").length} pending review
-            </span>
           </div>
 
-          <div className="divide-y divide-[#EAEAEA]/80 dark:divide-[#303030]/80">
-            {allTimesheets.map((ts) => {
-              let totalMins = 0;
-              for (const l of ts.workLogs) {
-                totalMins += l.hours * 60 + l.minutes;
-              }
-              const hoursVal = Math.round((totalMins / 60) * 10) / 10;
-              const isExpanded = inspectingTsId === ts.id;
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left">
+              <thead className="bg-[#111113] text-zinc-400 text-[11px] border-b border-white/[0.04]">
+                <tr>
+                  <th className="py-3 px-3 font-normal">Employee</th>
+                  <th className="py-3 px-3 font-normal">Period</th>
+                  <th className="py-3 px-3 font-normal font-mono text-center">Total Hours</th>
+                  <th className="py-3 px-3 font-normal">Status</th>
+                  <th className="py-3 px-4 font-normal text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.03]">
+                {allTimesheets.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-zinc-500">
+                      No timesheets found
+                    </td>
+                  </tr>
+                ) : (
+                  allTimesheets.map((ts) => {
+                    let totalMin = 0;
+                    for (const l of ts.workLogs || []) totalMin += l.hours * 60 + l.minutes;
+                    const hoursDec = Math.round((totalMin / 60) * 10) / 10;
+                    const isExpanded = inspectingTsId === ts.id;
 
-              return (
-                <div key={ts.id} className="p-4 space-y-3">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full overflow-hidden bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center font-bold text-xs flex-shrink-0">
-                        {ts.employee?.user?.avatar ? (
-                          <img
-                            src={ts.employee.user.avatar}
-                            alt={ts.employee.user.name}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          ts.employee?.user?.name?.charAt(0)
+                    return (
+                      <React.Fragment key={ts.id}>
+                        <tr className="hover:bg-white/[0.02] transition-colors">
+                          <td className="py-3 px-3">
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium text-white">{ts.employee?.user?.name}</span>
+                              <span className="font-mono text-[10px] text-zinc-500">({ts.employee?.employeeId})</span>
+                            </div>
+                          </td>
+                          <td className="py-3 px-3 font-mono text-zinc-400">
+                            {formatDate(ts.startDate)} — {formatDate(ts.endDate)}
+                          </td>
+                          <td className="py-3 px-3 font-mono text-center font-medium text-emerald-400">
+                            {hoursDec}h
+                          </td>
+                          <td className="py-3 px-3">
+                            <span
+                              className={`text-[10px] uppercase font-mono px-2 py-0.5 rounded font-medium ${
+                                ts.status === "APPROVED"
+                                  ? "bg-emerald-500/10 text-emerald-400"
+                                  : ts.status === "SUBMITTED"
+                                  ? "bg-purple-500/10 text-purple-400"
+                                  : ts.status === "REJECTED"
+                                  ? "bg-rose-500/10 text-rose-400"
+                                  : "bg-white/[0.06] text-zinc-400"
+                              }`}
+                            >
+                              {ts.status}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                onClick={() => setInspectingTsId(isExpanded ? null : ts.id)}
+                                className="px-2 py-1 rounded-md bg-[#1a1a1e] hover:bg-[#222226] text-zinc-300 text-[11px]"
+                              >
+                                {isExpanded ? "Hide" : "Inspect Logs"}
+                              </button>
+
+                              {ts.status === "SUBMITTED" && (
+                                <>
+                                  <button
+                                    disabled={reviewLoadingId === ts.id}
+                                    onClick={() => handleReviewTimesheet(ts.id, "APPROVED")}
+                                    className="px-2.5 py-1 rounded-md bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-medium text-[11px] disabled:opacity-50"
+                                  >
+                                    Approve
+                                  </button>
+                                  <button
+                                    disabled={reviewLoadingId === ts.id}
+                                    onClick={() => handleReviewTimesheet(ts.id, "REJECTED")}
+                                    className="px-2.5 py-1 rounded-md bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500/20 font-medium text-[11px] disabled:opacity-50"
+                                  >
+                                    Reject
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+
+                        {/* Collapsible Log details row */}
+                        {isExpanded && (
+                          <tr className="bg-[#0c0c0e]">
+                            <td colSpan={5} className="p-4">
+                              <div className="text-xs font-semibold text-zinc-400 mb-2">
+                                Timesheet Work Logs ({ts.workLogs?.length || 0})
+                              </div>
+                              <div className="space-y-1.5">
+                                {ts.workLogs?.map((l: any) => (
+                                  <div
+                                    key={l.id}
+                                    className="p-2 rounded-lg bg-[#141416] border border-white/[0.04] flex items-center justify-between text-xs"
+                                  >
+                                    <div>
+                                      <span className="font-mono text-zinc-500 mr-2">{formatDate(l.workDate)}</span>
+                                      <span className="font-medium text-white">{l.task?.title}</span>
+                                      <span className="text-zinc-500 text-[11px] ml-2">({l.task?.project?.name})</span>
+                                    </div>
+                                    <span className="font-mono text-emerald-400 font-medium">
+                                      {l.hours}h {l.minutes > 0 ? `${l.minutes}m` : ""}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            </td>
+                          </tr>
                         )}
-                      </div>
-                      <div>
-                        <div className="font-semibold text-xs text-neutral-800 dark:text-neutral-100">
-                          {ts.employee?.user?.name}
-                        </div>
-                        <div className="text-[11px] text-[#888888]">
-                          {ts.employee?.department?.name || "Operations"} • {formatDate(ts.weekStartDate)} - {formatDate(ts.weekEndDate)}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs font-bold text-[#2CCB8F]">
-                        {hoursVal} hrs
-                      </span>
-
-                      <span
-                        className={`text-[9px] uppercase font-mono px-2 py-0.5 rounded border font-semibold ${getStatusColor(
-                          ts.status
-                        )}`}
-                      >
-                        {ts.status}
-                      </span>
-
-                      {/* Approval Actions for Managers */}
-                      {ts.status === "SUBMITTED" && (
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            disabled={reviewLoadingId === ts.id}
-                            onClick={() => handleReviewTimesheet(ts.id, TimesheetStatus.APPROVED)}
-                            className="px-2.5 py-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white rounded-md font-medium transition-colors"
-                          >
-                            Approve
-                          </button>
-                          <button
-                            disabled={reviewLoadingId === ts.id}
-                            onClick={() => handleReviewTimesheet(ts.id, TimesheetStatus.REVISION_REQUIRED)}
-                            className="px-2.5 py-1 text-xs border border-amber-300 text-amber-700 hover:bg-amber-50 rounded-md font-medium transition-colors"
-                          >
-                            Revise
-                          </button>
-                        </div>
-                      )}
-
-                      <button
-                        onClick={() => setInspectingTsId(isExpanded ? null : ts.id)}
-                        className="p-1 rounded text-[#888888] hover:text-[#202020] dark:hover:text-white"
-                        title="Toggle work logs inspection"
-                      >
-                        {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Expanded Work Logs View */}
-                  {isExpanded && (
-                    <div className="bg-[#FAFAF9] dark:bg-[#181818] rounded-lg p-3 border border-[#EAEAEA] dark:border-[#303030] space-y-2 text-xs">
-                      <div className="font-semibold text-[11px] text-[#888888] uppercase">
-                        Work Log Entries Breakdown
-                      </div>
-                      <div className="divide-y divide-[#EAEAEA]/60 dark:divide-[#303030]/60">
-                        {ts.workLogs.map((log: any) => (
-                          <div key={log.id} className="py-2 flex items-center justify-between text-xs">
-                            <div>
-                              <div className="font-medium text-neutral-800 dark:text-neutral-200">
-                                {log.task?.title} ({log.task?.project?.client?.name})
-                              </div>
-                              <div className="text-[11px] text-[#888888]">{log.description}</div>
-                            </div>
-                            <div className="text-right">
-                              <span className="font-mono font-bold text-[#2CCB8F]">
-                                {formatHours(log.hours, log.minutes)}
-                              </span>
-                              <div className="text-[10px] text-[#888888] font-mono">
-                                {formatDate(log.workDate)}
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                      </React.Fragment>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
           </div>
         </div>
       )}
 
-      {/* Log Work Hours Modal */}
+      {/* Log Work Modal */}
       {showLogModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md bg-white dark:bg-[#202020] rounded-xl border border-[#EAEAEA] dark:border-[#303030] shadow-2xl p-6 text-xs">
-            <h2 className="text-base font-semibold text-[#202020] dark:text-neutral-100 mb-1">
-              Log Working Hours
-            </h2>
-            <p className="text-xs text-[#888888] mb-4">
-              Manually record the hours dedicated to your assigned task.
-            </p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="w-full max-w-lg bg-[#141416] rounded-2xl border border-white/[0.08] shadow-2xl p-6 max-h-[90vh] overflow-y-auto text-xs">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-base font-semibold text-white">
+                  Log Working Hours
+                </h2>
+                <p className="text-xs text-zinc-400 mt-0.5">
+                  Record actual hours against an assigned client deliverable.
+                </p>
+              </div>
+              <button
+                onClick={() => setShowLogModal(false)}
+                className="p-1 rounded-md text-zinc-500 hover:text-white hover:bg-white/[0.06]"
+              >
+                <X size={16} />
+              </button>
+            </div>
 
             {logError && (
-              <div className="p-2.5 rounded-md bg-red-50 text-red-700 border border-red-200 text-xs mb-3">
+              <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-xs text-rose-400 mb-4">
                 {logError}
               </div>
             )}
 
-            <form onSubmit={handleLogSubmit} className="space-y-3.5">
+            <form onSubmit={handleLogSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
                   Assigned Task *
                 </label>
                 <select
                   required
                   value={selectedTaskId}
                   onChange={(e) => setSelectedTaskId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0c0c0e] border border-white/[0.06] text-zinc-300 focus:outline-none focus:border-white/20"
                 >
                   {assignedTasks.map((t) => (
                     <option key={t.id} value={t.id}>
-                      [{t.taskId}] {t.title} ({t.project?.client?.name})
+                      {t.taskId} — {t.title} ({t.project?.name})
                     </option>
                   ))}
                 </select>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                  Work Date *
-                </label>
-                <input
-                  type="date"
-                  required
-                  value={workDate}
-                  onChange={(e) => setWorkDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                    Hours
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    Date Worked *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={workDate}
+                    onChange={(e) => setWorkDate(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-[#0c0c0e] border border-white/[0.06] text-zinc-300 focus:outline-none focus:border-white/20"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    Hours *
                   </label>
                   <input
                     type="number"
                     min="0"
                     max="24"
+                    required
                     value={hours}
                     onChange={(e) => setHours(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0c0c0e] border border-white/[0.06] text-zinc-300 focus:outline-none focus:border-white/20"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
                     Minutes
                   </label>
-                  <select
+                  <input
+                    type="number"
+                    min="0"
+                    max="59"
+                    step="5"
                     value={minutes}
                     onChange={(e) => setMinutes(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none font-mono"
-                  >
-                    <option value="0">0 mins</option>
-                    <option value="15">15 mins</option>
-                    <option value="30">30 mins</option>
-                    <option value="45">45 mins</option>
-                  </select>
+                    className="w-full px-3 py-2 rounded-lg bg-[#0c0c0e] border border-white/[0.06] text-zinc-300 focus:outline-none focus:border-white/20"
+                  />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                  Activity Description *
+                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                  Work Summary / Deliverable Notes
                 </label>
                 <textarea
                   rows={3}
-                  required
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="e.g. Designed promotional post variations and completed the requested revisions."
-                  className="w-full px-3 py-2 rounded-lg border border-[#EAEAEA] dark:border-[#333333] bg-[#FAFAF9] dark:bg-[#191919] focus:outline-none"
+                  placeholder="Implemented frontend components and responsive layout according to design specs..."
+                  className="w-full p-3 rounded-lg bg-[#0c0c0e] border border-white/[0.06] text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-white/20 text-xs"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2">
+              <div className="pt-4 flex items-center justify-end gap-2 border-t border-white/[0.06]">
                 <button
                   type="button"
                   onClick={() => setShowLogModal(false)}
-                  className="px-3 py-1.5 rounded-lg border border-[#EAEAEA] dark:border-[#303030] text-neutral-700 dark:text-neutral-300 hover:bg-black/5 dark:hover:bg-white/5"
+                  className="px-3.5 py-1.5 rounded-lg border border-white/[0.06] text-zinc-400 hover:text-white hover:bg-white/[0.04]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={logLoading}
-                  className="px-3.5 py-1.5 rounded-lg bg-[#202020] text-white dark:bg-white dark:text-[#202020] font-medium hover:opacity-90 disabled:opacity-50"
+                  className="px-4 py-1.5 rounded-lg bg-white text-zinc-950 font-medium hover:bg-zinc-200 transition-colors disabled:opacity-50"
                 >
-                  {logLoading ? "Saving..." : "Record Time"}
+                  {logLoading ? "Recording..." : "Save Work Log"}
                 </button>
               </div>
             </form>
