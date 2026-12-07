@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { IconContext } from "@phosphor-icons/react";
 import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster, toast } from "sonner";
 import { ApiError, errorMessage } from "@/lib/api";
 import { ThemeProvider, useTheme } from "@/lib/theme";
+
+/** Every Phosphor icon in the app renders in the duotone weight. */
+const ICONS = { weight: "duotone" } as const;
 
 function ThemedToaster() {
   const { resolved } = useTheme();
@@ -34,10 +38,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
   );
   return (
     <ThemeProvider>
-      <QueryClientProvider client={client}>
-        {children}
-        <ThemedToaster />
-      </QueryClientProvider>
+      <IconContext.Provider value={ICONS}>
+        <QueryClientProvider client={client}>
+          {children}
+          <ThemedToaster />
+        </QueryClientProvider>
+      </IconContext.Provider>
     </ThemeProvider>
   );
 }

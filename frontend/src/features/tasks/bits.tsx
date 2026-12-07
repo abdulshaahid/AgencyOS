@@ -19,7 +19,7 @@ export function PriorityIcon({ priority, withLabel }: { priority: Priority; with
   const Icon = PRIO_ICON[priority];
   return (
     <span className="inline-flex items-center gap-1" title={`${PRIORITY[priority].label} priority`}>
-      <Icon className={cn("size-4", PRIO_COLOR[priority])} weight="bold" />
+      <Icon className={cn("size-4", PRIO_COLOR[priority])} />
       {withLabel && <span>{PRIORITY[priority].label}</span>}
     </span>
   );

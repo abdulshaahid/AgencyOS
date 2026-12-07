@@ -223,19 +223,19 @@ function Card({ task, overlay, draggable, showProject }: { task: Task; overlay?:
           {task.labels.slice(0, 3).map((l) => <Badge key={l} tone="neutral">{l}</Badge>)}
         </div>
       )}
-      <div className="mt-2 flex min-w-0 items-center gap-2 overflow-hidden text-[12px] text-muted">
+      <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted">
         <PriorityIcon priority={task.priority} />
         <span className="shrink-0 whitespace-nowrap text-subtle">{task.code}</span>
-        {task.due_date && <DueDate date={task.due_date} done={task.status === "DONE"} />}
+        {task.due_date && <span className="whitespace-nowrap"><DueDate date={task.due_date} done={task.status === "DONE"} /></span>}
         {task.checklist_total > 0 && (
-          <span className={cn("flex items-center gap-0.5 tabular", task.checklist_done === task.checklist_total ? "text-[var(--c-green)]" : "text-subtle")}>
+          <span className={cn("flex shrink-0 items-center gap-0.5 tabular", task.checklist_done === task.checklist_total ? "text-[var(--c-green)]" : "text-subtle")}>
             <ListChecksIcon className="size-3.5" />{task.checklist_done}/{task.checklist_total}
           </span>
         )}
         {task.comment_count > 0 && (
-          <span className="flex items-center gap-0.5 text-subtle"><ChatTextIcon className="size-3.5" />{task.comment_count}</span>
+          <span className="flex shrink-0 items-center gap-0.5 text-subtle"><ChatTextIcon className="size-3.5" />{task.comment_count}</span>
         )}
-        <span className="ml-auto"><Avatar user={task.assignee} size="xs" /></span>
+        <span className="ml-auto shrink-0"><Avatar user={task.assignee} size="xs" /></span>
       </div>
     </div>
   );

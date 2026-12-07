@@ -16,7 +16,7 @@ export function EmptyState({
 }: { icon?: React.ReactNode; title: string; description?: string; action?: React.ReactNode; className?: string }) {
   return (
     <div className={cn("flex flex-col items-center justify-center px-6 py-12 text-center animate-fade", className)}>
-      {icon && <div className="mb-3 text-subtle [&_svg]:size-8 [&_svg]:stroke-[1.5]">{icon}</div>}
+      {icon && <div className="mb-3 text-subtle [&_svg]:size-8">{icon}</div>}
       <p className="text-[14px] font-medium text-muted">{title}</p>
       {description && <p className="mt-1 max-w-sm text-[14px] text-subtle">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -47,7 +47,7 @@ export function PageHeader({
 }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode; children?: React.ReactNode; icon?: React.ReactNode }) {
   return (
     <div className="mb-6 flex flex-col gap-4">
-      {icon && <div className="text-muted [&_svg]:size-[52px] [&_svg]:stroke-[1.25] max-sm:[&_svg]:size-10">{icon}</div>}
+      {icon && <div className="text-muted [&_svg]:size-[52px] max-sm:[&_svg]:size-10 [@media(max-height:520px)]:hidden">{icon}</div>}
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
           <h1 className="text-[32px] leading-[1.2] font-bold sm:text-[40px]">{title}</h1>
@@ -226,7 +226,7 @@ export function FilterSelect({ value, onChange, children, className, label }: { 
       >
         {children}
       </select>
-      <CaretDownIcon className="pointer-events-none absolute right-1.5 size-3 text-subtle" weight="bold" aria-hidden />
+      <CaretDownIcon className="pointer-events-none absolute right-1.5 size-3 text-subtle" aria-hidden />
     </span>
   );
 }

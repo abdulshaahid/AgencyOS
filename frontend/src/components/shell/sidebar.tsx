@@ -40,7 +40,7 @@ function NavLink({ item, active, onNavigate, count }: { item: NavItem; active: b
   const Icon = item.icon;
   return (
     <Link href={item.href} onClick={onNavigate} aria-current={active ? "page" : undefined} className={rowCls(active)}>
-      <Icon className={cn("size-[18px] shrink-0", active ? "text-foreground" : "text-[rgb(145,145,142)]")} weight={active ? "fill" : "regular"} />
+      <Icon className={cn("size-[18px] shrink-0", active ? "text-foreground" : "text-[rgb(145,145,142)]")} />
       <span className="flex-1 truncate">{item.label}</span>
       {!!count && <span className="text-[12px] font-normal text-subtle tabular">{count}</span>}
     </Link>

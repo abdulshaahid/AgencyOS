@@ -72,7 +72,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin">
           <Suspense>
-            <div className="mx-auto w-full max-w-[1400px] px-4 pt-6 pb-24 sm:px-12 sm:pt-12 xl:px-24">{children}</div>
+            <div className="mx-auto w-full max-w-[1400px] px-4 pt-6 pb-24 sm:px-12 sm:pt-12 xl:px-24 [@media(max-height:520px)]:pt-5 [@media(max-height:520px)]:pb-12">{children}</div>
           </Suspense>
         </div>
       </main>

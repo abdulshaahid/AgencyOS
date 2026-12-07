@@ -80,8 +80,8 @@ export default function DashboardPage() {
 function DashboardSkeleton() {
   return (
     <div className="grid gap-8">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[92px]" />)}</div>
-      <div className="grid gap-8 lg:grid-cols-3"><Skeleton className="h-72 lg:col-span-2" /><Skeleton className="h-72" /></div>
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[92px]" />)}</div>
+      <div className="grid gap-8 xl:grid-cols-3"><Skeleton className="h-72 xl:col-span-2" /><Skeleton className="h-72" /></div>
     </div>
   );
 }
@@ -207,15 +207,15 @@ function EmployeeView({ d }: { d: Dashboard }) {
   const t = d.me.tasks;
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard hue="blue" label="Open tasks" value={t.open} icon={<CheckSquareIcon />} href="/my-work" />
         <StatCard hue="purple" label="In review" value={t.in_review} icon={<TrayIcon />} hint="Waiting on reviewer" />
         <StatCard hue="orange" label="Changes requested" value={t.changes} icon={<FolderSimpleIcon />} tone={t.changes ? "warn" : "default"} />
         <StatCard hue="red" label="Overdue" value={t.overdue} icon={<ClockIcon />} tone={t.overdue ? "danger" : "default"} />
       </div>
-      <div className="grid gap-10 lg:grid-cols-[1fr_300px] lg:gap-8">
+      <div className="grid gap-10 xl:grid-cols-[1fr_300px] xl:gap-8">
         <Section title="Focus" icon={<ListChecksIcon />} href="/my-work"><FocusList tasks={d.me.focus} /></Section>
-        <div className="flex flex-col gap-3 lg:pt-9">
+        <div className="grid items-start gap-3 md:grid-cols-2 xl:flex xl:flex-col xl:pt-9">
           <AttendanceCard />
           <WeekCard d={d.me} />
         </div>
@@ -232,14 +232,14 @@ function ManagerView({ d }: { d: Dashboard }) {
   const me = useMe();
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard hue="orange" label="Active projects" value={p.active_projects} icon={<FolderSimpleIcon />} href="/projects" hint={p.clients != null ? `${p.clients} active clients` : undefined} />
         <StatCard hue="blue" label="Open tasks" value={p.tasks.open} icon={<CheckSquareIcon />} hint={`${p.tasks.in_progress} in progress`} />
         <StatCard hue="red" label="Overdue" value={p.tasks.overdue} icon={<ClockIcon />} tone={p.tasks.overdue ? "danger" : "default"} hint="Across your projects" />
         <StatCard hue="green" label="Hours this week" value={fmtHours(p.week_minutes)} icon={<CalendarCheckIcon />} hint={`${p.completed_this_week} tasks completed`} />
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-[1fr_300px] lg:gap-8">
+      <div className="grid gap-10 xl:grid-cols-[1fr_300px] xl:gap-8">
         <Section title="Projects" icon={<FolderSimpleIcon />} href="/projects">
           <Card className="flex flex-col p-1.5">
             {p.projects.length === 0 && <EmptyState icon={<FolderSimpleIcon />} title="No open projects" />}
@@ -251,7 +251,7 @@ function ManagerView({ d }: { d: Dashboard }) {
                   <div className="flex min-w-0 items-center gap-2">
                     <ProjectIcon p={pr} size="sm" />
                     <span className="truncate text-[14px] font-medium">{pr.name}</span>
-                    <span className="hidden truncate text-[12px] text-subtle xl:inline">{pr.client}</span>
+                    <span className="hidden truncate text-[12px] text-subtle lg:inline">{pr.client}</span>
                   </div>
                   <div className="order-last col-span-2 flex items-center gap-2 pl-8 sm:order-none sm:col-span-1 sm:pl-0">
                     <Progress value={pct} tone={pct === 100 ? "good" : "primary"} />
@@ -268,13 +268,13 @@ function ManagerView({ d }: { d: Dashboard }) {
             })}
           </Card>
         </Section>
-        <div className="flex flex-col gap-3 lg:pt-9">
+        <div className="grid items-start gap-3 md:grid-cols-2 xl:flex xl:flex-col xl:pt-9">
           <AttendanceCard />
           {d.people && <TeamToday p={d.people} />}
         </div>
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-2 lg:gap-8">
+      <div className="grid gap-10 xl:grid-cols-2 xl:gap-8">
         <Section title="Team hours" icon={<ChartBarIcon />}>
           <Card className="p-5"><BarSeries title="Last 14 days" data={dailySeries(p.hours_series)} highlightLast /></Card>
         </Section>
@@ -323,13 +323,13 @@ function HrView({ d }: { d: Dashboard }) {
   const p = d.people!;
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard hue="purple" label="Headcount" value={p.headcount} icon={<UsersIcon />} href="/people" />
         <StatCard hue="green" label="Checked in" value={p.checked_in} icon={<CalendarCheckIcon />} hint={`${p.remote} remote`} href="/attendance?view=team" />
         <StatCard hue="red" label="Late today" value={p.late} icon={<ClockIcon />} tone={p.late ? "warn" : "default"} />
         <StatCard hue="blue" label="On leave" value={p.on_leave} icon={<AirplaneTiltIcon />} href="/leave?view=team" />
       </div>
-      <div className="grid gap-10 lg:grid-cols-[1fr_300px] lg:gap-8">
+      <div className="grid gap-10 xl:grid-cols-[1fr_300px] xl:gap-8">
         <Section title="Upcoming leave" icon={<AirplaneTiltIcon />} href="/leave?view=team">
           <Card className="flex flex-col p-1.5">
             {p.upcoming_leave.length === 0 && <EmptyState icon={<AirplaneTiltIcon />} title="No upcoming leave" description="Approved leave in the next two weeks shows up here." />}
@@ -343,7 +343,7 @@ function HrView({ d }: { d: Dashboard }) {
             ))}
           </Card>
         </Section>
-        <div className="lg:pt-9"><AttendanceCard /></div>
+        <div className="md:max-xl:max-w-[50%] xl:pt-9"><AttendanceCard /></div>
       </div>
     </>
   );

@@ -178,10 +178,10 @@ function WeekGrid({ d, weekStart, onAdd }: { d: TimesheetWeek; weekStart: Date; 
   const corners = "[tr:first-child>&:first-child]:rounded-tl-lg [tr:first-child>&:last-child]:rounded-tr-lg";
   return (
     <div className="overflow-x-auto rounded-xl bg-card px-1.5 pb-1.5 scrollbar-thin">
-      <table className="w-full min-w-[720px] border-separate border-spacing-0 text-[14px]">
+      <table className="w-full min-w-[560px] border-separate border-spacing-0 text-[14px]">
         <thead>
           <tr>
-            <th className="h-14 w-[28%] px-3 text-left text-[12px] font-medium text-muted">Project</th>
+            <th className="sticky left-0 z-10 h-14 w-[26%] min-w-[120px] bg-card px-3 text-left text-[12px] font-medium text-muted">Project</th>
             {days.map((day) => (
               <th key={day.toISOString()} className="h-14 px-2 text-center font-normal">
                 <div className="text-[12px] font-medium text-muted">{format(day, "EEE")}</div>
@@ -197,7 +197,7 @@ function WeekGrid({ d, weekStart, onAdd }: { d: TimesheetWeek; weekStart: Date; 
           )}
           {d.projects.map((p) => (
             <tr key={p.project.id}>
-              <td className={cn("h-11 px-3", cell, corners)}><span className="block truncate font-medium">{p.project.name}</span></td>
+              <td className={cn("sticky left-0 z-10 h-11 max-w-[160px] px-3", cell, corners)}><span className="block truncate font-medium">{p.project.name}</span></td>
               {days.map((day) => {
                 const m = p.days[isoDate(day)] ?? 0;
                 return <td key={day.toISOString()} className={cn("text-center tabular", cell, corners, m ? "" : "text-subtle")}>{m ? fmtMinutes(m, true) : ""}</td>;
@@ -206,7 +206,7 @@ function WeekGrid({ d, weekStart, onAdd }: { d: TimesheetWeek; weekStart: Date; 
             </tr>
           ))}
           <tr>
-            <td className="h-11 rounded-bl-lg bg-background px-3 text-muted">Daily total</td>
+            <td className="sticky left-0 z-10 h-11 rounded-bl-lg bg-background px-3 whitespace-nowrap text-muted">Daily total</td>
             {d.days.map((day) => {
               const future = day.date > today;
               return (

@@ -327,7 +327,7 @@ function LabelsEditor({ labels, editable, onChange }: { labels: string[]; editab
           className="h-6 w-28 rounded-md bg-input px-1.5 text-[12px] shadow-input outline-none"
         />
       ) : (
-        <button type="button" onClick={() => setAdding(true)} className="-mx-1.5 rounded-md px-1.5 py-1 text-[14px] text-subtle hover-fill">
+        <button type="button" onClick={() => setAdding(true)} className="-ml-1.5 rounded-md px-1.5 py-1 text-[14px] text-subtle hover-fill">
           {labels.length ? <PlusIcon className="size-3.5" /> : "Empty"}
         </button>
       ))}

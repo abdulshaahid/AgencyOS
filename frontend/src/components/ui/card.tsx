@@ -68,7 +68,7 @@ export function StatCard({
     <Card className={cn("flex h-full flex-col p-4", href && "transition-colors duration-150 hover:bg-card-hover")}>
       <div className="flex items-start justify-between gap-2">
         <span className="pt-1 text-[13px] font-medium text-muted">{label}</span>
-        {icon && <IconBadge hue={hue ?? toneHue[tone]}>{icon}</IconBadge>}
+        {icon && <IconBadge hue={hue ?? toneHue[tone]} className="max-[400px]:hidden">{icon}</IconBadge>}
       </div>
       <div
         className={cn(
