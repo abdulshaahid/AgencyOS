@@ -1,130 +1,126 @@
 # Agency OS
 
-> **Agency OS** is an internal operations and workforce management platform designed for digital marketing and software development companies. Inspired by **Notion's workspace philosophy**, it unites employee management, department oversight, client accounts, project sprints, a dnd-kit Kanban board, manual work-hour logging, weekly timesheet approvals, attendance tracking, and executive operational reporting into a single cohesive workspace.
+Internal operations workspace for an agency: people, departments, clients, projects and tasks, time tracking with weekly timesheets, attendance, leave, approvals and reports. The UI follows Notion's look and feel.
 
----
+| Layer | Stack |
+|---|---|
+| Backend | Python 3.12, Django 6, Django REST Framework, PostgreSQL 16 |
+| Frontend | Next.js 16 (App Router), React 19, Tailwind CSS 4, TanStack Query, Radix UI, dnd-kit |
+| Auth | Django session cookie + CSRF. Next.js proxies `/api/*` to Django, so the browser only ever talks to one origin. |
 
-## 🌟 Key Modules & Capabilities
+```
+backend/    Django project (config/) and apps: accounts, clients, projects, timesheets, attendance, core
+frontend/   Next.js app (src/app routes, src/features domain UI, src/components/ui primitives)
+docker-compose.yml   Postgres + API + UI in one command
+```
 
-1. **Role-Based Workspaces & Dashboards**:
-   - **Administrator**: Company-wide oversight, cross-department workload, client allocation charts, and full CRUD.
-   - **Manager**: Scoped team management, deliverable review queue, pending timesheets, and capacity oversight.
-   - **Employee**: Distraction-free daily focus dashboard, 1-click check-in/out, assigned in-flight tasks, and quick work logging.
+## Running locally
 
-2. **Notion-Inspired Kanban Board**:
-   - Built with `@dnd-kit/core` and `@dnd-kit/sortable`.
-   - 6 workflow columns: `Backlog`, `Assigned`, `In Progress`, `Under Review`, `Revision Required`, `Completed`.
-   - Drag-and-drop with optimistic UI updates and persistent database synchronization.
-   - Inline creation directly from any column (`+ Add Task`).
-   - Multiple workspace views: **Board (Kanban)**, **Database Table**, and **Calendar View** sharing the exact same underlying task records.
+**1. Database.** Start any PostgreSQL 16. For example:
 
-3. **Task Detail Drawer & Approval Engine**:
-   - Contextual slide-out panel on desktop and responsive modal on mobile.
-   - Inline property editing (status, priority, due date, estimated hours, assignees).
-   - Interactive checklist items with instant progress ratio calculation.
-   - Manager-based approval workflow: Employees submit completed work for review; managers review deliverables and either approve or request revisions with comments.
-
-4. **Manual Work Logging & Timesheets**:
-   - Strictly **manual time recording** (zero invasive surveillance or live timers).
-   - Only authorized, assigned tasks are available for work logging.
-   - Weekly timesheet grouping (`Draft` → `Submitted` → `Approved` / `Revision Required`).
-   - Approved timesheets become locked against ordinary modifications.
-
-5. **Attendance & Leave Management**:
-   - Independent attendance system with server-generated timestamps.
-   - Check-in, check-out, duration calculation, and late arrival detection.
-   - Leave requests (`Casual`, `Sick`, `Annual`, `Unpaid`) with managerial review.
-
-6. **Executive Reports & Analytics**:
-   - Real-time calculations computed from database records: employee hours (approved vs pending), project completion velocity, client hours, and department workloads.
-   - Built-in CSV export for external spreadsheet workflows.
-
-7. **In-App Notification Center**:
-   - Instant notifications for task assignments, deliverable review requests, timesheet decisions, and leave approvals.
-
----
-
-## 🛠️ Technology Stack
-
-- **Framework**: Next.js 16 (App Router)
-- **UI & State**: React 19, TypeScript (strict mode), Tailwind CSS, Lucide React icons
-- **Database & ORM**: PostgreSQL, Prisma ORM 6
-- **Interaction Libraries**: `@dnd-kit/core`, `@dnd-kit/sortable`, `@tanstack/react-table`, `recharts`, `date-fns`
-- **Authentication**: Custom secure Session & JWT handling (`jose`, `bcryptjs`, HttpOnly SameSite cookies)
-
----
-
-## 🚀 Quick Start Guide
-
-### 1. Prerequisites
-- Node.js `v20+` or `v22+`
-- pnpm `v10+`
-- Docker (for PostgreSQL container)
-
-### 2. Database Setup
-A dedicated PostgreSQL instance runs via Docker:
 ```bash
-docker run --name agencyos-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=agencyos -p 5435:5432 -d postgres:16-alpine
+docker run -d --name agencyos-db -p 5435:5432 \
+  -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=agencyos_django postgres:16-alpine
 ```
 
-### 3. Environment Variables
-Create a `.env` file in the root directory:
-```env
-DATABASE_URL="postgresql://postgres:postgres@localhost:5435/agencyos?schema=public"
-JWT_SECRET="agency-os-super-secret-jwt-key-2026-production-ready-secure"
-NEXT_PUBLIC_APP_URL="http://localhost:3005"
-PORT=3005
-```
+**2. Backend** (port 8000):
 
-### 4. Database Migration & Seed
-Run Prisma to apply schema migrations and populate realistic seed data:
 ```bash
-# Push schema to PostgreSQL and generate client
-npx prisma db push
-npx prisma generate
-
-# Seed 1 Admin, 2 Managers, 8 Employees, 6 Departments, 5 Clients, 7 Projects, 32 Tasks, Logs & Attendance
-pnpm seed
+cd backend
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env            # then edit DATABASE_URL / secret if needed
+python manage.py migrate
+python manage.py seed_demo      # optional demo data (--reset to wipe and re-seed)
+python manage.py runserver 127.0.0.1:8000
 ```
 
-### 5. Start the Application
+**3. Frontend** (port 3005):
+
 ```bash
-# Build for production
-pnpm build
-
-# Start production server on port 3005
-pnpm start
+cd frontend
+pnpm install
+cp .env.example .env.local      # BACKEND_URL=http://127.0.0.1:8000
+pnpm dev
 ```
-Open **[http://localhost:3005](http://localhost:3005)** in your browser.
 
----
+Open http://localhost:3005. If you serve the UI on another origin or port, add it to `CSRF_TRUSTED_ORIGINS` in `backend/.env` and restart Django.
 
-## 🔑 Demo Login Credentials
+### With Docker
 
-All seed accounts use the default password: **`password123`**
-
-| Role | Name | Email | Designation & Scope |
-| :--- | :--- | :--- | :--- |
-| **Administrator** | Marcus Vance | `admin@agencyos.internal` | Founder & MD (Company-wide full CRUD) |
-| **Manager** | Sarah Chen | `sarah.manager@agencyos.internal` | Head of Engineering (Team scope & approvals) |
-| **Manager** | David Ross | `david.manager@agencyos.internal` | Creative & Marketing Director |
-| **Employee** | Alex Rivera | `alex.rivera@agencyos.internal` | Senior Frontend Engineer (Tasks & Logs) |
-| **Employee** | Elena Rostova | `elena.rostova@agencyos.internal` | Backend & Cloud Engineer |
-| **Employee** | Liam O'Connor | `liam.oconnor@agencyos.internal` | Product Designer |
-
-> **Pro Tip**: The application features a **1-Click Demo Role Switcher** on the login page, sidebar footer, and settings page allowing you to toggle instantly between Administrator, Manager, and Employee modes without re-typing passwords!
-
----
-
-## 🧪 Verification & Automated Testing
-
-Run the automated test suite to verify end-to-end functionality:
 ```bash
-npx tsx tests/e2e-workflow.test.ts
+DJANGO_SECRET_KEY=$(openssl rand -hex 32) docker compose up --build
+docker compose exec backend python manage.py seed_demo
 ```
-Expected output:
+
+## Demo accounts
+
+All accounts use the password `Agency@2026`. The login page shows one-click demo buttons only when `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=true`.
+
+| Role | Email |
+|---|---|
+| Admin | admin@agencyos.dev |
+| HR | hr@agencyos.dev, farah@agencyos.dev |
+| Manager | arjun@ (Engineering), sara@ (Marketing), rohan@ (Design), leela@ (Client Services) agencyos.dev |
+| Employee | rahul@, neha@, kiran@, aditya@, sneha@, zoya@, ananya@, isha@, tara@, vikram@, meera@, dev@, nikhil@, omkar@, riya@agencyos.dev |
+
+The seed covers six weeks of attendance, time entries and timesheets, plus leave history, task reviews,
+comments, notifications and an audit trail, so every role has a populated workspace. `rahul@` has a task in
+every workflow state (overdue, due today, in review, changes requested) and a returned timesheet.
+`karan@agencyos.dev` is a deactivated account.
+
+## Roles and access
+
+The capability matrix is defined once in `backend/apps/core/capabilities.py`. It is sent to the UI through `/api/auth/me` and enforced again by every API view.
+
+| Capability | Admin | HR | Manager | Employee |
+|---|:-:|:-:|:-:|:-:|
+| Manage people and departments | ✓ | ✓ | | |
+| View and manage clients | ✓ | | ✓ (own accounts) | |
+| View projects | ✓ (all) | | ✓ (managed and member) | ✓ (member) |
+| Create projects | ✓ | | ✓ | |
+| Log time | ✓ | | ✓ | ✓ |
+| Approve timesheets | ✓ | | ✓ (direct and indirect reports) | |
+| Approve leave | ✓ | ✓ | ✓ (team) | |
+| Team attendance | ✓ | ✓ | ✓ (team) | |
+| Edit attendance (with a required note) | ✓ | ✓ | | |
+| Reports and CSV export | ✓ | ✓ | ✓ (team scope) | |
+| Audit log | ✓ | | | |
+
+Other rules:
+- HR cannot create or edit admins.
+- Nobody can change their own role or deactivate themselves.
+- Reporting lines cannot be circular.
+- Hourly cost is visible only to the person themselves, HR and admins.
+
+## Workflows
+
+**Tasks**: `Backlog → To do → In progress → In review → Done`, plus `Changes requested`.
+- Assignees can move their own tasks forward as far as *In review*.
+- Only the project manager or an admin can mark a task *Done* or request changes. A change request needs a note.
+- Every transition is written to the activity log and notifies the people involved.
+- Assignees can edit only the description, dates, labels and estimate of their tasks.
+
+**Timesheets**: weeks start on Monday and move `Draft → Submitted → Approved / Rejected`.
+- Submitted and approved weeks are locked.
+- A submission can be recalled until it is reviewed.
+- Time entries are validated: you must be a project member, the project must not be closed, dates can't be in the future, and the daily total is capped at 16 hours.
+
+**Attendance and leave**: one check-in/out per day.
+- A check-in after 09:30 is marked *late*; a day under 4 hours worked is a *half day*.
+- Leave requests are checked against balances (Annual 18, Sick 10, Casual 8, Unpaid) and against overlapping requests.
+- Leave is approved by the employee's manager, HR or an admin.
+
+## Tests and checks
+
+```bash
+cd backend && python manage.py test               # API, permissions and workflow tests
+cd frontend && pnpm typecheck && pnpm lint && pnpm build
 ```
-==============================================
-RESULTS: 26 / 26 tests passed (100%)
-==============================================
-```
+
+## Production notes
+
+- Set `DJANGO_DEBUG=false`, a long random `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`.
+- Serve over HTTPS. When not in debug mode, cookies are `Secure` by default.
+- The backend image runs migrations, then starts gunicorn; whitenoise serves static files.
+- The frontend builds as a standalone Next.js server. `BACKEND_URL` is read **at build time**, because rewrites are compiled into the build.

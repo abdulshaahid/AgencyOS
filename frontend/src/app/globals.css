@@ -1,0 +1,245 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Notion design language -----------------------------------------------------
+   Warm-gray ink on white, a #f7f7f5 sidebar, translucent ink for hover fills,
+   hairline dividers, small radii, quiet shadows only on floating layers. */
+:root {
+  --background: #ffffff;
+  --surface: #ffffff;
+  --surface-2: rgba(55, 53, 47, 0.04);      /* quiet wells */
+  --surface-3: rgba(55, 53, 47, 0.08);      /* tracks, chips */
+  --elevated: #ffffff;                      /* menus, dialogs, peek */
+  --hover: rgba(55, 53, 47, 0.06);
+  --active: rgba(55, 53, 47, 0.1);
+  --border: rgba(55, 53, 47, 0.09);
+  --border-strong: rgba(55, 53, 47, 0.16);
+  --foreground: rgb(55, 53, 47);
+  --muted: rgba(55, 53, 47, 0.65);
+  --subtle: rgba(55, 53, 47, 0.45);
+  --primary: rgb(35, 131, 226);
+  --primary-hover: rgb(0, 119, 212);
+  --primary-soft: rgba(35, 131, 226, 0.14);
+  --primary-foreground: #ffffff;
+  --danger: rgb(235, 87, 87);
+  --danger-fg: rgb(212, 76, 71);
+  --success: rgb(68, 131, 97);
+  --warning: rgb(217, 115, 13);
+  --sidebar: rgb(247, 247, 245);
+  --sidebar-hover: rgba(55, 53, 47, 0.06);
+  --callout: rgb(241, 241, 239);
+  --card: rgb(248, 248, 247);              /* soft panel fill */
+  --card-hover: rgb(243, 243, 241);
+  --input: rgba(242, 241, 238, 0.6);
+  --overlay: rgba(15, 15, 15, 0.6);
+
+  /* Notion colour palette: --c-x = text/dot colour, --c-x-bg = tag/background colour. */
+  --c-default-bg: rgba(206, 205, 202, 0.5);
+  --c-gray: rgb(120, 119, 116);   --c-gray-bg: rgb(241, 241, 239);  --c-gray-tag: rgb(227, 226, 224);
+  --c-brown: rgb(159, 107, 83);   --c-brown-bg: rgb(244, 238, 238); --c-brown-tag: rgb(238, 224, 218);
+  --c-orange: rgb(217, 115, 13);  --c-orange-bg: rgb(251, 236, 221);--c-orange-tag: rgb(250, 222, 201);
+  --c-yellow: rgb(203, 145, 47);  --c-yellow-bg: rgb(251, 243, 219);--c-yellow-tag: rgb(253, 236, 200);
+  --c-green: rgb(68, 131, 97);    --c-green-bg: rgb(237, 243, 236); --c-green-tag: rgb(219, 237, 219);
+  --c-blue: rgb(51, 126, 169);    --c-blue-bg: rgb(231, 243, 248);  --c-blue-tag: rgb(211, 229, 239);
+  --c-purple: rgb(144, 101, 176); --c-purple-bg: rgb(244, 240, 247);--c-purple-tag: rgb(232, 222, 238);
+  --c-pink: rgb(193, 76, 138);    --c-pink-bg: rgb(249, 238, 243);  --c-pink-tag: rgb(245, 224, 233);
+  --c-red: rgb(212, 76, 71);      --c-red-bg: rgb(253, 235, 236);   --c-red-tag: rgb(255, 226, 221);
+  --c-tag-fg: rgb(50, 48, 44);
+
+  --shadow-card: rgba(15, 15, 15, 0.1) 0 0 0 1px, rgba(15, 15, 15, 0.1) 0 2px 4px;
+  --shadow-raise: rgba(15, 15, 15, 0.1) 0 0 0 1px, rgba(15, 15, 15, 0.1) 0 2px 4px;
+  --shadow-pop: rgba(15, 15, 15, 0.05) 0 0 0 1px, rgba(15, 15, 15, 0.1) 0 3px 6px, rgba(15, 15, 15, 0.2) 0 9px 24px;
+  --shadow-peek: rgba(15, 15, 15, 0.04) 0 0 0 1px, rgba(15, 15, 15, 0.03) 0 3px 6px, rgba(15, 15, 15, 0.06) 0 9px 24px;
+  --ring-input: inset 0 0 0 1px rgba(15, 15, 15, 0.1);
+}
+
+.dark {
+  --background: rgb(25, 25, 25);
+  --surface: rgb(25, 25, 25);
+  --surface-2: rgba(255, 255, 255, 0.03);
+  --surface-3: rgba(255, 255, 255, 0.07);
+  --elevated: rgb(37, 37, 37);
+  --hover: rgba(255, 255, 255, 0.055);
+  --active: rgba(255, 255, 255, 0.09);
+  --border: rgba(255, 255, 255, 0.094);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --foreground: rgba(255, 255, 255, 0.81);
+  --muted: rgba(255, 255, 255, 0.46);
+  --subtle: rgba(255, 255, 255, 0.282);
+  --primary: rgb(35, 131, 226);
+  --primary-hover: rgb(0, 119, 212);
+  --primary-soft: rgba(35, 131, 226, 0.2);
+  --danger: rgb(235, 87, 87);
+  --danger-fg: rgb(230, 91, 88);
+  --success: rgb(82, 158, 114);
+  --warning: rgb(199, 125, 72);
+  --sidebar: rgb(32, 32, 32);
+  --sidebar-hover: rgba(255, 255, 255, 0.055);
+  --callout: rgb(37, 37, 37);
+  --card: rgb(32, 32, 32);
+  --card-hover: rgb(37, 37, 37);
+  --input: rgba(255, 255, 255, 0.055);
+  --overlay: rgba(15, 15, 15, 0.8);
+
+  --c-default-bg: rgba(255, 255, 255, 0.094);
+  --c-gray: rgb(155, 155, 155);   --c-gray-bg: rgb(47, 47, 47);   --c-gray-tag: rgb(55, 55, 55);
+  --c-brown: rgb(186, 133, 111);  --c-brown-bg: rgb(74, 50, 40);  --c-brown-tag: rgb(74, 50, 40);
+  --c-orange: rgb(199, 125, 72);  --c-orange-bg: rgb(92, 59, 35); --c-orange-tag: rgb(92, 59, 35);
+  --c-yellow: rgb(202, 152, 73);  --c-yellow-bg: rgb(86, 67, 40); --c-yellow-tag: rgb(86, 67, 40);
+  --c-green: rgb(82, 158, 114);   --c-green-bg: rgb(36, 61, 48);  --c-green-tag: rgb(36, 61, 48);
+  --c-blue: rgb(55, 154, 211);    --c-blue-bg: rgb(20, 58, 78);   --c-blue-tag: rgb(20, 58, 78);
+  --c-purple: rgb(157, 104, 211); --c-purple-bg: rgb(60, 45, 73); --c-purple-tag: rgb(60, 45, 73);
+  --c-pink: rgb(209, 87, 150);    --c-pink-bg: rgb(78, 44, 60);   --c-pink-tag: rgb(78, 44, 60);
+  --c-red: rgb(230, 91, 88);      --c-red-bg: rgb(82, 46, 42);    --c-red-tag: rgb(82, 46, 42);
+  --c-tag-fg: rgba(255, 255, 255, 0.81);
+
+  --shadow-card: rgba(255, 255, 255, 0.094) 0 0 0 1px, rgba(15, 15, 15, 0.1) 0 2px 4px;
+  --shadow-raise: rgba(255, 255, 255, 0.094) 0 0 0 1px, rgba(15, 15, 15, 0.2) 0 2px 4px;
+  --shadow-pop: rgba(255, 255, 255, 0.094) 0 0 0 1px, rgba(15, 15, 15, 0.2) 0 3px 6px, rgba(15, 15, 15, 0.4) 0 9px 24px;
+  --shadow-peek: rgba(255, 255, 255, 0.094) 0 0 0 1px, rgba(15, 15, 15, 0.2) 0 9px 24px;
+  --ring-input: inset 0 0 0 1px rgba(255, 255, 255, 0.075);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-elevated: var(--elevated);
+  --color-hover: var(--hover);
+  --color-active: var(--active);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-danger: var(--danger);
+  --color-danger-fg: var(--danger-fg);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-sidebar: var(--sidebar);
+  --color-callout: var(--callout);
+  --color-card: var(--card);
+  --color-card-hover: var(--card-hover);
+  --color-input: var(--input);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica,
+    "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol";
+  --font-mono: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace;
+
+  /* Soft, rounded corners */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 24px;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-raise: var(--shadow-raise);
+  --shadow-pop: var(--shadow-pop);
+  --shadow-peek: var(--shadow-peek);
+  --shadow-input: var(--ring-input);
+
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+  --animate-in: pop-in 140ms ease-out;
+  --animate-fade: fade 140ms ease-out;
+  --animate-slide-in: peek-in 220ms var(--ease-out);
+  --animate-slide-left: drawer-in 220ms var(--ease-out);
+  --animate-slide-up: fade 160ms ease-out both;
+  --animate-dialog: dialog-in 160ms ease-out;
+}
+
+/* Motion: short and quiet ---------------------------------------------------- */
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes dialog-in {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes peek-in {
+  from { transform: translateX(48px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+@keyframes breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: auto;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  ::selection { background: rgba(35, 131, 226, 0.28); }
+  :focus-visible { outline: 2px solid rgba(35, 131, 226, 0.6); outline-offset: 1px; border-radius: 8px; }
+  button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
+  input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.45; cursor: pointer; }
+  .dark input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  /* Notion hover: instant translucent ink fill */
+  .hover-fill { transition: background-color 20ms ease-in; }
+  .hover-fill:hover { background-color: var(--hover); }
+  .hover-fill:active { background-color: var(--active); }
+  .pressable { transition: background-color 20ms ease-in; }
+  /* Gallery card hover */
+  .lift { transition: background-color 20ms ease-in; }
+  @media (hover: hover) {
+    .lift:hover { background-color: var(--surface-2); }
+  }
+  .stagger > * { animation: fade 160ms ease-out both; }
+  /* Rows separated by hairlines */
+  .list-inset > * { position: relative; }
+  .list-inset > * + *::before {
+    content: ""; position: absolute; top: 0; right: 0; left: var(--inset, 0px);
+    height: 1px; background: var(--border); pointer-events: none;
+  }
+  .shimmer { background: var(--surface-3); animation: breathe 1.4s ease-in-out infinite; }
+}
+
+/* Toasts (sonner) — Notion's dark snackbar */
+[data-sonner-toaster] [data-sonner-toast] {
+  border-radius: 12px !important;
+  border: 0 !important;
+  box-shadow: var(--shadow-pop) !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+}
+
+/* Notion list rows: hairline above the list and under every row */
+@layer utilities {
+  .rows { box-shadow: inset 0 1px 0 var(--border); }
+  .rows > * { box-shadow: inset 0 -1px 0 var(--border); }
+}

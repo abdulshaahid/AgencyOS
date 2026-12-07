@@ -1,0 +1,216 @@
+"use client";
+
+import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { addDays, format, startOfMonth, endOfMonth, addMonths } from "date-fns";
+import { CalendarCheck, ChevronLeft, ChevronRight, Laptop, LogIn, LogOut, Pencil } from "lucide-react";
+import { toast } from "sonner";
+import { api, ApiError } from "@/lib/api";
+import { fmtDate, fmtMinutes, fmtTime, isoDate, toDate } from "@/lib/format";
+import { ATTENDANCE_STATUS, LEAVE_TYPE } from "@/lib/meta";
+import { useMe } from "@/lib/session";
+import type { AttendanceRecord, AttendanceStatus, LeaveType, Paginated } from "@/lib/types";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Callout, StatCard } from "@/components/ui/card";
+import { Dialog } from "@/components/ui/dialog";
+import { Field, Input, Select } from "@/components/ui/input";
+import { EmptyState, PageHeader, Segmented, Skeleton, ViewBar } from "@/components/ui/misc";
+import { Table, Td, Th, Tr } from "@/components/ui/table";
+import { useCheckInOut, useTodayAttendance } from "@/components/shell/check-in";
+
+export default function AttendancePage() {
+  const me = useMe();
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const canTeam = me.capabilities.view_team_attendance;
+  const view = canTeam && params.get("view") === "team" ? "team" : "mine";
+  return (
+    <div>
+      <PageHeader icon={<CalendarCheck />} title="Attendance" description={view === "team" ? "Who's in, who's late and who's away." : "Your check-ins and working hours."}>
+        {canTeam && (
+          <ViewBar views={<Segmented value={view} onChange={(v) => router.replace(`${pathname}?view=${v}`, { scroll: false })}
+            options={[{ value: "mine", label: "My attendance" }, { value: "team", label: me.role === "MANAGER" ? "My team" : "Everyone" }]} />} />
+        )}
+      </PageHeader>
+      <div key={view} className="animate-fade">{view === "team" ? <TeamBoard /> : <Mine />}</div>
+    </div>
+  );
+}
+
+function Mine() {
+  const today = useTodayAttendance();
+  const { checkIn, checkOut } = useCheckInOut();
+  const [month, setMonth] = useState(startOfMonth(new Date()));
+  const q = useQuery({
+    queryKey: ["attendance", "mine", isoDate(month)],
+    queryFn: () => api.get<Paginated<AttendanceRecord>>("/attendance", { date_from: isoDate(month), date_to: isoDate(endOfMonth(month)), page_size: 62 }),
+  });
+  const rows = q.data?.results ?? [];
+  const worked = rows.reduce((s, r) => s + r.worked_minutes, 0);
+  const late = rows.filter((r) => r.status === "LATE").length;
+  const remote = rows.filter((r) => r.mode === "REMOTE").length;
+  const r = today.data?.record;
+
+  return (
+    <div className="flex flex-col gap-8">
+      <Callout icon={<CalendarCheck />}>
+       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="min-w-0 flex-1">
+          <p className="text-[12px] text-muted">{format(new Date(), "EEEE, d MMMM")}</p>
+          {!today.data ? <Skeleton className="mt-1 h-6 w-40" /> : today.data.on_leave ? (
+            <p className="font-semibold">You&apos;re on leave today</p>
+          ) : !r ? (
+            <p className="font-semibold">Not checked in <span className="font-normal text-muted">· workday starts {fmtTime(today.data.workday_start)}</span></p>
+          ) : (
+            <p className="font-semibold tabular">
+              {fmtTime(r.check_in)} {r.check_out ? `– ${fmtTime(r.check_out)}` : <span className="text-[14px] font-normal text-muted">· checked in</span>}
+              <Badge tone={ATTENDANCE_STATUS[r.status].tone} className="ml-2 align-middle">{ATTENDANCE_STATUS[r.status].label}</Badge>
+            </p>
+          )}
+        </div>
+        {today.data && !today.data.on_leave && (!r ? (
+          <div className="flex gap-2">
+            <Button variant="primary" size="sm" loading={checkIn.isPending && checkIn.variables === "OFFICE"} onClick={() => checkIn.mutate("OFFICE")}><LogIn /> Check in · Office</Button>
+            <Button size="sm" className="bg-background" loading={checkIn.isPending && checkIn.variables === "REMOTE"} onClick={() => checkIn.mutate("REMOTE")}><Laptop /> Remote</Button>
+          </div>
+        ) : !r.check_out && <Button size="sm" className="bg-background" loading={checkOut.isPending} onClick={() => checkOut.mutate()}><LogOut /> Check out</Button>)}
+       </div>
+      </Callout>
+
+      <div className="-mb-4 flex items-center gap-1">
+        <h2 className="mr-1 text-[20px] font-semibold">{format(month, "MMMM yyyy")}</h2>
+        <Button variant="ghost" size="icon" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))}><ChevronLeft /></Button>
+        <Button variant="ghost" size="icon" aria-label="Next month" disabled={month >= startOfMonth(new Date())} onClick={() => setMonth(addMonths(month, 1))}><ChevronRight /></Button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard hue="green" label="Days present" value={rows.length} />
+        <StatCard hue="blue" label="Hours at work" value={fmtMinutes(worked)} />
+        <StatCard hue="orange" label="Late arrivals" value={late} tone={late ? "warn" : "default"} />
+        <StatCard hue="purple" label="Remote days" value={remote} />
+      </div>
+
+      <div>
+        {q.isLoading ? <Skeleton className="h-40" /> : rows.length === 0 ? <EmptyState title="No attendance recorded this month" /> : (
+          <Table hide={{ sm: [3, 4], md: [6, 7] }}>
+            <thead><tr><Th>Date</Th><Th>Check in</Th><Th>Check out</Th><Th align="right">Worked</Th><Th>Status</Th><Th>Mode</Th><Th>Note</Th></tr></thead>
+            <tbody>
+              {rows.map((a) => (
+                <Tr key={a.id}>
+                  <Td className="whitespace-nowrap font-medium">{fmtDate(a.date, "EEE, d MMM")}</Td>
+                  <Td className="tabular">{fmtTime(a.check_in)}</Td>
+                  <Td className="tabular">{fmtTime(a.check_out)}</Td>
+                  <Td align="right">{a.worked_minutes ? fmtMinutes(a.worked_minutes) : "—"}</Td>
+                  <Td><Badge tone={ATTENDANCE_STATUS[a.status].tone} dot>{ATTENDANCE_STATUS[a.status].label}</Badge></Td>
+                  <Td className="text-muted">{a.mode === "REMOTE" ? "Remote" : "Office"}</Td>
+                  <Td className="max-w-56 truncate text-muted">{a.note || (a.edited_by ? `Corrected by ${a.edited_by.full_name}` : "")}</Td>
+                </Tr>
+              ))}
+            </tbody>
+          </Table>
+        )}
+      </div>
+    </div>
+  );
+}
+
+interface BoardRow { user: { id: number; full_name: string; initials: string; job_title: string; department: string | null }; state: AttendanceStatus | "NOT_IN"; record: AttendanceRecord | null; leave_type: LeaveType | null }
+interface Board { date: string; summary: { present: number; late: number; on_leave: number; not_in: number; remote: number }; rows: BoardRow[] }
+
+function TeamBoard() {
+  const me = useMe();
+  const [date, setDate] = useState(isoDate(new Date()));
+  const [editing, setEditing] = useState<AttendanceRecord | null>(null);
+  const q = useQuery({ queryKey: ["attendance", "board", date], queryFn: () => api.get<Board>("/attendance/board", { date }) });
+  const s = q.data?.summary;
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex items-center gap-1">
+        <Button variant="ghost" size="icon" aria-label="Previous day" onClick={() => setDate(isoDate(addDays(toDate(date), -1)))}><ChevronLeft /></Button>
+        <Input type="date" value={date} max={isoDate(new Date())} onChange={(e) => e.target.value && setDate(e.target.value)} className="w-40 h-7" />
+        <Button variant="ghost" size="icon" aria-label="Next day" disabled={date >= isoDate(new Date())} onClick={() => setDate(isoDate(addDays(toDate(date), 1)))}><ChevronRight /></Button>
+        <Button variant="ghost" size="sm" onClick={() => setDate(isoDate(new Date()))}>Today</Button>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1">
+        <StatCard hue="green" label="Present" value={s?.present ?? "–"} tone="good" />
+        <StatCard hue="orange" label="Late" value={s?.late ?? "–"} tone={s?.late ? "warn" : "default"} />
+        <StatCard hue="purple" label="Remote" value={s?.remote ?? "–"} />
+        <StatCard hue="blue" label="On leave" value={s?.on_leave ?? "–"} />
+        <StatCard hue="gray" label="Not in" value={s?.not_in ?? "–"} />
+      </div>
+      <div>
+        {!q.data ? <Skeleton className="h-60" /> : (
+          <Table hide={{ sm: [6], md: [2, 5, 7], xl: [2] }}>
+            <thead><tr><Th>Person</Th><Th>Department</Th><Th>Status</Th><Th>In</Th><Th>Out</Th><Th align="right">Worked</Th><Th>Mode</Th>{me.capabilities.edit_attendance && <Th />}</tr></thead>
+            <tbody>
+              {q.data.rows.map((r) => (
+                <Tr key={r.user.id}>
+                  <Td><span className="flex items-center gap-2 whitespace-nowrap"><Avatar user={r.user} size="sm" /><span className="font-medium">{r.user.full_name}</span><span className="hidden text-[12px] text-muted xl:inline">{r.user.job_title}</span></span></Td>
+                  <Td className="text-muted">{r.user.department ?? "—"}</Td>
+                  <Td><Badge tone={ATTENDANCE_STATUS[r.state].tone} dot>{r.state === "ON_LEAVE" && r.leave_type ? `${LEAVE_TYPE[r.leave_type]} leave` : ATTENDANCE_STATUS[r.state].label}</Badge></Td>
+                  <Td className="tabular">{fmtTime(r.record?.check_in)}</Td>
+                  <Td className="tabular">{fmtTime(r.record?.check_out)}</Td>
+                  <Td align="right">{r.record?.worked_minutes ? fmtMinutes(r.record.worked_minutes) : "—"}</Td>
+                  <Td className="text-muted">{r.record ? (r.record.mode === "REMOTE" ? "Remote" : "Office") : "—"}</Td>
+                  {me.capabilities.edit_attendance && (
+                    <Td align="right">{r.record && <Button variant="ghost" size="icon-sm" aria-label="Correct attendance" onClick={() => setEditing(r.record)}><Pencil /></Button>}</Td>
+                  )}
+                </Tr>
+              ))}
+            </tbody>
+          </Table>
+        )}
+      </div>
+      <CorrectionDialog record={editing} onClose={() => setEditing(null)} />
+    </div>
+  );
+}
+
+function toLocalInput(iso: string | null) {
+  return iso ? format(toDate(iso), "HH:mm") : "";
+}
+
+function CorrectionDialog({ record, onClose }: { record: AttendanceRecord | null; onClose: () => void }) {
+  const qc = useQueryClient();
+  const [f, setF] = useState({ in: "", out: "", status: "PRESENT", note: "" });
+  const [error, setError] = useState<string | null>(null);
+  const [lastId, setLastId] = useState<number | null>(null);
+  if (record && record.id !== lastId) {
+    setLastId(record.id);
+    setF({ in: toLocalInput(record.check_in), out: toLocalInput(record.check_out), status: record.status, note: "" });
+    setError(null);
+  }
+  const save = useMutation({
+    mutationFn: () => {
+      const at = (t: string) => (t ? new Date(`${record!.date}T${t}:00`).toISOString() : null);
+      return api.patch(`/attendance/${record!.id}`, { check_in: at(f.in), check_out: at(f.out), status: f.status, note: f.note });
+    },
+    meta: { form: true },
+    onSuccess: () => { toast.success("Attendance corrected"); qc.invalidateQueries({ queryKey: ["attendance"] }); onClose(); },
+    onError: (e) => setError(e instanceof ApiError ? (Object.values(e.fieldErrors)[0]?.[0] ?? e.message) : "Failed"),
+  });
+  return (
+    <Dialog open={!!record} onOpenChange={(o) => !o && onClose()} title="Correct attendance" description={record ? `${record.user.full_name} · ${fmtDate(record.date, "EEE, d MMM")}` : undefined}
+      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" loading={save.isPending} disabled={!f.note.trim()} onClick={() => save.mutate()}>Save correction</Button></>}>
+      <div className="grid gap-4">
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Check in"><Input type="time" value={f.in} onChange={(e) => setF({ ...f, in: e.target.value })} /></Field>
+          <Field label="Check out"><Input type="time" value={f.out} onChange={(e) => setF({ ...f, out: e.target.value })} /></Field>
+        </div>
+        <Field label="Status">
+          <Select value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}>
+            {(["PRESENT", "LATE", "HALF_DAY", "ABSENT"] as const).map((s) => <option key={s} value={s}>{ATTENDANCE_STATUS[s].label}</option>)}
+          </Select>
+        </Field>
+        <Field label="Reason for correction" required hint="Visible to the employee and recorded in the audit log">
+          <Input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="Forgot to check out" />
+        </Field>
+        {error && <p className="text-[12px] text-danger-fg">{error}</p>}
+      </div>
+    </Dialog>
+  );
+}

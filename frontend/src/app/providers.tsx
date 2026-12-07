@@ -1,0 +1,43 @@
+"use client";
+
+import { useState } from "react";
+import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster, toast } from "sonner";
+import { ApiError, errorMessage } from "@/lib/api";
+import { ThemeProvider, useTheme } from "@/lib/theme";
+
+function ThemedToaster() {
+  const { resolved } = useTheme();
+  return <Toaster theme={resolved} position="bottom-right" richColors closeButton toastOptions={{ className: "text-[13px]" }} />;
+}
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  const [client] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: 30_000,
+            refetchOnWindowFocus: true,
+            retry: (count, err) => !(err instanceof ApiError && err.status < 500) && count < 2,
+          },
+        },
+        mutationCache: new MutationCache({
+          onError: (err, _vars, _ctx, mutation) => {
+            // Forms show field errors inline; everything else gets a toast.
+            if (mutation.meta?.silent) return;
+            if (err instanceof ApiError && Object.keys(err.fieldErrors).length && mutation.meta?.form) return;
+            toast.error(errorMessage(err));
+          },
+        }),
+      }),
+  );
+  return (
+    <ThemeProvider>
+      <QueryClientProvider client={client}>
+        {children}
+        <ThemedToaster />
+      </QueryClientProvider>
+    </ThemeProvider>
+  );
+}

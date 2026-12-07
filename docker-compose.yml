@@ -1,0 +1,38 @@
+# Full stack: PostgreSQL + Django API + Next.js UI.
+#   docker compose up --build
+#   docker compose exec backend python manage.py seed_demo   # optional demo data
+# Then open http://localhost:3005
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: agencyos_django
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d agencyos_django"]
+      interval: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      DJANGO_DEBUG: "false"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY}
+      DJANGO_ALLOWED_HOSTS: backend,localhost,127.0.0.1
+      DATABASE_URL: postgres://postgres:postgres@db:5432/agencyos_django
+      CSRF_TRUSTED_ORIGINS: http://localhost:3005,http://127.0.0.1:3005
+      SECURE_COOKIES: "false" # set true when served over HTTPS
+    depends_on:
+      db: { condition: service_healthy }
+
+  frontend:
+    build:
+      context: ./frontend
+      args: { BACKEND_URL: http://backend:8000 }
+    ports: ["3005:3005"]
+    depends_on: [backend]
+
+volumes:
+  pgdata:

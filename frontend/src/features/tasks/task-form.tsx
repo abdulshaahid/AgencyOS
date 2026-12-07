@@ -1,0 +1,125 @@
+"use client";
+
+import { useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { api, ApiError } from "@/lib/api";
+import { useMyProjects, useOnChange } from "@/lib/hooks";
+import { PRIORITY, TASK_STATUS } from "@/lib/meta";
+import { useMe } from "@/lib/session";
+import type { Priority, Project, TaskDetail, TaskStatus } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Field, Input, Select, Textarea } from "@/components/ui/input";
+import { useInvalidateTasks, useTaskPeek } from "./hooks";
+
+export function NewTaskDialog({
+  open, onOpenChange, projectId, status = "TODO",
+}: { open: boolean; onOpenChange: (o: boolean) => void; projectId?: number; status?: TaskStatus }) {
+  const me = useMe();
+  const projects = useMyProjects(open && !projectId);
+  const invalidate = useInvalidateTasks();
+  const { open: openTask } = useTaskPeek();
+  const [form, setForm] = useState({
+    project_id: projectId ? String(projectId) : "", title: "", description: "", priority: "MEDIUM" as Priority,
+    assignee_id: "", due_date: "", estimate_hours: "", status,
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  useOnChange(open ? `t:${projectId ?? ""}:${status}` : null, () => {
+      setForm((f) => ({ ...f, project_id: projectId ? String(projectId) : f.project_id, status, title: "", description: "", due_date: "", estimate_hours: "" }));
+      setErrors({});
+    });
+
+  const pid = Number(form.project_id) || null;
+  const project = useQuery({
+    queryKey: ["project", pid],
+    queryFn: () => api.get<Project>(`/projects/${pid}`),
+    enabled: open && !!pid,
+  });
+  const canAssignOthers = project.data?.can_manage ?? false;
+  const people = project.data ? [project.data.manager, ...project.data.members.filter((m) => m.id !== project.data!.manager.id)] : [];
+  const allowedStatuses: TaskStatus[] = canAssignOthers ? ["BACKLOG", "TODO", "IN_PROGRESS"] : ["BACKLOG", "TODO", "IN_PROGRESS"];
+
+  const create = useMutation({
+    mutationFn: () =>
+      api.post<TaskDetail>("/tasks", {
+        project_id: pid, title: form.title, description: form.description, priority: form.priority,
+        assignee_id: form.assignee_id ? Number(form.assignee_id) : canAssignOthers ? null : me.id,
+        due_date: form.due_date || null, estimate_hours: form.estimate_hours || null,
+        status: allowedStatuses.includes(form.status) ? form.status : "TODO",
+      }),
+    meta: { form: true },
+    onSuccess: (t) => {
+      toast.success(`${t.code} created`, { action: { label: "Open", onClick: () => openTask(t.id) } });
+      invalidate();
+      onOpenChange(false);
+    },
+    onError: (e) => {
+      if (e instanceof ApiError) setErrors(Object.fromEntries(Object.entries(e.fieldErrors).map(([k, v]) => [k, v[0]])));
+    },
+  });
+
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="New task"
+      size="lg"
+      footer={
+        <>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button variant="primary" form="new-task" type="submit" loading={create.isPending} disabled={!form.title.trim() || !pid}>Create task</Button>
+        </>
+      }
+    >
+      <form id="new-task" className="grid gap-4" onSubmit={(e) => { e.preventDefault(); create.mutate(); }}>
+        <input
+          autoFocus
+          value={form.title}
+          onChange={set("title")}
+          placeholder="Task title"
+          className="w-full bg-transparent text-xl font-semibold outline-none placeholder:text-subtle"
+        />
+        {errors.title && <p className="-mt-3 text-[12px] text-danger-fg">{errors.title}</p>}
+        <Textarea value={form.description} onChange={set("description")} placeholder="Add details (optional)" rows={3} />
+        <div className="grid gap-3 sm:grid-cols-2">
+          {!projectId && (
+            <Field label="Project" required error={errors.project_id}>
+              <Select value={form.project_id} onChange={set("project_id")}>
+                <option value="">Select a project…</option>
+                {projects.data?.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </Select>
+            </Field>
+          )}
+          <Field label="Assignee" error={errors.assignee_id} hint={pid && !canAssignOthers ? "You can only assign tasks to yourself" : undefined}>
+            <Select value={form.assignee_id} onChange={set("assignee_id")} disabled={!pid}>
+              <option value="">{canAssignOthers ? "Unassigned" : "Me"}</option>
+              {(canAssignOthers ? people : people.filter((p) => p.id === me.id)).map((u) => (
+                <option key={u.id} value={u.id}>{u.full_name}</option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Status">
+            <Select value={form.status} onChange={set("status")}>
+              {allowedStatuses.map((s) => <option key={s} value={s}>{TASK_STATUS[s].label}</option>)}
+            </Select>
+          </Field>
+          <Field label="Priority">
+            <Select value={form.priority} onChange={set("priority")}>
+              {(Object.keys(PRIORITY) as Priority[]).map((p) => <option key={p} value={p}>{PRIORITY[p].label}</option>)}
+            </Select>
+          </Field>
+          <Field label="Due date" error={errors.due_date}>
+            <Input type="date" value={form.due_date} onChange={set("due_date")} />
+          </Field>
+          <Field label="Estimate (hours)" error={errors.estimate_hours}>
+            <Input inputMode="decimal" value={form.estimate_hours} onChange={set("estimate_hours")} placeholder="e.g. 4" />
+          </Field>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
