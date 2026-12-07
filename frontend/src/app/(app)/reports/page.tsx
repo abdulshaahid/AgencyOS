@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { subDays, startOfMonth } from "date-fns";
-import { ChartColumn, Download } from "lucide-react";
+import { ChartBarIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
 import { api, downloadUrl } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { fmtShortDate, isoDate } from "@/lib/format";
@@ -38,8 +38,8 @@ function Reports() {
 
   return (
     <div>
-      <PageHeader icon={<ChartColumn />} title="Reports" description={me.role === "MANAGER" ? "Scoped to your projects and team." : "Agency-wide numbers, computed live from logged data."}
-        actions={<a href={downloadUrl(`/reports/${report}`, { ...params, export: "csv" })}><Button variant="ghost" size="sm"><Download /> Export CSV</Button></a>}>
+      <PageHeader icon={<ChartBarIcon />} title="Reports" description={me.role === "MANAGER" ? "Scoped to your projects and team." : "Agency-wide numbers, computed live from logged data."}
+        actions={<a href={downloadUrl(`/reports/${report}`, { ...params, export: "csv" })}><Button variant="ghost" size="sm"><DownloadSimpleIcon /> Export CSV</Button></a>}>
         <Tabs value={report} onValueChange={(v) => setReport(v as Report)} items={available.map((r) => ({ value: r, label: labels[r] }))} />
       </PageHeader>
 
@@ -89,7 +89,7 @@ function Reports() {
             </Card>
           )}
           <div>
-            {q.data.rows.length === 0 ? <EmptyState icon={<ChartColumn />} title="No data for this period" /> : (
+            {q.data.rows.length === 0 ? <EmptyState icon={<ChartBarIcon />} title="No data for this period" /> : (
               <Table>
                 <thead><tr>{q.data.columns.map((c, i) => <Th key={c.key} align={i === 0 || typeof q.data!.rows[0][c.key] === "string" ? "left" : "right"}>{c.label}</Th>)}</tr></thead>
                 <tbody>

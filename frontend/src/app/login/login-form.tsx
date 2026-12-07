@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, LoaderCircle } from "lucide-react";
+import { CaretRightIcon, CircleNotchIcon } from "@phosphor-icons/react";
 import { api, ApiError } from "@/lib/api";
 import type { Me } from "@/lib/types";
 import { ROLE } from "@/lib/meta";
@@ -87,7 +87,7 @@ export function LoginForm() {
                   </div>
                   <p className="truncate text-[12px] text-muted">{d.note}</p>
                 </div>
-                {loading === d.email ? <LoaderCircle className="size-4 animate-spin text-subtle" /> : <ChevronRight className="size-4 text-subtle" />}
+                {loading === d.email ? <CircleNotchIcon className="size-4 animate-spin text-subtle" /> : <CaretRightIcon className="size-4 text-subtle" />}
               </button>
             ))}
           </div>

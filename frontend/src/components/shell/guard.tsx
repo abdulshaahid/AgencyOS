@@ -1,6 +1,6 @@
 "use client";
 
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheckIcon } from "@phosphor-icons/react";
 import { useMe } from "@/lib/session";
 import type { Capability } from "@/lib/types";
 import { EmptyState } from "@/components/ui/misc";
@@ -13,7 +13,7 @@ export function RequireCapability({ cap, children }: { cap: Capability | Capabil
     return (
       <EmptyState
         className="py-24"
-        icon={<ShieldCheck />}
+        icon={<ShieldCheckIcon />}
         title="You don't have access to this page"
         description="Your role doesn't include this area. Ask an administrator if you think that's a mistake."
       />

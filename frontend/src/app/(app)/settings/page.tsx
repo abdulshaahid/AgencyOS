@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Monitor, Moon, Settings, Sun } from "lucide-react";
+import { GearIcon, MonitorIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { ROLE } from "@/lib/meta";
@@ -46,7 +46,7 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader icon={<Settings />} title="Settings" description="Your profile, password and preferences." />
+      <PageHeader icon={<GearIcon />} title="Settings" description="Your profile, password and preferences." />
       <div className="flex flex-col gap-12">
         <Section title="My profile">
           <div className="mb-5 flex items-center gap-3">
@@ -79,9 +79,9 @@ export default function SettingsPage() {
               <p className="text-[12px] text-muted">Customize how Agency OS looks on your device.</p>
             </div>
             <Segmented value={theme} onChange={setTheme} options={[
-              { value: "light", label: "Light", icon: <Sun /> },
-              { value: "dark", label: "Dark", icon: <Moon /> },
-              { value: "system", label: "System", icon: <Monitor /> },
+              { value: "light", label: "Light", icon: <SunIcon /> },
+              { value: "dark", label: "Dark", icon: <MoonIcon /> },
+              { value: "system", label: "System", icon: <MonitorIcon /> },
             ]} />
           </div>
         </Section>

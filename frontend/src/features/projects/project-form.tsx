@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check } from "lucide-react";
+import { CheckIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -117,7 +117,7 @@ export function ProjectFormDialog({ open, onOpenChange, project }: { open: boole
                 <button key={c} type="button" onClick={() => setF((s) => ({ ...s, color: c }))} aria-label={`Colour ${c}`}
                   className={cn("flex size-6 items-center justify-center rounded-md transition-transform duration-100 hover:scale-110", f.color === c && "ring-2 ring-offset-2 ring-offset-surface")}
                   style={{ background: c, ["--tw-ring-color" as string]: c }}>
-                  {f.color === c && <Check className="size-3.5 text-white" />}
+                  {f.color === c && <CheckIcon className="size-3.5 text-white" />}
                 </button>
               ))}
             </div>

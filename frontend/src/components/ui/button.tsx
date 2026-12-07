@@ -1,5 +1,5 @@
 import { forwardRef, type ButtonHTMLAttributes } from "react";
-import { LoaderCircle } from "lucide-react";
+import { CircleNotchIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "outline" | "tinted";
@@ -46,7 +46,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       )}
       {...props}
     >
-      {loading && <LoaderCircle className="animate-spin" />}
+      {loading && <CircleNotchIcon className="animate-spin" />}
       {children}
     </button>
   );

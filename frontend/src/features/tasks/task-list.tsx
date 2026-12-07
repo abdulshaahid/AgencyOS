@@ -1,6 +1,8 @@
 "use client";
 
-import { Calendar, ChevronsUp, CircleDot, FolderKanban, MessageSquare, Type, UserRound } from "lucide-react";
+import {
+  CalendarIcon, CaretDoubleUpIcon, ChatTextIcon, CircleHalfIcon, FolderSimpleIcon, TextTIcon, UserIcon,
+} from "@phosphor-icons/react";
 import type { Task } from "@/lib/types";
 import { Avatar } from "@/components/ui/avatar";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
@@ -15,12 +17,12 @@ export function TaskTable({ tasks, showProject = true }: { tasks: Task[]; showPr
       <Table className="hidden md:block" hide={{ xl: showProject ? [2, 5] : [4] }}>
         <thead>
           <tr>
-            <Th className="w-[42%]" icon={<Type />}>Task</Th>
-            {showProject && <Th icon={<FolderKanban />}>Project</Th>}
-            <Th icon={<CircleDot />}>Status</Th>
-            <Th icon={<UserRound />}>Assignee</Th>
-            <Th icon={<ChevronsUp />}>Priority</Th>
-            <Th icon={<Calendar />}>Due</Th>
+            <Th className="w-[42%]" icon={<TextTIcon />}>Task</Th>
+            {showProject && <Th icon={<FolderSimpleIcon />}>Project</Th>}
+            <Th icon={<CircleHalfIcon />}>Status</Th>
+            <Th icon={<UserIcon />}>Assignee</Th>
+            <Th icon={<CaretDoubleUpIcon />}>Priority</Th>
+            <Th icon={<CalendarIcon />}>Due</Th>
           </tr>
         </thead>
         <tbody>
@@ -31,7 +33,7 @@ export function TaskTable({ tasks, showProject = true }: { tasks: Task[]; showPr
                   <span className="truncate font-medium">{t.title}</span>
                   <span className="shrink-0 text-[12px] text-subtle">{t.code}</span>
                   {t.comment_count > 0 && (
-                    <span className="flex shrink-0 items-center gap-0.5 text-[12px] text-subtle"><MessageSquare className="size-3" />{t.comment_count}</span>
+                    <span className="flex shrink-0 items-center gap-0.5 text-[12px] text-subtle"><ChatTextIcon className="size-3" />{t.comment_count}</span>
                   )}
                 </div>
               </Td>

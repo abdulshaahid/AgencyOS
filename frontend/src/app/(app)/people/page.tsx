@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Building, Calendar, Mail, Shield, Type, UserPlus, UserRound, Users } from "lucide-react";
+import {
+  BuildingsIcon, CalendarIcon, EnvelopeIcon, ShieldIcon, TextTIcon, UserIcon, UserPlusIcon, UsersIcon,
+} from "@phosphor-icons/react";
 import { api } from "@/lib/api";
 import { useDebounced, useDepartments } from "@/lib/hooks";
 import { fmtDate } from "@/lib/format";
@@ -36,7 +38,7 @@ export default function PeoplePage() {
 
   return (
     <div>
-      <PageHeader icon={<Users />} title="Directory" description={list.data ? `${list.data.count} people` : "Everyone at the agency"}
+      <PageHeader icon={<UsersIcon />} title="Directory" description={list.data ? `${list.data.count} people` : "Everyone at the agency"}
       >
         <ViewBar views={
           <div className="flex flex-wrap items-center gap-1">
@@ -52,13 +54,13 @@ export default function PeoplePage() {
           </div>
         }>
           <SearchInput value={search} onChange={setSearch} placeholder="Search people" />
-          {canManage && <Button variant="primary" size="sm" onClick={() => setAdding(true)}><UserPlus /> New</Button>}
+          {canManage && <Button variant="primary" size="sm" onClick={() => setAdding(true)}><UserPlusIcon /> New</Button>}
         </ViewBar>
       </PageHeader>
       <div className="-mt-3">
-        {!list.data ? <Skeleton className="h-60" /> : list.data.results.length === 0 ? <EmptyState icon={<Users />} title="No one matches these filters" /> : (
+        {!list.data ? <Skeleton className="h-60" /> : list.data.results.length === 0 ? <EmptyState icon={<UsersIcon />} title="No one matches these filters" /> : (
           <Table hide={{ md: [3, 6], xl: [4, 5] }}>
-            <thead><tr><Th icon={<Type />}>Name</Th><Th icon={<Shield />}>Role</Th><Th icon={<Building />}>Department</Th><Th icon={<UserRound />}>Reports to</Th><Th icon={<Mail />}>Email</Th><Th icon={<Calendar />}>Joined</Th></tr></thead>
+            <thead><tr><Th icon={<TextTIcon />}>Name</Th><Th icon={<ShieldIcon />}>Role</Th><Th icon={<BuildingsIcon />}>Department</Th><Th icon={<UserIcon />}>Reports to</Th><Th icon={<EnvelopeIcon />}>Email</Th><Th icon={<CalendarIcon />}>Joined</Th></tr></thead>
             <tbody>
               {list.data.results.map((u) => (
                 <Tr key={u.id} onClick={() => router.push(`/people/${u.id}`)} className={u.is_active ? "" : "opacity-55"}>

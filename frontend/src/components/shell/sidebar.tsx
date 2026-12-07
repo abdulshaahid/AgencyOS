@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ChevronsLeft, LogOut, Monitor, Moon, Search, Settings, Sun } from "lucide-react";
+import {
+  CaretDoubleLeftIcon, CaretDownIcon, GearIcon, MagnifyingGlassIcon, MonitorIcon, MoonIcon, SignOutIcon, SunIcon,
+} from "@phosphor-icons/react";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { ROLE } from "@/lib/meta";
@@ -38,7 +40,7 @@ function NavLink({ item, active, onNavigate, count }: { item: NavItem; active: b
   const Icon = item.icon;
   return (
     <Link href={item.href} onClick={onNavigate} aria-current={active ? "page" : undefined} className={rowCls(active)}>
-      <Icon className={cn("size-[18px] shrink-0", active ? "text-foreground" : "text-[rgb(145,145,142)]")} strokeWidth={1.75} />
+      <Icon className={cn("size-[18px] shrink-0", active ? "text-foreground" : "text-[rgb(145,145,142)]")} weight={active ? "fill" : "regular"} />
       <span className="flex-1 truncate">{item.label}</span>
       {!!count && <span className="text-[12px] font-normal text-subtle tabular">{count}</span>}
     </Link>
@@ -68,14 +70,14 @@ export function Sidebar({ onNavigate, onSearch, onCollapse }: { onNavigate?: () 
             aria-label="Close sidebar"
             className="flex size-6 shrink-0 items-center justify-center rounded-md text-subtle opacity-0 transition-opacity duration-150 group-hover/ws:opacity-100 hover:bg-[var(--sidebar-hover)] focus-visible:opacity-100"
           >
-            <ChevronsLeft className="size-[18px]" />
+            <CaretDoubleLeftIcon className="size-[18px]" />
           </button>
         )}
       </div>
 
       <div className="flex flex-col gap-px px-2 pb-2">
         <button type="button" onClick={onSearch} className={rowCls()}>
-          <Search className="size-[18px] shrink-0 text-[rgb(145,145,142)]" strokeWidth={1.75} />
+          <MagnifyingGlassIcon className="size-[18px] shrink-0 text-[rgb(145,145,142)]" />
           <span className="flex-1">Search</span>
           <span className="text-[12px] font-normal text-subtle opacity-0 group-hover:opacity-100">Ctrl K</span>
         </button>
@@ -127,7 +129,7 @@ function WorkspaceMenu() {
       <MenuTrigger className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 text-left transition-colors duration-[20ms] hover:bg-[var(--sidebar-hover)] data-[state=open]:bg-[var(--sidebar-hover)]">
         <Logo />
         <span className="truncate text-[14px] font-medium">Agency OS</span>
-        <ChevronDown className="size-3.5 shrink-0 text-subtle" />
+        <CaretDownIcon className="size-3.5 shrink-0 text-subtle" />
       </MenuTrigger>
       <MenuContent align="start" className="w-[280px]">
         <div className="flex items-center gap-2.5 px-2 py-2">
@@ -138,16 +140,16 @@ function WorkspaceMenu() {
           </div>
         </div>
         <MenuSeparator />
-        <MenuItem onSelect={() => router.push("/settings")}><Settings /> Settings</MenuItem>
+        <MenuItem onSelect={() => router.push("/settings")}><GearIcon /> Settings</MenuItem>
         <MenuSeparator />
         <MenuLabel>Appearance</MenuLabel>
-        {([["light", Sun, "Light"], ["dark", Moon, "Dark"], ["system", Monitor, "Use system setting"]] as const).map(([v, Icon, l]) => (
+        {([["light", SunIcon, "Light"], ["dark", MoonIcon, "Dark"], ["system", MonitorIcon, "Use system setting"]] as const).map(([v, Icon, l]) => (
           <MenuItem key={v} onSelect={() => setTheme(v)}>
             <Icon /> <span className="flex-1">{l}</span> {theme === v && <span className="text-[13px] text-muted">✓</span>}
           </MenuItem>
         ))}
         <MenuSeparator />
-        <MenuItem onSelect={logout}><LogOut /> Log out</MenuItem>
+        <MenuItem onSelect={logout}><SignOutIcon /> Log out</MenuItem>
       </MenuContent>
     </Menu>
   );

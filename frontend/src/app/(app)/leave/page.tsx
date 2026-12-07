@@ -4,7 +4,7 @@ import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addDays } from "date-fns";
-import { Plane, Plus } from "lucide-react";
+import { AirplaneTiltIcon, PlusIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { fmtDate, isoDate, toDate } from "@/lib/format";
@@ -30,10 +30,10 @@ export default function LeavePage() {
   const [requesting, setRequesting] = useState(false);
   return (
     <div>
-      <PageHeader icon={<Plane />} title="Leave" description="Request time off and track your balance.">
+      <PageHeader icon={<AirplaneTiltIcon />} title="Leave" description="Request time off and track your balance.">
         <ViewBar views={canTeam ? <Segmented value={view} onChange={(v) => router.replace(`${pathname}?view=${v}`, { scroll: false })}
             options={[{ value: "mine", label: "My leave" }, { value: "team", label: me.role === "MANAGER" ? "My team" : "Everyone" }]} /> : undefined}>
-          <Button variant="primary" size="sm" onClick={() => setRequesting(true)}><Plus /> Request leave</Button>
+          <Button variant="primary" size="sm" onClick={() => setRequesting(true)}><PlusIcon /> Request leave</Button>
         </ViewBar>
       </PageHeader>
       <div key={view} className="animate-fade">{view === "team" ? <TeamLeave /> : <MyLeave />}</div>
@@ -73,7 +73,7 @@ function MyLeave() {
       <section>
         <h2 className="mb-2 text-[20px] font-semibold">Requests</h2>
         <div>
-          {!list.data ? <Skeleton className="h-32" /> : list.data.results.length === 0 ? <EmptyState icon={<Plane />} title="No leave requests yet" /> : (
+          {!list.data ? <Skeleton className="h-32" /> : list.data.results.length === 0 ? <EmptyState icon={<AirplaneTiltIcon />} title="No leave requests yet" /> : (
             <Table hide={{ sm: [3], md: [4] }}>
               <thead><tr><Th>Type</Th><Th>Dates</Th><Th align="right">Days</Th><Th>Reason</Th><Th>Status</Th><Th /></tr></thead>
               <tbody>
@@ -111,7 +111,7 @@ function TeamLeave() {
         {Object.entries(LEAVE_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
       </FilterSelect>
       <div>
-        {!q.data ? <Skeleton className="h-40" /> : q.data.results.length === 0 ? <EmptyState icon={<Plane />} title="No leave requests" /> : (
+        {!q.data ? <Skeleton className="h-40" /> : q.data.results.length === 0 ? <EmptyState icon={<AirplaneTiltIcon />} title="No leave requests" /> : (
           <Table hide={{ sm: [4], md: [2, 6] }}>
             <thead><tr><Th>Person</Th><Th>Type</Th><Th>Dates</Th><Th align="right">Days</Th><Th>Status</Th><Th>Reviewed by</Th></tr></thead>
             <tbody>

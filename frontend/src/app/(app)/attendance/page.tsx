@@ -4,7 +4,9 @@ import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addDays, format, startOfMonth, endOfMonth, addMonths } from "date-fns";
-import { CalendarCheck, ChevronLeft, ChevronRight, Laptop, LogIn, LogOut, Pencil } from "lucide-react";
+import {
+  CalendarCheckIcon, CaretLeftIcon, CaretRightIcon, LaptopIcon, PencilSimpleIcon, SignInIcon, SignOutIcon,
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { fmtDate, fmtMinutes, fmtTime, isoDate, toDate } from "@/lib/format";
@@ -30,7 +32,7 @@ export default function AttendancePage() {
   const view = canTeam && params.get("view") === "team" ? "team" : "mine";
   return (
     <div>
-      <PageHeader icon={<CalendarCheck />} title="Attendance" description={view === "team" ? "Who's in, who's late and who's away." : "Your check-ins and working hours."}>
+      <PageHeader icon={<CalendarCheckIcon />} title="Attendance" description={view === "team" ? "Who's in, who's late and who's away." : "Your check-ins and working hours."}>
         {canTeam && (
           <ViewBar views={<Segmented value={view} onChange={(v) => router.replace(`${pathname}?view=${v}`, { scroll: false })}
             options={[{ value: "mine", label: "My attendance" }, { value: "team", label: me.role === "MANAGER" ? "My team" : "Everyone" }]} />} />
@@ -57,7 +59,7 @@ function Mine() {
 
   return (
     <div className="flex flex-col gap-8">
-      <Callout icon={<CalendarCheck />}>
+      <Callout icon={<CalendarCheckIcon />}>
        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="min-w-0 flex-1">
           <p className="text-[12px] text-muted">{format(new Date(), "EEEE, d MMMM")}</p>
@@ -74,17 +76,17 @@ function Mine() {
         </div>
         {today.data && !today.data.on_leave && (!r ? (
           <div className="flex gap-2">
-            <Button variant="primary" size="sm" loading={checkIn.isPending && checkIn.variables === "OFFICE"} onClick={() => checkIn.mutate("OFFICE")}><LogIn /> Check in · Office</Button>
-            <Button size="sm" className="bg-background" loading={checkIn.isPending && checkIn.variables === "REMOTE"} onClick={() => checkIn.mutate("REMOTE")}><Laptop /> Remote</Button>
+            <Button variant="primary" size="sm" loading={checkIn.isPending && checkIn.variables === "OFFICE"} onClick={() => checkIn.mutate("OFFICE")}><SignInIcon /> Check in · Office</Button>
+            <Button size="sm" className="bg-background" loading={checkIn.isPending && checkIn.variables === "REMOTE"} onClick={() => checkIn.mutate("REMOTE")}><LaptopIcon /> Remote</Button>
           </div>
-        ) : !r.check_out && <Button size="sm" className="bg-background" loading={checkOut.isPending} onClick={() => checkOut.mutate()}><LogOut /> Check out</Button>)}
+        ) : !r.check_out && <Button size="sm" className="bg-background" loading={checkOut.isPending} onClick={() => checkOut.mutate()}><SignOutIcon /> Check out</Button>)}
        </div>
       </Callout>
 
       <div className="-mb-4 flex items-center gap-1">
         <h2 className="mr-1 text-[20px] font-semibold">{format(month, "MMMM yyyy")}</h2>
-        <Button variant="ghost" size="icon" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))}><ChevronLeft /></Button>
-        <Button variant="ghost" size="icon" aria-label="Next month" disabled={month >= startOfMonth(new Date())} onClick={() => setMonth(addMonths(month, 1))}><ChevronRight /></Button>
+        <Button variant="ghost" size="icon" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))}><CaretLeftIcon /></Button>
+        <Button variant="ghost" size="icon" aria-label="Next month" disabled={month >= startOfMonth(new Date())} onClick={() => setMonth(addMonths(month, 1))}><CaretRightIcon /></Button>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -130,9 +132,9 @@ function TeamBoard() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-1">
-        <Button variant="ghost" size="icon" aria-label="Previous day" onClick={() => setDate(isoDate(addDays(toDate(date), -1)))}><ChevronLeft /></Button>
+        <Button variant="ghost" size="icon" aria-label="Previous day" onClick={() => setDate(isoDate(addDays(toDate(date), -1)))}><CaretLeftIcon /></Button>
         <Input type="date" value={date} max={isoDate(new Date())} onChange={(e) => e.target.value && setDate(e.target.value)} className="w-40 h-7" />
-        <Button variant="ghost" size="icon" aria-label="Next day" disabled={date >= isoDate(new Date())} onClick={() => setDate(isoDate(addDays(toDate(date), 1)))}><ChevronRight /></Button>
+        <Button variant="ghost" size="icon" aria-label="Next day" disabled={date >= isoDate(new Date())} onClick={() => setDate(isoDate(addDays(toDate(date), 1)))}><CaretRightIcon /></Button>
         <Button variant="ghost" size="sm" onClick={() => setDate(isoDate(new Date()))}>Today</Button>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1">
@@ -157,7 +159,7 @@ function TeamBoard() {
                   <Td align="right">{r.record?.worked_minutes ? fmtMinutes(r.record.worked_minutes) : "—"}</Td>
                   <Td className="text-muted">{r.record ? (r.record.mode === "REMOTE" ? "Remote" : "Office") : "—"}</Td>
                   {me.capabilities.edit_attendance && (
-                    <Td align="right">{r.record && <Button variant="ghost" size="icon-sm" aria-label="Correct attendance" onClick={() => setEditing(r.record)}><Pencil /></Button>}</Td>
+                    <Td align="right">{r.record && <Button variant="ghost" size="icon-sm" aria-label="Correct attendance" onClick={() => setEditing(r.record)}><PencilSimpleIcon /></Button>}</Td>
                   )}
                 </Tr>
               ))}

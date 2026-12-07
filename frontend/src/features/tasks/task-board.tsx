@@ -8,7 +8,7 @@ import {
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ListChecks, MessageSquare, Plus } from "lucide-react";
+import { ChatTextIcon, ListChecksIcon, PlusIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -171,7 +171,7 @@ function Column({
         <span className="text-[14px] text-subtle tabular">{tasks.length}</span>
         {onAdd && (
           <button type="button" onClick={onAdd} aria-label={`Add task to ${meta.label}`} className="ml-auto flex size-6 items-center justify-center rounded-md text-subtle opacity-0 transition-opacity duration-150 group-hover/col:opacity-100 hover:bg-hover focus-visible:opacity-100 max-lg:opacity-100">
-            <Plus className="size-4" />
+            <PlusIcon className="size-4" />
           </button>
         )}
       </div>
@@ -181,7 +181,7 @@ function Column({
         </SortableContext>
         {onAdd && (
           <button type="button" onClick={onAdd} className="flex h-8 items-center gap-1.5 rounded-md px-1.5 text-[14px] text-subtle transition-colors duration-[20ms] hover:bg-hover">
-            <Plus className="size-4" /> New
+            <PlusIcon className="size-4" /> New
           </button>
         )}
       </div>
@@ -229,11 +229,11 @@ function Card({ task, overlay, draggable, showProject }: { task: Task; overlay?:
         {task.due_date && <DueDate date={task.due_date} done={task.status === "DONE"} />}
         {task.checklist_total > 0 && (
           <span className={cn("flex items-center gap-0.5 tabular", task.checklist_done === task.checklist_total ? "text-[var(--c-green)]" : "text-subtle")}>
-            <ListChecks className="size-3.5" />{task.checklist_done}/{task.checklist_total}
+            <ListChecksIcon className="size-3.5" />{task.checklist_done}/{task.checklist_total}
           </span>
         )}
         {task.comment_count > 0 && (
-          <span className="flex items-center gap-0.5 text-subtle"><MessageSquare className="size-3.5" />{task.comment_count}</span>
+          <span className="flex items-center gap-0.5 text-subtle"><ChatTextIcon className="size-3.5" />{task.comment_count}</span>
         )}
         <span className="ml-auto"><Avatar user={task.assignee} size="xs" /></span>
       </div>

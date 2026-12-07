@@ -4,9 +4,8 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import {
-  ArrowRight, CalendarCheck, ChartColumn, CircleCheck, Clock, FolderKanban, Inbox, Laptop, ListChecks, LogIn, LogOut, Plane,
-  SquareCheck, Stamp, TriangleAlert, Users,
-} from "lucide-react";
+  AirplaneTiltIcon, ArrowRightIcon, CalendarCheckIcon, ChartBarIcon, CheckCircleIcon, CheckSquareIcon, ClockIcon, FolderSimpleIcon, LaptopIcon, ListChecksIcon, SignInIcon, SignOutIcon, StampIcon, TrayIcon, UsersIcon, WarningIcon,
+} from "@phosphor-icons/react";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { fmtHours, fmtMinutes, fmtShortDate, fmtTime } from "@/lib/format";
@@ -96,14 +95,14 @@ function ApprovalsCallout({ a }: { a: Dashboard["approvals"] }) {
     a.leave && `${a.leave} leave request${a.leave > 1 ? "s" : ""}`,
   ].filter(Boolean);
   return (
-    <Callout icon={<Stamp />}>
+    <Callout icon={<StampIcon />}>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <p>
           <span className="font-semibold">{total} {total === 1 ? "item needs" : "items need"} your approval</span>
           <span className="text-muted"> — {parts.join(", ")}</span>
         </p>
         <Link href="/approvals" className="flex items-center gap-1 text-muted underline decoration-[var(--border-strong)] underline-offset-2 hover:text-foreground">
-          Review <ArrowRight className="size-3.5" />
+          Review <ArrowRightIcon className="size-3.5" />
         </Link>
       </div>
     </Callout>
@@ -126,7 +125,7 @@ function Section({ title, icon, href, linkLabel = "See all", children, className
 /** Notion list view: borderless rows, title left, properties right. */
 function FocusList({ tasks, showAssignee, empty = "You're clear — no open tasks need attention." }: { tasks: MiniTask[]; showAssignee?: boolean; empty?: string }) {
   const { open } = useTaskPeek();
-  if (!tasks.length) return <EmptyState icon={<CircleCheck />} title="Nothing urgent" description={empty} className="rounded-xl bg-card py-8" />;
+  if (!tasks.length) return <EmptyState icon={<CheckCircleIcon />} title="Nothing urgent" description={empty} className="rounded-xl bg-card py-8" />;
   return (
     <Card className="flex flex-col p-1.5">
       {tasks.map((t) => (
@@ -160,15 +159,15 @@ function AttendanceCard() {
   const r = data?.record;
   return (
     <Card className="p-5">
-      <CardTitle icon={<CalendarCheck />} hue="green">Today</CardTitle>
+      <CardTitle icon={<CalendarCheckIcon />} hue="green">Today</CardTitle>
       {!data ? <Skeleton className="mt-3 h-14" /> : data.on_leave ? (
         <p className="mt-3 text-[14px] text-muted">You&apos;re on approved leave today. Enjoy your time off.</p>
       ) : !r ? (
         <div className="mt-3">
           <p className="text-[14px] text-muted">You haven&apos;t checked in yet. The workday starts at {fmtTime(data.workday_start)}.</p>
           <div className="mt-3 flex gap-2">
-            <Button variant="primary" size="sm" loading={checkIn.isPending && checkIn.variables === "OFFICE"} onClick={() => checkIn.mutate("OFFICE")}><LogIn /> Office</Button>
-            <Button size="sm" loading={checkIn.isPending && checkIn.variables === "REMOTE"} onClick={() => checkIn.mutate("REMOTE")}><Laptop /> Remote</Button>
+            <Button variant="primary" size="sm" loading={checkIn.isPending && checkIn.variables === "OFFICE"} onClick={() => checkIn.mutate("OFFICE")}><SignInIcon /> Office</Button>
+            <Button size="sm" loading={checkIn.isPending && checkIn.variables === "REMOTE"} onClick={() => checkIn.mutate("REMOTE")}><LaptopIcon /> Remote</Button>
           </div>
         </div>
       ) : (
@@ -182,7 +181,7 @@ function AttendanceCard() {
               {r.mode === "REMOTE" ? "Remote" : "Office"}
             </p>
           </div>
-          {!r.check_out && <Button size="sm" loading={checkOut.isPending} onClick={() => checkOut.mutate()}><LogOut /> Check out</Button>}
+          {!r.check_out && <Button size="sm" loading={checkOut.isPending} onClick={() => checkOut.mutate()}><SignOutIcon /> Check out</Button>}
         </div>
       )}
     </Card>
@@ -195,7 +194,7 @@ function WeekCard({ d }: { d: Dashboard["me"] }) {
   return (
     <Link href="/time" className="block rounded-xl">
       <Card className="p-5 transition-colors duration-150 hover:bg-card-hover">
-        <CardTitle icon={<Clock />} hue="blue" aside={<Badge tone={st.tone} dot>{st.label}</Badge>}>This week</CardTitle>
+        <CardTitle icon={<ClockIcon />} hue="blue" aside={<Badge tone={st.tone} dot>{st.label}</Badge>}>This week</CardTitle>
         <p className="mt-3 text-[24px] leading-none font-semibold tabular">{fmtMinutes(d.week_minutes)}</p>
         <p className="mt-1.5 text-[12px] text-muted">of {fmtHours(d.capacity_minutes)} capacity · {Math.round(ratio * 100)}%</p>
         <Progress className="mt-4 h-2" value={ratio * 100} tone={ratio > 1.1 ? "warn" : "primary"} />
@@ -209,19 +208,19 @@ function EmployeeView({ d }: { d: Dashboard }) {
   return (
     <>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard hue="blue" label="Open tasks" value={t.open} icon={<SquareCheck />} href="/my-work" />
-        <StatCard hue="purple" label="In review" value={t.in_review} icon={<Inbox />} hint="Waiting on reviewer" />
-        <StatCard hue="orange" label="Changes requested" value={t.changes} icon={<FolderKanban />} tone={t.changes ? "warn" : "default"} />
-        <StatCard hue="red" label="Overdue" value={t.overdue} icon={<Clock />} tone={t.overdue ? "danger" : "default"} />
+        <StatCard hue="blue" label="Open tasks" value={t.open} icon={<CheckSquareIcon />} href="/my-work" />
+        <StatCard hue="purple" label="In review" value={t.in_review} icon={<TrayIcon />} hint="Waiting on reviewer" />
+        <StatCard hue="orange" label="Changes requested" value={t.changes} icon={<FolderSimpleIcon />} tone={t.changes ? "warn" : "default"} />
+        <StatCard hue="red" label="Overdue" value={t.overdue} icon={<ClockIcon />} tone={t.overdue ? "danger" : "default"} />
       </div>
       <div className="grid gap-10 lg:grid-cols-[1fr_300px] lg:gap-8">
-        <Section title="Focus" icon={<ListChecks />} href="/my-work"><FocusList tasks={d.me.focus} /></Section>
+        <Section title="Focus" icon={<ListChecksIcon />} href="/my-work"><FocusList tasks={d.me.focus} /></Section>
         <div className="flex flex-col gap-3 lg:pt-9">
           <AttendanceCard />
           <WeekCard d={d.me} />
         </div>
       </div>
-      <Section title="Hours logged" icon={<ChartColumn />} href="/time" linkLabel="Timesheet">
+      <Section title="Hours logged" icon={<ChartBarIcon />} href="/time" linkLabel="Timesheet">
         <Card className="p-5"><BarSeries title="Last 14 days" data={dailySeries(d.me.hours_series)} highlightLast /></Card>
       </Section>
     </>
@@ -234,16 +233,16 @@ function ManagerView({ d }: { d: Dashboard }) {
   return (
     <>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard hue="orange" label="Active projects" value={p.active_projects} icon={<FolderKanban />} href="/projects" hint={p.clients != null ? `${p.clients} active clients` : undefined} />
-        <StatCard hue="blue" label="Open tasks" value={p.tasks.open} icon={<SquareCheck />} hint={`${p.tasks.in_progress} in progress`} />
-        <StatCard hue="red" label="Overdue" value={p.tasks.overdue} icon={<Clock />} tone={p.tasks.overdue ? "danger" : "default"} hint="Across your projects" />
-        <StatCard hue="green" label="Hours this week" value={fmtHours(p.week_minutes)} icon={<CalendarCheck />} hint={`${p.completed_this_week} tasks completed`} />
+        <StatCard hue="orange" label="Active projects" value={p.active_projects} icon={<FolderSimpleIcon />} href="/projects" hint={p.clients != null ? `${p.clients} active clients` : undefined} />
+        <StatCard hue="blue" label="Open tasks" value={p.tasks.open} icon={<CheckSquareIcon />} hint={`${p.tasks.in_progress} in progress`} />
+        <StatCard hue="red" label="Overdue" value={p.tasks.overdue} icon={<ClockIcon />} tone={p.tasks.overdue ? "danger" : "default"} hint="Across your projects" />
+        <StatCard hue="green" label="Hours this week" value={fmtHours(p.week_minutes)} icon={<CalendarCheckIcon />} hint={`${p.completed_this_week} tasks completed`} />
       </div>
 
       <div className="grid gap-10 lg:grid-cols-[1fr_300px] lg:gap-8">
-        <Section title="Projects" icon={<FolderKanban />} href="/projects">
+        <Section title="Projects" icon={<FolderSimpleIcon />} href="/projects">
           <Card className="flex flex-col p-1.5">
-            {p.projects.length === 0 && <EmptyState icon={<FolderKanban />} title="No open projects" />}
+            {p.projects.length === 0 && <EmptyState icon={<FolderSimpleIcon />} title="No open projects" />}
             {p.projects.map((pr) => {
               const pct = pr.total ? (pr.done / pr.total) * 100 : 0;
               const budget = pr.budget_minutes ? (pr.logged_minutes / pr.budget_minutes) * 100 : 0;
@@ -276,16 +275,16 @@ function ManagerView({ d }: { d: Dashboard }) {
       </div>
 
       <div className="grid gap-10 lg:grid-cols-2 lg:gap-8">
-        <Section title="Team hours" icon={<ChartColumn />}>
+        <Section title="Team hours" icon={<ChartBarIcon />}>
           <Card className="p-5"><BarSeries title="Last 14 days" data={dailySeries(p.hours_series)} highlightLast /></Card>
         </Section>
-        <Section title="At risk" icon={<TriangleAlert />}>
+        <Section title="At risk" icon={<WarningIcon />}>
           <FocusList tasks={p.at_risk} showAssignee empty="No overdue or blocked work across your projects." />
         </Section>
       </div>
 
       {me.capabilities.log_time && d.me.focus.length > 0 && (
-        <Section title="My tasks" icon={<ListChecks />} href="/my-work"><FocusList tasks={d.me.focus} /></Section>
+        <Section title="My tasks" icon={<ListChecksIcon />} href="/my-work"><FocusList tasks={d.me.focus} /></Section>
       )}
     </>
   );
@@ -294,7 +293,7 @@ function ManagerView({ d }: { d: Dashboard }) {
 function TeamToday({ p }: { p: NonNullable<Dashboard["people"]> }) {
   return (
     <Card className="p-5">
-      <CardTitle icon={<Users />} hue="purple" aside={<Link href="/attendance?view=team" className="text-[12px] text-subtle hover:text-muted">Details</Link>}>Team today</CardTitle>
+      <CardTitle icon={<UsersIcon />} hue="purple" aside={<Link href="/attendance?view=team" className="text-[12px] text-subtle hover:text-muted">Details</Link>}>Team today</CardTitle>
       <div className="mt-4 grid grid-cols-3 gap-2">
         {([["In", p.checked_in, "green"], ["Late", p.late, "orange"], ["On leave", p.on_leave, "blue"]] as const).map(([l, v, h]) => (
           <div key={l} className="rounded-lg bg-background px-2.5 py-2.5">
@@ -325,15 +324,15 @@ function HrView({ d }: { d: Dashboard }) {
   return (
     <>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard hue="purple" label="Headcount" value={p.headcount} icon={<Users />} href="/people" />
-        <StatCard hue="green" label="Checked in" value={p.checked_in} icon={<CalendarCheck />} hint={`${p.remote} remote`} href="/attendance?view=team" />
-        <StatCard hue="red" label="Late today" value={p.late} icon={<Clock />} tone={p.late ? "warn" : "default"} />
-        <StatCard hue="blue" label="On leave" value={p.on_leave} icon={<Plane />} href="/leave?view=team" />
+        <StatCard hue="purple" label="Headcount" value={p.headcount} icon={<UsersIcon />} href="/people" />
+        <StatCard hue="green" label="Checked in" value={p.checked_in} icon={<CalendarCheckIcon />} hint={`${p.remote} remote`} href="/attendance?view=team" />
+        <StatCard hue="red" label="Late today" value={p.late} icon={<ClockIcon />} tone={p.late ? "warn" : "default"} />
+        <StatCard hue="blue" label="On leave" value={p.on_leave} icon={<AirplaneTiltIcon />} href="/leave?view=team" />
       </div>
       <div className="grid gap-10 lg:grid-cols-[1fr_300px] lg:gap-8">
-        <Section title="Upcoming leave" icon={<Plane />} href="/leave?view=team">
+        <Section title="Upcoming leave" icon={<AirplaneTiltIcon />} href="/leave?view=team">
           <Card className="flex flex-col p-1.5">
-            {p.upcoming_leave.length === 0 && <EmptyState icon={<Plane />} title="No upcoming leave" description="Approved leave in the next two weeks shows up here." />}
+            {p.upcoming_leave.length === 0 && <EmptyState icon={<AirplaneTiltIcon />} title="No upcoming leave" description="Approved leave in the next two weeks shows up here." />}
             {p.upcoming_leave.map((l) => (
               <div key={l.id} className="flex min-h-[40px] items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[14px]">
                 <Avatar user={{ id: l.user_id, initials: l.initials, full_name: l.user }} size="sm" />

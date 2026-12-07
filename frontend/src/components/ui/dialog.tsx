@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog as D } from "radix-ui";
-import { X } from "lucide-react";
+import { XIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
 
 /** Notion modal: centred white panel on a dark scrim. Full-width sheet on phones. */
@@ -40,7 +40,7 @@ export function Dialog({
               className="-mt-0.5 -mr-2 flex size-7 shrink-0 items-center justify-center rounded-md text-subtle transition-colors duration-[20ms] hover:bg-hover hover:text-foreground"
               aria-label="Close"
             >
-              <X className="size-[18px]" />
+              <XIcon className="size-[18px]" />
             </D.Close>
           </div>
           <div className="overflow-y-auto px-6 py-4 scrollbar-thin">{children}</div>

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, CircleCheck, Columns3, List, ListChecks, Plus } from "lucide-react";
+import { CaretRightIcon, CheckCircleIcon, KanbanIcon, ListBulletsIcon, ListChecksIcon, PlusIcon } from "@phosphor-icons/react";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { TASK_STATUS_ORDER } from "@/lib/meta";
@@ -51,13 +51,13 @@ function MyWork() {
   return (
     <div>
       <PageHeader
-        icon={<ListChecks />}
+        icon={<ListChecksIcon />}
         title="My work"
         description={q.data ? `${open} open task${open === 1 ? "" : "s"} assigned to you` : "Everything assigned to you, across projects"}
       >
         <ViewBar views={<Segmented<View> value={view} onChange={setView} options={[
-          { value: "list", label: "List", icon: <List /> },
-          { value: "board", label: "Board", icon: <Columns3 /> },
+          { value: "list", label: "List", icon: <ListBulletsIcon /> },
+          { value: "board", label: "Board", icon: <KanbanIcon /> },
         ]} />}>
           <FilterSelect label="Due" value={due} onChange={(v) => setDue(v as Due)}>
             <option value="all">Any due date</option>
@@ -67,10 +67,10 @@ function MyWork() {
           </FilterSelect>
           {view === "list" && (
             <Button variant="ghost" size="sm" className={showDone ? "text-primary" : undefined} onClick={() => setShowDone((v) => !v)}>
-              <CircleCheck /> {showDone ? "Hide completed" : "Show completed"}
+              <CheckCircleIcon /> {showDone ? "Hide completed" : "Show completed"}
             </Button>
           )}
-          <Button variant="primary" size="sm" onClick={() => setCreating("TODO")}><Plus /> New</Button>
+          <Button variant="primary" size="sm" onClick={() => setCreating("TODO")}><PlusIcon /> New</Button>
         </ViewBar>
       </PageHeader>
 
@@ -85,7 +85,7 @@ function MyWork() {
           />
         </div>
       ) : !groups.some((g) => g.items.length) ? (
-        <EmptyState icon={<CircleCheck />} title="Nothing here" description={tasks.length ? "Everything here is done — show completed to see it." : due === "all" ? "No tasks are assigned to you yet." : "No tasks match this filter."} />
+        <EmptyState icon={<CheckCircleIcon />} title="Nothing here" description={tasks.length ? "Everything here is done — show completed to see it." : due === "all" ? "No tasks are assigned to you yet." : "No tasks match this filter."} />
       ) : (
         <div className="flex flex-col gap-6">
           {groups.filter((g) => g.items.length).map((g) => <Group key={g.status} status={g.status} tasks={g.items} />)}
@@ -101,7 +101,7 @@ function Group({ status, tasks }: { status: TaskStatus; tasks: Task[] }) {
   return (
     <section>
       <button type="button" onClick={() => setCollapsed((c) => !c)} className="mb-1 flex h-8 items-center gap-2 rounded-md pr-2 pl-1 transition-colors duration-[20ms] hover:bg-hover">
-        <ChevronRight className={cn("size-4 text-muted transition-transform duration-150", !collapsed && "rotate-90")} />
+        <CaretRightIcon className={cn("size-4 text-muted transition-transform duration-150", !collapsed && "rotate-90")} />
         <StatusBadge status={status} />
         <span className="text-[14px] text-subtle tabular">{tasks.length}</span>
       </button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUp, ChevronUp, Equal, ChevronDown } from "lucide-react";
+import { CaretDoubleUpIcon, CaretDownIcon, CaretUpIcon, EqualsIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
 import { dueLabel } from "@/lib/format";
 import { PRIORITY, TASK_STATUS } from "@/lib/meta";
@@ -12,14 +12,14 @@ export function StatusBadge({ status }: { status: TaskStatus }) {
   return <Badge tone={m.tone} dot>{m.label}</Badge>;
 }
 
-const PRIO_ICON = { URGENT: ChevronsUp, HIGH: ChevronUp, MEDIUM: Equal, LOW: ChevronDown };
+const PRIO_ICON = { URGENT: CaretDoubleUpIcon, HIGH: CaretUpIcon, MEDIUM: EqualsIcon, LOW: CaretDownIcon };
 const PRIO_COLOR = { URGENT: "text-[var(--c-red)]", HIGH: "text-[var(--c-orange)]", MEDIUM: "text-muted", LOW: "text-subtle" };
 
 export function PriorityIcon({ priority, withLabel }: { priority: Priority; withLabel?: boolean }) {
   const Icon = PRIO_ICON[priority];
   return (
     <span className="inline-flex items-center gap-1" title={`${PRIORITY[priority].label} priority`}>
-      <Icon className={cn("size-4", PRIO_COLOR[priority])} strokeWidth={2.25} />
+      <Icon className={cn("size-4", PRIO_COLOR[priority])} weight="bold" />
       {withLabel && <span>{PRIORITY[priority].label}</span>}
     </span>
   );

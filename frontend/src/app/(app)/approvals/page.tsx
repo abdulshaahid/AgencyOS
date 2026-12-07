@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronRight, CircleCheck, Stamp, X } from "lucide-react";
+import { CaretRightIcon, CheckCircleIcon, CheckIcon, StampIcon, XIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -37,11 +37,11 @@ export default function ApprovalsPage() {
   const sheets = useQuery({ queryKey: ["timesheet", "approvals"], queryFn: () => api.get<Paginated<Timesheet>>("/timesheets", { scope: "approvals", page_size: 200 }), enabled: canTimesheets });
   const leave = useQuery({ queryKey: ["leave", "approvals"], queryFn: () => api.get<Paginated<LeaveRequest>>("/leave", { scope: "approvals", page_size: 200 }), enabled: canLeave });
 
-  if (!tabs.length) return <EmptyState className="py-24" icon={<Stamp />} title="Nothing to approve" description="Your role doesn't review work." />;
+  if (!tabs.length) return <EmptyState className="py-24" icon={<StampIcon />} title="Nothing to approve" description="Your role doesn't review work." />;
 
   return (
     <div>
-      <PageHeader icon={<Stamp />} title="Approvals" description="Everything waiting on your decision, in one inbox.">
+      <PageHeader icon={<StampIcon />} title="Approvals" description="Everything waiting on your decision, in one inbox.">
         <Tabs
           value={tab}
           onValueChange={(v) => router.replace(`${pathname}?tab=${v}`, { scroll: false })}
@@ -62,7 +62,7 @@ export default function ApprovalsPage() {
 }
 
 function Clear({ what }: { what: string }) {
-  return <EmptyState icon={<CircleCheck />} title="All caught up" description={`No ${what} waiting for you.`} />;
+  return <EmptyState icon={<CheckCircleIcon />} title="All caught up" description={`No ${what} waiting for you.`} />;
 }
 
 function Reviews({ tasks }: { tasks?: Task[] }) {
@@ -92,7 +92,7 @@ function Reviews({ tasks }: { tasks?: Task[] }) {
             <span className="w-20 text-[12px]"><DueDate date={t.due_date} /></span>
             <div className="flex gap-1.5">
               <Button size="sm" variant="secondary" onClick={() => setChanges(t)}>Request changes</Button>
-              <Button size="sm" variant="primary" loading={transition.isPending && transition.variables?.id === t.id} onClick={() => transition.mutate({ id: t.id, status: "DONE" })}><Check /> Approve</Button>
+              <Button size="sm" variant="primary" loading={transition.isPending && transition.variables?.id === t.id} onClick={() => transition.mutate({ id: t.id, status: "DONE" })}><CheckIcon /> Approve</Button>
             </div>
           </div>
         ))}
@@ -137,7 +137,7 @@ function Timesheets({ sheets }: { sheets?: Timesheet[] }) {
           <div key={s.id}>
             <div className="flex flex-wrap items-center gap-3 px-1 py-2.5 sm:flex-nowrap">
               <button type="button" onClick={() => setExpanded(expanded === s.id ? null : s.id)} className="-m-1 flex min-w-0 flex-1 items-center gap-2 rounded-md p-1 text-left hover-fill">
-                <ChevronRight className={cn("size-4 shrink-0 text-muted transition-transform duration-150", expanded === s.id && "rotate-90")} />
+                <CaretRightIcon className={cn("size-4 shrink-0 text-muted transition-transform duration-150", expanded === s.id && "rotate-90")} />
                 <Avatar user={s.user} size="md" />
                 <div className="min-w-0">
                   <p className="truncate text-[14px] font-medium">{s.user.full_name}</p>
@@ -150,7 +150,7 @@ function Timesheets({ sheets }: { sheets?: Timesheet[] }) {
               </div>
               <div className="flex gap-1.5">
                 <Button size="sm" variant="secondary" onClick={() => setRejecting(s)}>Return</Button>
-                <Button size="sm" variant="primary" loading={decide.isPending && decide.variables?.id === s.id} onClick={() => decide.mutate({ id: s.id, action: "approve" })}><Check /> Approve</Button>
+                <Button size="sm" variant="primary" loading={decide.isPending && decide.variables?.id === s.id} onClick={() => decide.mutate({ id: s.id, action: "approve" })}><CheckIcon /> Approve</Button>
               </div>
             </div>
             {expanded === s.id && <SheetDetail id={s.id} />}
@@ -207,8 +207,8 @@ function Leave({ items }: { items?: LeaveRequest[] }) {
               </p>
             </div>
             <div className="flex gap-1.5">
-              <Button size="sm" variant="secondary" onClick={() => setRejecting(l)}><X /> Decline</Button>
-              <Button size="sm" variant="primary" loading={decide.isPending && decide.variables?.id === l.id} onClick={() => decide.mutate({ id: l.id, action: "approve" })}><Check /> Approve</Button>
+              <Button size="sm" variant="secondary" onClick={() => setRejecting(l)}><XIcon /> Decline</Button>
+              <Button size="sm" variant="primary" loading={decide.isPending && decide.variables?.id === l.id} onClick={() => decide.mutate({ id: l.id, action: "approve" })}><CheckIcon /> Approve</Button>
             </div>
           </div>
         ))}

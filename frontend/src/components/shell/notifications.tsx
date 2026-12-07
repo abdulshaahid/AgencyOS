@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Inbox } from "lucide-react";
+import { TrayIcon } from "@phosphor-icons/react";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { fmtRelative } from "@/lib/format";
@@ -40,7 +40,7 @@ export function Notifications({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <Popover onOpenChange={(o) => o && list.refetch()}>
       <PopoverTrigger className={cn(rowCls(), "data-[state=open]:bg-[var(--sidebar-hover)]")} aria-label={`Inbox${unread ? ` (${unread} unread)` : ""}`}>
-        <Inbox className="size-[18px] shrink-0 text-[rgb(145,145,142)]" strokeWidth={1.75} />
+        <TrayIcon className="size-[18px] shrink-0 text-[rgb(145,145,142)]" />
         <span className="flex-1">Inbox</span>
         {unread > 0 && (
           <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white tabular">
@@ -59,7 +59,7 @@ export function Notifications({ onNavigate }: { onNavigate?: () => void }) {
           {list.isLoading || !list.data ? (
             <div className="space-y-2 p-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10" />)}</div>
           ) : list.data.results.length === 0 ? (
-            <EmptyState icon={<Inbox />} title="You're all caught up" description="Assignments, reviews and approvals will show up here." />
+            <EmptyState icon={<TrayIcon />} title="You're all caught up" description="Assignments, reviews and approvals will show up here." />
           ) : (
             <ul>
               {list.data.results.map((n) => (

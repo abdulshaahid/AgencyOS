@@ -4,7 +4,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Dialog as D } from "radix-ui";
-import { ChevronsRight, Menu as MenuIcon } from "lucide-react";
+import { CaretDoubleRightIcon, ListIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
 import { CheckInPill } from "./check-in";
 import { CommandPalette } from "./command";
@@ -53,7 +53,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             aria-label="Open sidebar"
             className="flex size-7 items-center justify-center rounded-md text-muted transition-colors duration-[20ms] hover:bg-hover lg:hidden"
           >
-            <MenuIcon className="size-[18px]" />
+            <ListIcon className="size-[18px]" />
           </button>
           {collapsed && (
             <button
@@ -62,7 +62,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label="Open sidebar"
               className="hidden size-7 items-center justify-center rounded-md text-muted transition-colors duration-[20ms] hover:bg-hover lg:flex"
             >
-              <ChevronsRight className="size-[18px]" />
+              <CaretDoubleRightIcon className="size-[18px]" />
             </button>
           )}
           <Breadcrumb />
@@ -97,7 +97,7 @@ function Breadcrumb() {
   return (
     <nav aria-label="Breadcrumb" className="flex min-w-0 items-center text-foreground">
       <Link href={item.href} className={cn(seg, "shrink-0")}>
-        <Icon className="size-4 shrink-0 text-muted" strokeWidth={1.75} />
+        <Icon className="size-4 shrink-0 text-muted" />
         <span className="truncate">{item.label}</span>
       </Link>
       {detail && (

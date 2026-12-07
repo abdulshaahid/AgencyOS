@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Building, Ellipsis, Pencil, Plus, Trash } from "lucide-react";
+import { BuildingsIcon, DotsThreeIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { useDepartments, usePeoplePicker } from "@/lib/hooks";
@@ -30,10 +30,10 @@ export default function DepartmentsPage() {
   });
   return (
     <div>
-      <PageHeader icon={<Building />} title="Departments" description="How the agency is organised."
-        actions={canManage && <Button variant="primary" size="sm" onClick={() => setEditing("new")}><Plus /> New</Button>} />
+      <PageHeader icon={<BuildingsIcon />} title="Departments" description="How the agency is organised."
+        actions={canManage && <Button variant="primary" size="sm" onClick={() => setEditing("new")}><PlusIcon /> New</Button>} />
       {!depts.data ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-40 rounded-xl" />)}</div> :
-        depts.data.length === 0 ? <div><EmptyState icon={<Building />} title="No departments yet" /></div> : (
+        depts.data.length === 0 ? <div><EmptyState icon={<BuildingsIcon />} title="No departments yet" /></div> : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {depts.data.map((d) => (
               <Card key={d.id} className="group flex flex-col p-5 transition-colors duration-150 hover:bg-card-hover">
@@ -44,10 +44,10 @@ export default function DepartmentsPage() {
                   </div>
                   {canManage && (
                     <Menu>
-                      <MenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label="Department actions" className="opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100"><Ellipsis /></Button></MenuTrigger>
+                      <MenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label="Department actions" className="opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100"><DotsThreeIcon /></Button></MenuTrigger>
                       <MenuContent>
-                        <MenuItem onSelect={() => setEditing(d)}><Pencil /> Edit</MenuItem>
-                        <MenuItem danger onSelect={() => setDeleting(d)}><Trash /> Delete</MenuItem>
+                        <MenuItem onSelect={() => setEditing(d)}><PencilSimpleIcon /> Edit</MenuItem>
+                        <MenuItem danger onSelect={() => setDeleting(d)}><TrashIcon /> Delete</MenuItem>
                       </MenuContent>
                     </Menu>
                   )}

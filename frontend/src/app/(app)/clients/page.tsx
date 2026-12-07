@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Briefcase, CircleDot, Clock, FolderKanban, IndianRupee, Plus, Type, UserRound, Contact } from "lucide-react";
+import {
+  AddressBookIcon, BriefcaseIcon, CircleHalfIcon, ClockIcon, CurrencyInrIcon, FolderSimpleIcon, PlusIcon, TextTIcon, UserIcon,
+} from "@phosphor-icons/react";
 import { api } from "@/lib/api";
 import { useDebounced } from "@/lib/hooks";
 import { fmtHours, fmtMoney } from "@/lib/format";
@@ -30,7 +32,7 @@ function Clients() {
   const list = useQuery({ queryKey: ["clients", q, status], queryFn: () => api.get<Paginated<Client>>("/clients", { search: q, status, page_size: 200 }) });
   return (
     <div>
-      <PageHeader icon={<Briefcase />} title="Clients" description="Accounts, contacts and the work you do for them."
+      <PageHeader icon={<BriefcaseIcon />} title="Clients" description="Accounts, contacts and the work you do for them."
       >
         <ViewBar views={
           <FilterSelect label="Status" value={status} onChange={setStatus}>
@@ -39,13 +41,13 @@ function Clients() {
           </FilterSelect>
         }>
           <SearchInput value={search} onChange={setSearch} placeholder="Search clients" />
-          <Button variant="primary" size="sm" onClick={() => setAdding(true)}><Plus /> New</Button>
+          <Button variant="primary" size="sm" onClick={() => setAdding(true)}><PlusIcon /> New</Button>
         </ViewBar>
       </PageHeader>
       <div className="-mt-3">
-        {!list.data ? <Skeleton className="h-60" /> : list.data.results.length === 0 ? <EmptyState icon={<Briefcase />} title="No clients found" /> : (
+        {!list.data ? <Skeleton className="h-60" /> : list.data.results.length === 0 ? <EmptyState icon={<BriefcaseIcon />} title="No clients found" /> : (
           <Table hide={{ md: [3, 4, 5, 7], xl: [6] }}>
-            <thead><tr><Th icon={<Type />}>Client</Th><Th icon={<CircleDot />}>Status</Th><Th icon={<UserRound />}>Account manager</Th><Th icon={<Contact />}>Contact</Th><Th icon={<FolderKanban />} align="right">Projects</Th><Th icon={<Clock />} align="right">Hours</Th><Th icon={<IndianRupee />} align="right">Retainer / mo</Th></tr></thead>
+            <thead><tr><Th icon={<TextTIcon />}>Client</Th><Th icon={<CircleHalfIcon />}>Status</Th><Th icon={<UserIcon />}>Account manager</Th><Th icon={<AddressBookIcon />}>Contact</Th><Th icon={<FolderSimpleIcon />} align="right">Projects</Th><Th icon={<ClockIcon />} align="right">Hours</Th><Th icon={<CurrencyInrIcon />} align="right">Retainer / mo</Th></tr></thead>
             <tbody>
               {list.data.results.map((c) => (
                 <Tr key={c.id} onClick={() => router.push(`/clients/${c.id}`)}>

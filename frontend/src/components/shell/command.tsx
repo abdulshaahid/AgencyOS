@@ -5,14 +5,14 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Command } from "cmdk";
 import { Dialog as D } from "radix-ui";
-import { Briefcase, FolderKanban, Search, SquareCheck, UserRound } from "lucide-react";
+import { BriefcaseIcon, CheckSquareIcon, FolderSimpleIcon, MagnifyingGlassIcon, UserIcon } from "@phosphor-icons/react";
 import { api } from "@/lib/api";
 import { useDebounced } from "@/lib/hooks";
 import { useMe } from "@/lib/session";
 import { itemForPath, navFor } from "./nav";
 
 interface Result { type: "project" | "task" | "client" | "person"; id: number; title: string; subtitle: string; href: string }
-const ICONS = { project: FolderKanban, task: SquareCheck, client: Briefcase, person: UserRound };
+const ICONS = { project: FolderSimpleIcon, task: CheckSquareIcon, client: BriefcaseIcon, person: UserIcon };
 const GROUPS: Record<Result["type"], string> = { task: "Tasks", project: "Projects", client: "Clients", person: "People" };
 
 export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -61,7 +61,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
           <D.Description className="sr-only">Search projects, tasks, clients and people</D.Description>
           <Command shouldFilter={false} loop>
             <div className="flex items-center gap-2.5 px-4 shadow-[inset_0_-1px_0_var(--border)]">
-              <Search className="size-[18px] text-subtle" />
+              <MagnifyingGlassIcon className="size-[18px] text-subtle" />
               <Command.Input
                 value={q}
                 onValueChange={setQ}
@@ -80,7 +80,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                     const Icon = ICONS[r.type];
                     return (
                       <Command.Item key={`${r.type}-${r.id}`} value={`${r.type}-${r.id}`} onSelect={() => go(r.href)} className={itemCls}>
-                        <Icon className="size-[18px] shrink-0 text-subtle" strokeWidth={1.75} />
+                        <Icon className="size-[18px] shrink-0 text-subtle" />
                         <span className="truncate">{r.title}</span>
                         <span className="ml-auto truncate text-[12px] text-subtle">{r.subtitle}</span>
                       </Command.Item>
@@ -93,7 +93,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                   <Command.Group key={s.section} heading={s.section} className={groupCls}>
                     {s.items.map((it) => (
                       <Command.Item key={it.href} value={it.href} onSelect={() => go(it.href)} className={itemCls}>
-                        <it.icon className="size-[18px] shrink-0 text-subtle" strokeWidth={1.75} /> {it.label}
+                        <it.icon className="size-[18px] shrink-0 text-subtle" /> {it.label}
                       </Command.Item>
                     ))}
                   </Command.Group>

@@ -4,9 +4,8 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowUpRight, Calendar, CalendarDays, Check, ChevronsRight, CircleDot, Clock, Ellipsis, Flag, FolderKanban, Hash, Link2,
-  Plus, Send, Tag, Timer, Trash, UserRound, X,
-} from "lucide-react";
+  ArrowUpRightIcon, CalendarDotsIcon, CalendarIcon, CaretDoubleRightIcon, CheckIcon, CircleHalfIcon, ClockIcon, DotsThreeIcon, FlagIcon, FolderSimpleIcon, HashIcon, LinkSimpleIcon, PaperPlaneTiltIcon, PlusIcon, TagIcon, TimerIcon, TrashIcon, UserIcon, XIcon,
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { useOnChange } from "@/lib/hooks";
@@ -83,7 +82,7 @@ function TaskView({ task, onClose }: { task: TaskDetail; onClose: () => void }) 
   return (
     <>
       <div className="flex h-11 shrink-0 items-center gap-1 px-3">
-        <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close"><ChevronsRight className="!size-[18px]" /></Button>
+        <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close"><CaretDoubleRightIcon className="!size-[18px]" /></Button>
         <div className="flex min-w-0 items-center gap-0.5 text-[14px]">
           <Link href={`/projects/${task.project.id}`} className="truncate rounded-md px-1.5 py-0.5 hover-fill">
             {task.project.name}
@@ -93,13 +92,13 @@ function TaskView({ task, onClose }: { task: TaskDetail; onClose: () => void }) 
         </div>
         <div className="ml-auto flex items-center gap-0.5">
           <Button variant="ghost" size="icon" aria-label="Copy link" onClick={() => { navigator.clipboard?.writeText(`${location.origin}/projects/${task.project.id}?task=${task.id}`); toast.success("Copied link to clipboard"); }}>
-            <Link2 />
+            <LinkSimpleIcon />
           </Button>
           {p.delete && (
             <Menu>
-              <MenuTrigger asChild><Button variant="ghost" size="icon" aria-label="More"><Ellipsis /></Button></MenuTrigger>
+              <MenuTrigger asChild><Button variant="ghost" size="icon" aria-label="More"><DotsThreeIcon /></Button></MenuTrigger>
               <MenuContent>
-                <MenuItem danger onSelect={() => setConfirmDelete(true)}><Trash /> Delete task</MenuItem>
+                <MenuItem danger onSelect={() => setConfirmDelete(true)}><TrashIcon /> Delete task</MenuItem>
               </MenuContent>
             </Menu>
           )}
@@ -111,12 +110,12 @@ function TaskView({ task, onClose }: { task: TaskDetail; onClose: () => void }) 
           <EditableTitle value={task.title} editable={p.edit_all} onSave={(title) => update.mutate({ title })} />
 
           <div className="mt-3 -ml-1.5 flex flex-col">
-            <Prop icon={<CircleDot />} label="Status"><StatusBadge status={task.status} /></Prop>
-            <Prop icon={<UserRound />} label="Assignee">
+            <Prop icon={<CircleHalfIcon />} label="Status"><StatusBadge status={task.status} /></Prop>
+            <Prop icon={<UserIcon />} label="Assignee">
               {p.edit_all ? <AssigneeSelect task={task} onChange={(assignee_id) => update.mutate({ assignee_id })} /> :
                 task.assignee ? <PersonChip user={task.assignee} /> : <Empty>Unassigned</Empty>}
             </Prop>
-            <Prop icon={<Flag />} label="Priority">
+            <Prop icon={<FlagIcon />} label="Priority">
               {p.edit_all ? (
                 <Menu>
                   <MenuTrigger className="-mx-1.5 rounded-md px-1.5 py-1 hover-fill"><PriorityIcon priority={task.priority} withLabel /></MenuTrigger>
@@ -128,32 +127,32 @@ function TaskView({ task, onClose }: { task: TaskDetail; onClose: () => void }) 
                 </Menu>
               ) : <PriorityIcon priority={task.priority} withLabel />}
             </Prop>
-            <Prop icon={<Calendar />} label="Due date">
+            <Prop icon={<CalendarIcon />} label="Due date">
               {p.edit_all ? (
                 <DateInput value={task.due_date} onChange={(due_date) => update.mutate({ due_date })} render={<DueDate date={task.due_date} done={task.status === "DONE"} />} />
               ) : <DueDate date={task.due_date} done={task.status === "DONE"} />}
             </Prop>
-            <Prop icon={<CalendarDays />} label="Start date">
+            <Prop icon={<CalendarDotsIcon />} label="Start date">
               {p.edit ? <DateInput value={task.start_date} onChange={(start_date) => update.mutate({ start_date })} render={<span>{fmtDate(task.start_date, "d MMM yyyy")}</span>} /> : fmtDate(task.start_date)}
             </Prop>
-            <Prop icon={<Timer />} label="Estimate">
+            <Prop icon={<TimerIcon />} label="Estimate">
               <InlineNumber value={task.estimate_hours} editable={p.edit} suffix="h" onSave={(v) => update.mutate({ estimate_hours: v })} />
             </Prop>
-            <Prop icon={<Clock />} label="Time logged">
+            <Prop icon={<ClockIcon />} label="Time logged">
               <span className="tabular">{fmtMinutes(task.logged_minutes)}</span>
               {task.estimate_hours && Number(task.estimate_hours) > 0 && (
                 <span className="ml-2 text-[12px] text-muted">of {task.estimate_hours}h estimated</span>
               )}
             </Prop>
-            <Prop icon={<Tag />} label="Labels">
+            <Prop icon={<TagIcon />} label="Labels">
               <LabelsEditor labels={task.labels} editable={p.edit} onChange={(labels) => update.mutate({ labels })} />
             </Prop>
-            <Prop icon={<FolderKanban />} label="Project">
+            <Prop icon={<FolderSimpleIcon />} label="Project">
               <Link href={`/projects/${task.project.id}`} className="-mx-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-1 underline decoration-[var(--border-strong)] underline-offset-2 hover-fill">
-                {task.project.name} <ArrowUpRight className="size-3.5 text-subtle" />
+                {task.project.name} <ArrowUpRightIcon className="size-3.5 text-subtle" />
               </Link>
             </Prop>
-            <Prop icon={<Hash />} label="Created">
+            <Prop icon={<HashIcon />} label="Created">
               <span className="text-muted">{fmtDate(task.created_at, "d MMM yyyy, h:mm a")}{task.reporter && ` by ${task.reporter.full_name}`}</span>
             </Prop>
           </div>
@@ -244,10 +243,10 @@ function AssigneeSelect({ task, onChange }: { task: TaskDetail; onChange: (id: n
         {(q.data ?? []).map((u) => (
           <MenuItem key={u.id} onSelect={() => onChange(u.id)}>
             <Avatar user={u} size="xs" /> <span className="flex-1">{u.full_name}</span>
-            {task.assignee?.id === u.id && <Check className="!text-foreground" />}
+            {task.assignee?.id === u.id && <CheckIcon className="!text-foreground" />}
           </MenuItem>
         ))}
-        <MenuItem onSelect={() => onChange(null)}><X /> Unassign</MenuItem>
+        <MenuItem onSelect={() => onChange(null)}><XIcon /> Unassign</MenuItem>
       </MenuContent>
     </Menu>
   );
@@ -271,7 +270,7 @@ function DateInput({ value, onChange, render }: { value: string | null; onChange
       />
       {value && (
         <button type="button" aria-label="Clear date" onClick={() => onChange(null)} className="ml-1 rounded-md p-1 text-subtle hover-fill">
-          <X className="size-3" />
+          <XIcon className="size-3" />
         </button>
       )}
     </span>
@@ -309,7 +308,7 @@ function LabelsEditor({ labels, editable, onChange }: { labels: string[]; editab
           {l}
           {editable && (
             <button type="button" aria-label={`Remove ${l}`} onClick={() => onChange(labels.filter((x) => x !== l))} className="-mr-0.5 opacity-60 hover:opacity-100">
-              <X className="size-3" />
+              <XIcon className="size-3" />
             </button>
           )}
         </Badge>
@@ -329,7 +328,7 @@ function LabelsEditor({ labels, editable, onChange }: { labels: string[]; editab
         />
       ) : (
         <button type="button" onClick={() => setAdding(true)} className="-mx-1.5 rounded-md px-1.5 py-1 text-[14px] text-subtle hover-fill">
-          {labels.length ? <Plus className="size-3.5" /> : "Empty"}
+          {labels.length ? <PlusIcon className="size-3.5" /> : "Empty"}
         </button>
       ))}
     </div>
@@ -384,8 +383,8 @@ function WorkflowBar({ task }: { task: TaskDetail }) {
           loading={transition.isPending && transition.variables?.status === to}
           onClick={() => run(to)}
         >
-          {to === "IN_REVIEW" && <Send />}
-          {to === "DONE" && <Check />}
+          {to === "IN_REVIEW" && <PaperPlaneTiltIcon />}
+          {to === "DONE" && <CheckIcon />}
           {transitionLabel(s, to, isReviewer)}
         </Button>
       ))}
@@ -469,7 +468,7 @@ function Checklist({ task }: { task: TaskDetail }) {
             <span className={cn("flex-1 text-[16px] leading-[1.5]", i.is_done && "text-subtle line-through decoration-[var(--border-strong)]")}>{i.title}</span>
             {editable && (
               <button type="button" onClick={() => remove.mutate(i.id)} aria-label="Remove item" className="rounded-md p-1 text-subtle opacity-0 group-hover:opacity-100 hover:bg-hover focus-visible:opacity-100">
-                <X className="size-3.5" />
+                <XIcon className="size-3.5" />
               </button>
             )}
           </li>
@@ -477,7 +476,7 @@ function Checklist({ task }: { task: TaskDetail }) {
       </ul>
       {editable && (
         <form onSubmit={(e) => { e.preventDefault(); if (title.trim()) add.mutate(title.trim()); }} className="flex items-center gap-2 px-0.5">
-          <Plus className="size-4 text-subtle" />
+          <PlusIcon className="size-4 text-subtle" />
           <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Add an item" className="h-[30px] flex-1 bg-transparent text-[16px] outline-none placeholder:text-subtle" />
         </form>
       )}
@@ -507,7 +506,7 @@ function QuickLog({ task }: { task: TaskDetail }) {
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="mt-5 -ml-1.5 flex h-7 items-center gap-1.5 rounded-md px-1.5 text-[14px] text-muted transition-colors duration-[20ms] hover:bg-hover">
-        <Clock className="size-4" /> Log time on this task
+        <ClockIcon className="size-4" /> Log time on this task
       </button>
     );
   }

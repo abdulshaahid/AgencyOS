@@ -4,7 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Calendar, CircleDot, Clock, FolderKanban, LayoutGrid, Percent, Plus, Table2, Type, UserRound, Briefcase } from "lucide-react";
+import {
+  BriefcaseIcon, CalendarIcon, CircleHalfIcon, ClockIcon, FolderSimpleIcon, PercentIcon, PlusIcon, SquaresFourIcon, TableIcon, TextTIcon, UserIcon,
+} from "@phosphor-icons/react";
 import { api } from "@/lib/api";
 import { useDebounced } from "@/lib/hooks";
 import { fmtHours, fmtShortDate } from "@/lib/format";
@@ -44,33 +46,33 @@ function Projects() {
   return (
     <div>
       <PageHeader
-        icon={<FolderKanban />}
+        icon={<FolderSimpleIcon />}
         title="Projects"
         description={me.role === "EMPLOYEE" ? "Projects you're a member of" : me.role === "MANAGER" ? "Projects you manage or are part of" : "All client projects"}
       >
-        <ViewBar views={<Segmented value={view} onChange={setView} options={[{ value: "gallery", label: "Gallery", icon: <LayoutGrid /> }, { value: "table", label: "Table", icon: <Table2 /> }]} />}>
+        <ViewBar views={<Segmented value={view} onChange={setView} options={[{ value: "gallery", label: "Gallery", icon: <SquaresFourIcon /> }, { value: "table", label: "Table", icon: <TableIcon /> }]} />}>
           <FilterSelect label="Status" value={status} onChange={setStatus}>
             <option value="open">Open projects</option>
             <option value="all">All statuses</option>
             {(Object.keys(PROJECT_STATUS) as ProjectStatus[]).map((s) => <option key={s} value={s}>{PROJECT_STATUS[s].label}</option>)}
           </FilterSelect>
           <SearchInput value={search} onChange={setSearch} placeholder="Search projects" className="sm:w-44" />
-          {me.capabilities.create_projects && <Button variant="primary" size="sm" onClick={() => setCreating(true)}><Plus /> New</Button>}
+          {me.capabilities.create_projects && <Button variant="primary" size="sm" onClick={() => setCreating(true)}><PlusIcon /> New</Button>}
         </ViewBar>
       </PageHeader>
 
       {isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-48" />)}</div>
       ) : projects.length === 0 ? (
-        <EmptyState icon={<FolderKanban />} title="No projects found" description={search ? "Try a different search." : "Projects you're part of will appear here."}
-          action={me.capabilities.create_projects && <Button variant="primary" onClick={() => setCreating(true)}><Plus /> New project</Button>} />
+        <EmptyState icon={<FolderSimpleIcon />} title="No projects found" description={search ? "Try a different search." : "Projects you're part of will appear here."}
+          action={me.capabilities.create_projects && <Button variant="primary" onClick={() => setCreating(true)}><PlusIcon /> New project</Button>} />
       ) : view === "gallery" ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {projects.map((p) => <ProjectCard key={p.id} p={p} />)}
         </div>
       ) : (
           <Table hide={{ md: [2, 4, 6], xl: [4] }}>
-            <thead><tr><Th icon={<Type />}>Project</Th><Th icon={<Briefcase />}>Client</Th><Th icon={<CircleDot />}>Status</Th><Th icon={<UserRound />}>Manager</Th><Th icon={<Percent />}>Progress</Th><Th icon={<Clock />} align="right">Hours</Th><Th icon={<Calendar />}>Due</Th></tr></thead>
+            <thead><tr><Th icon={<TextTIcon />}>Project</Th><Th icon={<BriefcaseIcon />}>Client</Th><Th icon={<CircleHalfIcon />}>Status</Th><Th icon={<UserIcon />}>Manager</Th><Th icon={<PercentIcon />}>Progress</Th><Th icon={<ClockIcon />} align="right">Hours</Th><Th icon={<CalendarIcon />}>Due</Th></tr></thead>
             <tbody>
               {projects.map((p) => {
                 const pct = p.task_total ? (p.task_done / p.task_total) * 100 : 0;

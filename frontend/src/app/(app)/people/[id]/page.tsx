@@ -4,7 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BadgeIndianRupee, Calendar, CalendarClock, Gauge, Hash, Mail, Pencil, Phone, Shield, UserRound } from "lucide-react";
+import {
+  CalendarIcon, ClockCounterClockwiseIcon, EnvelopeIcon, GaugeIcon, HashIcon, MoneyIcon, PencilSimpleIcon, PhoneIcon, ShieldIcon, UserIcon,
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { fmtDate, fmtMinutes } from "@/lib/format";
@@ -39,7 +41,7 @@ export default function PersonPage() {
     onSuccess: () => { toast.success(user.data!.is_active ? "Account deactivated" : "Account reactivated"); setToggling(false); qc.invalidateQueries({ queryKey: ["user", uid] }); qc.invalidateQueries({ queryKey: ["users"] }); },
   });
 
-  if (user.isError) return <EmptyState className="py-24" icon={<UserRound />} title="Person not found" action={<Link href="/people"><Button>Back to directory</Button></Link>} />;
+  if (user.isError) return <EmptyState className="py-24" icon={<UserIcon />} title="Person not found" action={<Link href="/people"><Button>Back to directory</Button></Link>} />;
   const u = user.data;
   if (!u) return <div className="space-y-4"><Skeleton className="size-[72px] rounded-full" /><Skeleton className="h-8 w-64" /><Skeleton className="h-64" /></div>;
   const canManage = me.capabilities.manage_users && (me.role === "ADMIN" || u.role !== "ADMIN");
@@ -57,7 +59,7 @@ export default function PersonPage() {
           {canManage && (
             <div className="flex gap-1">
               {!isSelf && <Button variant="ghost" size="sm" className={u.is_active ? "text-danger-fg" : undefined} onClick={() => setToggling(true)}>{u.is_active ? "Deactivate" : "Reactivate"}</Button>}
-              <Button variant="ghost" size="sm" onClick={() => setEditing(true)}><Pencil /> Edit</Button>
+              <Button variant="ghost" size="sm" onClick={() => setEditing(true)}><PencilSimpleIcon /> Edit</Button>
             </div>
           )}
         </div>
@@ -66,17 +68,17 @@ export default function PersonPage() {
       <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-12">
         <div className="flex min-w-0 flex-col gap-10">
           <div className="-ml-1.5 flex max-w-2xl flex-col">
-            <Prop icon={<Shield />} label="Role">
+            <Prop icon={<ShieldIcon />} label="Role">
               <span className="flex flex-wrap gap-1"><Badge tone={ROLE[u.role].tone}>{ROLE[u.role].label}</Badge><Badge tone="neutral">{EMPLOYMENT_TYPE[u.employment_type]}</Badge>{!u.is_active && <Badge tone="red">Deactivated</Badge>}</span>
             </Prop>
-            <Prop icon={<Mail />} label="Email"><a href={`mailto:${u.email}`} className="truncate underline decoration-[var(--border-strong)] underline-offset-2">{u.email}</a></Prop>
-            {u.phone && <Prop icon={<Phone />} label="Phone">{u.phone}</Prop>}
-            <Prop icon={<Hash />} label="Employee ID">{u.employee_code ?? <span className="text-subtle">Empty</span>}</Prop>
-            <Prop icon={<UserRound />} label="Reports to">{u.manager ? <Link href={`/people/${u.manager.id}`} className="flex items-center gap-1.5 hover:underline"><Avatar user={u.manager} size="xs" />{u.manager.full_name}</Link> : <span className="text-subtle">Empty</span>}</Prop>
-            <Prop icon={<Calendar />} label="Joined">{fmtDate(u.joined_on)}</Prop>
-            <Prop icon={<Gauge />} label="Capacity">{u.weekly_capacity_hours}h / week</Prop>
-            {u.hourly_cost != null && <Prop icon={<BadgeIndianRupee />} label="Hourly cost">₹{Number(u.hourly_cost).toLocaleString("en-IN")}</Prop>}
-            {u.last_login && <Prop icon={<CalendarClock />} label="Last active">{fmtDate(u.last_login, "d MMM, h:mm a")}</Prop>}
+            <Prop icon={<EnvelopeIcon />} label="Email"><a href={`mailto:${u.email}`} className="truncate underline decoration-[var(--border-strong)] underline-offset-2">{u.email}</a></Prop>
+            {u.phone && <Prop icon={<PhoneIcon />} label="Phone">{u.phone}</Prop>}
+            <Prop icon={<HashIcon />} label="Employee ID">{u.employee_code ?? <span className="text-subtle">Empty</span>}</Prop>
+            <Prop icon={<UserIcon />} label="Reports to">{u.manager ? <Link href={`/people/${u.manager.id}`} className="flex items-center gap-1.5 hover:underline"><Avatar user={u.manager} size="xs" />{u.manager.full_name}</Link> : <span className="text-subtle">Empty</span>}</Prop>
+            <Prop icon={<CalendarIcon />} label="Joined">{fmtDate(u.joined_on)}</Prop>
+            <Prop icon={<GaugeIcon />} label="Capacity">{u.weekly_capacity_hours}h / week</Prop>
+            {u.hourly_cost != null && <Prop icon={<MoneyIcon />} label="Hourly cost">₹{Number(u.hourly_cost).toLocaleString("en-IN")}</Prop>}
+            {u.last_login && <Prop icon={<ClockCounterClockwiseIcon />} label="Last active">{fmtDate(u.last_login, "d MMM, h:mm a")}</Prop>}
           </div>
           {me.capabilities.view_projects && (
             <section>

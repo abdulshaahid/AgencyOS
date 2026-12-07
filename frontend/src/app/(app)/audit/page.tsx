@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Calendar, ChevronLeft, ChevronRight, CircleDot, FileText, ShieldCheck, Target, UserRound } from "lucide-react";
+import {
+  CalendarIcon, CaretLeftIcon, CaretRightIcon, CircleHalfIcon, FileTextIcon, ShieldCheckIcon, TargetIcon, UserIcon,
+} from "@phosphor-icons/react";
 import { api } from "@/lib/api";
 import { useDebounced } from "@/lib/hooks";
 import { fmtDate } from "@/lib/format";
@@ -31,7 +33,7 @@ function Audit() {
   const list = useQuery({ queryKey: ["audit", page, type, q], queryFn: () => api.get<Paginated<Activity>>("/audit-log", { page, target_type: type, search: q, page_size: 50 }) });
   return (
     <div>
-      <PageHeader icon={<ShieldCheck />} title="Audit log" description="Every significant action, who took it, and when.">
+      <PageHeader icon={<ShieldCheckIcon />} title="Audit log" description="Every significant action, who took it, and when.">
         <ViewBar views={
           <FilterSelect label="Object type" value={type} onChange={(v) => { setType(v); setPage(1); }}>
             <option value="">All objects</option>{TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
@@ -41,9 +43,9 @@ function Audit() {
         </ViewBar>
       </PageHeader>
       <div className="-mt-3">
-        {!list.data ? <Skeleton className="h-80" /> : list.data.results.length === 0 ? <EmptyState icon={<ShieldCheck />} title="No events" /> : (
+        {!list.data ? <Skeleton className="h-80" /> : list.data.results.length === 0 ? <EmptyState icon={<ShieldCheckIcon />} title="No events" /> : (
           <Table hide={{ sm: [4], md: [5] }}>
-            <thead><tr><Th icon={<Calendar />}>When</Th><Th icon={<UserRound />}>Actor</Th><Th icon={<CircleDot />}>Action</Th><Th icon={<Target />}>Target</Th><Th icon={<FileText />}>Details</Th></tr></thead>
+            <thead><tr><Th icon={<CalendarIcon />}>When</Th><Th icon={<UserIcon />}>Actor</Th><Th icon={<CircleHalfIcon />}>Action</Th><Th icon={<TargetIcon />}>Target</Th><Th icon={<FileTextIcon />}>Details</Th></tr></thead>
             <tbody>
               {list.data.results.map((a) => (
                 <Tr key={a.id}>
@@ -61,8 +63,8 @@ function Audit() {
       {list.data && list.data.pages > 1 && (
         <div className="mt-4 flex items-center justify-end gap-2 text-[14px] text-muted">
           Page {list.data.page} of {list.data.pages}
-          <Button size="icon" variant="ghost" aria-label="Previous page" disabled={page <= 1} onClick={() => setPage(page - 1)}><ChevronLeft /></Button>
-          <Button size="icon" variant="ghost" aria-label="Next page" disabled={page >= list.data.pages} onClick={() => setPage(page + 1)}><ChevronRight /></Button>
+          <Button size="icon" variant="ghost" aria-label="Previous page" disabled={page <= 1} onClick={() => setPage(page - 1)}><CaretLeftIcon /></Button>
+          <Button size="icon" variant="ghost" aria-label="Next page" disabled={page >= list.data.pages} onClick={() => setPage(page + 1)}><CaretRightIcon /></Button>
         </div>
       )}
     </div>

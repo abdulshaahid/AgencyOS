@@ -4,7 +4,9 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Activity as ActivityIcon, Briefcase, Calendar, CircleDot, Clock, Columns3, Percent, Plus, Search, Settings, Table2, UserRound, Users } from "lucide-react";
+import {
+  BriefcaseIcon, CalendarIcon, CircleHalfIcon, ClockIcon, GearIcon, KanbanIcon, MagnifyingGlassIcon, PercentIcon, PlusIcon, PulseIcon, TableIcon, UserIcon, UsersIcon,
+} from "@phosphor-icons/react";
 import { api, ApiError } from "@/lib/api";
 import { fmtDate, fmtHours, fmtMinutes, fmtRelative } from "@/lib/format";
 import { PRIORITY, PROJECT_STATUS, TASK_STATUS } from "@/lib/meta";
@@ -65,33 +67,33 @@ function ProjectDetail() {
         <ProjectIcon p={p} size="lg" />
         <div className="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
           <h1 className="min-w-0 text-[32px] leading-[1.2] font-bold sm:text-[40px]">{p.name}</h1>
-          {p.can_manage && <Button variant="ghost" size="sm" onClick={() => setEditing(true)}><Settings /> Edit project</Button>}
+          {p.can_manage && <Button variant="ghost" size="sm" onClick={() => setEditing(true)}><GearIcon /> Edit project</Button>}
         </div>
 
         <div className="mt-4 flex max-w-2xl flex-col">
-          <Prop icon={<CircleDot />} label="Status"><Badge tone={PROJECT_STATUS[p.status].tone} dot>{PROJECT_STATUS[p.status].label}</Badge></Prop>
-          <Prop icon={<Briefcase />} label="Client">{p.client.name}</Prop>
-          <Prop icon={<UserRound />} label="Manager"><span className="flex min-w-0 items-center gap-1.5"><Avatar user={p.manager} size="xs" /><span className="truncate">{p.manager.full_name}</span></span></Prop>
-          <Prop icon={<Calendar />} label="Due">{fmtDate(p.due_date)}</Prop>
-          <Prop icon={<Percent />} label="Progress">
+          <Prop icon={<CircleHalfIcon />} label="Status"><Badge tone={PROJECT_STATUS[p.status].tone} dot>{PROJECT_STATUS[p.status].label}</Badge></Prop>
+          <Prop icon={<BriefcaseIcon />} label="Client">{p.client.name}</Prop>
+          <Prop icon={<UserIcon />} label="Manager"><span className="flex min-w-0 items-center gap-1.5"><Avatar user={p.manager} size="xs" /><span className="truncate">{p.manager.full_name}</span></span></Prop>
+          <Prop icon={<CalendarIcon />} label="Due">{fmtDate(p.due_date)}</Prop>
+          <Prop icon={<PercentIcon />} label="Progress">
             <span className="flex w-full max-w-60 items-center gap-2"><Progress value={pct} /><span className="shrink-0 text-[12px] text-muted tabular">{p.task_done}/{p.task_total}</span></span>
           </Prop>
-          <Prop icon={<Clock />} label="Hours">
+          <Prop icon={<ClockIcon />} label="Hours">
             <span className={cn("tabular", budgetMin && p.logged_minutes > budgetMin && "text-danger-fg")}>{fmtHours(p.logged_minutes)}{budgetMin > 0 && <span className="text-muted"> / {fmtHours(budgetMin)}</span>}</span>
           </Prop>
-          <Prop icon={<Users />} label="Team"><AvatarStack users={[p.manager, ...p.members.filter((m) => m.id !== p.manager.id)]} max={6} /></Prop>
+          <Prop icon={<UsersIcon />} label="Team"><AvatarStack users={[p.manager, ...p.members.filter((m) => m.id !== p.manager.id)]} max={6} /></Prop>
         </div>
         {p.description && <p className="mt-4 max-w-3xl pt-4 text-[16px] leading-relaxed shadow-[inset_0_1px_0_var(--border)]">{p.description}</p>}
       </header>
 
       <div className="mt-10">
         <ViewBar views={<Segmented<View> value={view} onChange={setView} options={[
-          { value: "board", label: "Board", icon: <Columns3 /> },
-          { value: "table", label: "Table", icon: <Table2 /> },
-          { value: "team", label: "Team", icon: <Users /> },
-          { value: "activity", label: "Activity", icon: <ActivityIcon /> },
+          { value: "board", label: "Board", icon: <KanbanIcon /> },
+          { value: "table", label: "Table", icon: <TableIcon /> },
+          { value: "team", label: "Team", icon: <UsersIcon /> },
+          { value: "activity", label: "Activity", icon: <PulseIcon /> },
         ]} />}>
-          <Button variant="primary" size="sm" onClick={() => setNewTask("TODO")}><Plus /> New</Button>
+          <Button variant="primary" size="sm" onClick={() => setNewTask("TODO")}><PlusIcon /> New</Button>
         </ViewBar>
       </div>
 
@@ -150,7 +152,7 @@ function TasksView({ project, view, onAdd }: { project: Project; view: "board" |
       ) : view === "board" ? (
         <TaskBoard tasks={tasks} queryKey={queryKey} canManage={project.can_manage} onAdd={onAdd} />
       ) : tasks.length === 0 ? (
-        <EmptyState icon={<Search />} title="No tasks match" description="Try clearing the filters." />
+        <EmptyState icon={<MagnifyingGlassIcon />} title="No tasks match" description="Try clearing the filters." />
       ) : (
         <TaskTable tasks={[...tasks].sort((a, b) => Object.keys(TASK_STATUS).indexOf(a.status) - Object.keys(TASK_STATUS).indexOf(b.status))} showProject={false} />
       )}
@@ -166,7 +168,7 @@ function TeamView({ project }: { project: Project }) {
   const max = Math.max(1, ...q.data.map((r) => r.logged_minutes));
   return (
       <Table hide={{ md: [3, 4] }}>
-        <thead><tr><Th icon={<UserRound />}>Person</Th><Th align="right">Open tasks</Th><Th align="right">Done</Th><Th align="right">Open estimate</Th><Th icon={<Clock />}>Hours logged</Th></tr></thead>
+        <thead><tr><Th icon={<UserIcon />}>Person</Th><Th align="right">Open tasks</Th><Th align="right">Done</Th><Th align="right">Open estimate</Th><Th icon={<ClockIcon />}>Hours logged</Th></tr></thead>
         <tbody>
           {q.data.map((r) => (
             <Tr key={r.user.id}>
@@ -209,7 +211,7 @@ function describeActivity(a: Activity): React.ReactNode {
 function ActivityView({ projectId }: { projectId: number }) {
   const q = useQuery({ queryKey: ["project", projectId, "activity"], queryFn: () => api.get<Activity[]>(`/projects/${projectId}/activity`) });
   if (!q.data) return <Skeleton className="h-64" />;
-  if (!q.data.length) return <EmptyState icon={<ActivityIcon />} title="No activity yet" />;
+  if (!q.data.length) return <EmptyState icon={<PulseIcon />} title="No activity yet" />;
   return (
     <ol className="max-w-3xl">
       {q.data.map((a) => (

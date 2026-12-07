@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { LogIn, LogOut } from "lucide-react";
+import { SignInIcon, SignOutIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { fmtTime } from "@/lib/format";
@@ -40,7 +40,7 @@ export function CheckInPill() {
   if (!r) {
     return (
       <Button size="sm" variant="primary" loading={checkIn.isPending} onClick={() => checkIn.mutate("OFFICE")}>
-        <LogIn /> Check in
+        <SignInIcon /> Check in
       </Button>
     );
   }
@@ -52,7 +52,7 @@ export function CheckInPill() {
           In since <span className="text-foreground tabular">{fmtTime(r.check_in)}</span>
         </span>
         <Button size="sm" variant="ghost" loading={checkOut.isPending} onClick={() => checkOut.mutate()} aria-label="Check out">
-          <LogOut /> <span className="hidden sm:inline">Check out</span>
+          <SignOutIcon /> <span className="hidden sm:inline">Check out</span>
         </Button>
       </div>
     );

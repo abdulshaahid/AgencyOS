@@ -1,5 +1,6 @@
 "use client";
 
+import { CaretDownIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { Button } from "./button";
@@ -202,9 +203,7 @@ export function Prop({ icon, label, children, className }: { icon?: React.ReactN
 export function SearchInput({ value, onChange, placeholder = "Search", className }: { value: string; onChange: (v: string) => void; placeholder?: string; className?: string }) {
   return (
     <label className={cn("relative flex h-7 w-full items-center sm:w-48", className)}>
-      <svg viewBox="0 0 16 16" className="pointer-events-none absolute left-2 size-3.5 text-subtle" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-        <circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" strokeLinecap="round" />
-      </svg>
+      <MagnifyingGlassIcon className="pointer-events-none absolute left-2 size-3.5 text-subtle" aria-hidden />
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -227,9 +226,7 @@ export function FilterSelect({ value, onChange, children, className, label }: { 
       >
         {children}
       </select>
-      <svg viewBox="0 0 16 16" className="pointer-events-none absolute right-1.5 size-3 text-subtle" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-        <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <CaretDownIcon className="pointer-events-none absolute right-1.5 size-3 text-subtle" weight="bold" aria-hidden />
     </span>
   );
 }

@@ -4,7 +4,9 @@ import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addDays, format, isAfter, startOfWeek } from "date-fns";
-import { ChevronLeft, ChevronRight, CircleCheck, Clock, Ellipsis, Lock, MessageSquare, Pencil, Plus, Send, Trash, Undo2 } from "lucide-react";
+import {
+  ArrowUUpLeftIcon, CaretLeftIcon, CaretRightIcon, ChatTextIcon, CheckCircleIcon, ClockIcon, DotsThreeIcon, LockIcon, PaperPlaneTiltIcon, PencilSimpleIcon, PlusIcon, TrashIcon,
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -49,7 +51,7 @@ function Time() {
   return (
     <div>
       <PageHeader
-        icon={<Clock />}
+        icon={<ClockIcon />}
         title="Time"
         description="Log hours against your projects and submit your week for approval."
       >
@@ -57,20 +59,20 @@ function Time() {
           views={
             <div className="flex items-center gap-1">
               <span className="mr-1 text-[14px] font-medium tabular">{format(weekStart, "d MMM")} – {format(addDays(weekStart, 6), "d MMM yyyy")}</span>
-              <Button variant="ghost" size="icon" aria-label="Previous week" onClick={() => goto(addDays(weekStart, -7))}><ChevronLeft /></Button>
+              <Button variant="ghost" size="icon" aria-label="Previous week" onClick={() => goto(addDays(weekStart, -7))}><CaretLeftIcon /></Button>
               <Button variant="ghost" size="sm" onClick={() => goto(new Date())}>Today</Button>
-              <Button variant="ghost" size="icon" aria-label="Next week" onClick={() => goto(addDays(weekStart, 7))} disabled={isFuture}><ChevronRight /></Button>
+              <Button variant="ghost" size="icon" aria-label="Next week" onClick={() => goto(addDays(weekStart, 7))} disabled={isFuture}><CaretRightIcon /></Button>
               {ts && <Badge tone={TIMESHEET_STATUS[ts.status].tone} dot className="ml-1">{TIMESHEET_STATUS[ts.status].label}</Badge>}
             </div>
           }
         >
           {ts && (ts.status === "DRAFT" || ts.status === "REJECTED") && (
             <Button size="sm" disabled={!d?.entries.length || isFuture} loading={submit.isPending} onClick={() => submit.mutate(ts.id)}>
-              <Send /> {ts.status === "REJECTED" ? "Resubmit week" : "Submit week"}
+              <PaperPlaneTiltIcon /> {ts.status === "REJECTED" ? "Resubmit week" : "Submit week"}
             </Button>
           )}
-          {ts?.status === "SUBMITTED" && <Button size="sm" loading={recall.isPending} onClick={() => recall.mutate(ts.id)}><Undo2 /> Recall</Button>}
-          {d?.can_edit && <Button variant="primary" size="sm" onClick={() => setDialog({})}><Plus /> Log time</Button>}
+          {ts?.status === "SUBMITTED" && <Button size="sm" loading={recall.isPending} onClick={() => recall.mutate(ts.id)}><ArrowUUpLeftIcon /> Recall</Button>}
+          {d?.can_edit && <Button variant="primary" size="sm" onClick={() => setDialog({})}><PlusIcon /> Log time</Button>}
         </ViewBar>
       </PageHeader>
 
@@ -80,12 +82,12 @@ function Time() {
             <Callout tone="warn" title={`Returned by ${ts.reviewer?.full_name ?? "your manager"}`}>{ts.review_note}</Callout>
           )}
           {ts?.status === "APPROVED" && (
-            <Callout tone="ok" title="Approved" icon={<Lock />}>
+            <Callout tone="ok" title="Approved" icon={<LockIcon />}>
               Approved by {ts.reviewer?.full_name} on {fmtDate(ts.reviewed_at)}. This week is locked.
             </Callout>
           )}
           {ts?.status === "SUBMITTED" && (
-            <Callout tone="info" title="Waiting for approval" icon={<Lock />}>
+            <Callout tone="info" title="Waiting for approval" icon={<LockIcon />}>
               Submitted {fmtDate(ts.submitted_at, "d MMM, h:mm a")}. Recall it if you need to make changes.
             </Callout>
           )}
@@ -114,8 +116,8 @@ function Time() {
           <section>
             <h2 className="mb-2 text-[20px] font-semibold">Entries</h2>
             {d.entries.length === 0 ? (
-              <EmptyState icon={<Clock />} title="No time logged this week" description={d.can_edit ? "Log time against your projects and tasks." : undefined}
-                action={d.can_edit && <Button variant="primary" onClick={() => setDialog({})}><Plus /> Log time</Button>} />
+              <EmptyState icon={<ClockIcon />} title="No time logged this week" description={d.can_edit ? "Log time against your projects and tasks." : undefined}
+                action={d.can_edit && <Button variant="primary" onClick={() => setDialog({})}><PlusIcon /> Log time</Button>} />
             ) : (
               <div className="flex flex-col gap-5">
                 {d.days.filter((day) => day.minutes > 0).map((day) => (
@@ -135,13 +137,13 @@ function Time() {
                           <span className="w-16 text-right tabular">{fmtMinutes(e.minutes)}</span>
                           {d.can_edit ? (
                             <Menu>
-                              <MenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label="Entry actions" className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 max-lg:opacity-100"><Ellipsis /></Button></MenuTrigger>
+                              <MenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label="Entry actions" className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 max-lg:opacity-100"><DotsThreeIcon /></Button></MenuTrigger>
                               <MenuContent>
-                                <MenuItem onSelect={() => setDialog({ entry: e })}><Pencil /> Edit</MenuItem>
-                                <MenuItem danger onSelect={() => setDeleting(e)}><Trash /> Delete</MenuItem>
+                                <MenuItem onSelect={() => setDialog({ entry: e })}><PencilSimpleIcon /> Edit</MenuItem>
+                                <MenuItem danger onSelect={() => setDeleting(e)}><TrashIcon /> Delete</MenuItem>
                               </MenuContent>
                             </Menu>
-                          ) : <Lock className="size-3.5 text-subtle" />}
+                          ) : <LockIcon className="size-3.5 text-subtle" />}
                         </div>
                       ))}
                     </div>
@@ -162,7 +164,7 @@ function Time() {
 
 function Callout({ tone, title, children, icon }: { tone: "warn" | "ok" | "info"; title: string; children: React.ReactNode; icon?: React.ReactNode }) {
   return (
-    <CalloutBlock icon={icon ?? (tone === "ok" ? <CircleCheck /> : <MessageSquare />)} tone={tone === "warn" ? "orange" : tone === "ok" ? "green" : "blue"}>
+    <CalloutBlock icon={icon ?? (tone === "ok" ? <CheckCircleIcon /> : <ChatTextIcon />)} tone={tone === "warn" ? "orange" : tone === "ok" ? "green" : "blue"}>
       <p className="font-semibold">{title}</p>
       <p className="mt-0.5">{children}</p>
     </CalloutBlock>
@@ -213,7 +215,7 @@ function WeekGrid({ d, weekStart, onAdd }: { d: TimesheetWeek; weekStart: Date; 
                     className={cn("group/cell flex h-8 w-full items-center justify-center rounded-lg tabular transition-colors duration-[20ms]",
                       d.can_edit && !future && "hover:bg-hover", day.minutes > 0 ? "font-medium text-foreground" : "text-subtle")}>
                     <span className={cn(d.can_edit && !future && "group-hover/cell:hidden")}>{day.minutes ? fmtMinutes(day.minutes, true) : "–"}</span>
-                    {d.can_edit && !future && <Plus className="hidden size-4 text-muted group-hover/cell:block" />}
+                    {d.can_edit && !future && <PlusIcon className="hidden size-4 text-muted group-hover/cell:block" />}
                   </button>
                 </td>
               );
