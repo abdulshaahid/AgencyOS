@@ -31,7 +31,7 @@ export function useCheckInOut() {
   return { checkIn, checkOut };
 }
 
-/** Quiet top-bar control: "Check in" button, or a live dot with "Check out". */
+/** Quiet top-bar control: "Check in" button, or "In since" with "Check out". */
 export function CheckInPill() {
   const { data } = useTodayAttendance();
   const { checkIn, checkOut } = useCheckInOut();
@@ -48,7 +48,6 @@ export function CheckInPill() {
     return (
       <div className="flex items-center gap-1.5 text-[14px]">
         <span className="hidden items-center gap-1.5 text-muted sm:flex">
-          <span className="size-2 rounded-full bg-[var(--c-green)]" />
           In since <span className="text-foreground tabular">{fmtTime(r.check_in)}</span>
         </span>
         <Button size="sm" variant="ghost" loading={checkOut.isPending} onClick={() => checkOut.mutate()} aria-label="Check out">

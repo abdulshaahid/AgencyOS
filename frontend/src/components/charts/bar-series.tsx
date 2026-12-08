@@ -47,8 +47,7 @@ export function BarSeries({
                 return (
                   <div className="min-w-[120px] rounded-xl bg-elevated px-3 py-2 text-[12px] shadow-pop">
                     <div className="text-muted">{p.sub ?? p.label}</div>
-                    <div className="mt-1 flex items-center gap-2">
-                      <span className="size-2 rounded-full bg-primary" />
+                    <div className="mt-1">
                       <span className="text-[14px] font-semibold tabular text-foreground">{fmt(p.value)}{unit}</span>
                     </div>
                   </div>

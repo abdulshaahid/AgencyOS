@@ -8,7 +8,6 @@ import {
 } from "@phosphor-icons/react";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { ROLE } from "@/lib/meta";
 import { useMe } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
 import { Avatar } from "@/components/ui/avatar";
@@ -16,14 +15,14 @@ import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } fr
 import { Notifications } from "./notifications";
 import { itemForPath, navFor, type NavItem } from "./nav";
 
-interface DashboardCounts { approvals: { reviews: number; timesheets: number; leave: number } }
+interface DashboardCounts { approvals: { reviews: number; timesheets: number; leave: number; requests?: number } }
 
-/** Agency OS mark: small dark rounded-md square with an "A". */
+/** FyndBiz 360 mark: small dark rounded-md square with an "F". */
 export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn("flex size-[22px] shrink-0 items-center justify-center rounded-[7px] bg-foreground text-background", className)}>
       <svg viewBox="0 0 24 24" className="size-[14px]" fill="none" stroke="currentColor" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M4.5 18.5 12 5l7.5 13.5" /><path d="M8.2 13.5h7.6" />
+        <path d="M7.5 19V5h9" /><path d="M7.5 12h7" />
       </svg>
     </span>
   );
@@ -56,7 +55,7 @@ export function Sidebar({ onNavigate, onSearch, onCollapse }: { onNavigate?: () 
     queryFn: () => api.get<DashboardCounts>("/dashboard"),
     staleTime: 60_000,
   });
-  const approvals = data ? data.approvals.reviews + data.approvals.timesheets + data.approvals.leave : 0;
+  const approvals = data ? data.approvals.reviews + data.approvals.timesheets + data.approvals.leave + (data.approvals.requests ?? 0) : 0;
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   return (
@@ -128,7 +127,7 @@ function WorkspaceMenu() {
     <Menu>
       <MenuTrigger className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 text-left transition-colors duration-[20ms] hover:bg-[var(--sidebar-hover)] data-[state=open]:bg-[var(--sidebar-hover)]">
         <Logo />
-        <span className="truncate text-[14px] font-medium">Agency OS</span>
+        <span className="truncate text-[14px] font-medium">{me.organisation?.name ?? "FyndBiz 360"}</span>
         <CaretDownIcon className="size-3.5 shrink-0 text-subtle" />
       </MenuTrigger>
       <MenuContent align="start" className="w-[280px]">
@@ -136,7 +135,7 @@ function WorkspaceMenu() {
           <Avatar user={me} size="md" />
           <div className="min-w-0">
             <p className="truncate text-[14px] font-medium">{me.full_name}</p>
-            <p className="truncate text-[12px] text-muted">{me.email} · {ROLE[me.role].label}</p>
+            <p className="truncate text-[12px] text-muted">{me.email} · {me.role_name}</p>
           </div>
         </div>
         <MenuSeparator />

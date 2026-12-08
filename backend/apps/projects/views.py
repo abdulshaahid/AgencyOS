@@ -12,12 +12,14 @@ from rest_framework.response import Response
 from apps.core.capabilities import can
 from apps.core.models import ActivityLog, Notification
 from apps.core.serializers import ActivityLogSerializer
-from apps.core.services import log_activity, notify
+from apps.core.services import diff_instance, log_activity, notify, snapshot
 from apps.timesheets.models import TimeEntry
 
 from . import workflow
-from .access import can_manage_project, is_member, task_permissions, visible_projects, visible_tasks
-from .models import ChecklistItem, Comment, Project, Task
+from apps.rbac.engine import access_for
+
+from .access import can_manage_project, is_member, manageable_projects, task_permissions, visible_projects, visible_tasks
+from .models import ChecklistItem, Comment, Issue, Milestone, Project, Task
 from .serializers import (
     ChecklistItemSerializer,
     CommentSerializer,
@@ -28,6 +30,13 @@ from .serializers import (
 )
 
 S = Task.Status
+
+
+def require_it(request) -> None:
+    from apps.core.flags import is_enabled
+
+    if not is_enabled("it-projects", request.user):
+        raise PermissionDenied("IT project extensions are switched off for you.")
 
 
 class ProjectViewSet(viewsets.ModelViewSet):
@@ -43,9 +52,14 @@ class ProjectViewSet(viewsets.ModelViewSet):
         logged = (
             TimeEntry.objects.filter(project=OuterRef("pk")).values("project").annotate(t=Sum("minutes")).values("t")[:1]
         )
+
+        def count(model, **flt):
+            return Coalesce(Subquery(model.objects.filter(project=OuterRef("pk"), **flt).values("project")
+                                     .annotate(n=Count("pk")).values("n")[:1], output_field=IntegerField()), 0)
+
         qs = (
             visible_projects(self.request.user)
-            .select_related("client", "manager", "department")
+            .select_related("client", "manager", "department", "business_unit")
             .prefetch_related("members")
             .annotate(
                 task_total=Count("tasks", distinct=True),
@@ -55,6 +69,9 @@ class ProjectViewSet(viewsets.ModelViewSet):
                     "tasks", filter=Q(tasks__due_date__lt=today) & ~Q(tasks__status=S.DONE), distinct=True
                 ),
                 logged_minutes=Coalesce(Subquery(logged, output_field=IntegerField()), 0),
+                milestone_total=count(Milestone),
+                milestone_done=count(Milestone, status=Milestone.Status.COMPLETED),
+                open_issues=count(Issue, status__in=Issue.OPEN_STATUSES),
             )
         )
         qs = qs.order_by("-updated_at")
@@ -66,12 +83,17 @@ class ProjectViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         user = self.request.user
-        if not can(user, "create_projects"):
+        acc = access_for(user)
+        if not acc.has("projects.create"):
             raise PermissionDenied("Your role can't create projects.")
-        manager = serializer.validated_data.get("manager") if user.is_admin else user
+        # Only people who may assign projects can pick another manager; everyone else manages what they create.
+        manager = serializer.validated_data.get("manager") if acc.has("projects.assign") else user
         if manager is None:
             raise ValidationError({"manager_id": "Choose a project manager."})
-        project = serializer.save(manager=manager, created_by=user)
+        with transaction.atomic():
+            project = serializer.save(manager=manager, created_by=user, updated_by=user)
+            if not acc.can("view", project):
+                raise PermissionDenied("You can only create projects inside your own scope.")
         log_activity(user, "project.created", project, project=project)
         notify(project.members.all(), actor=user, kind=Notification.Kind.PROJECT,
                title=f"You were added to {project.name}", link=f"/projects/{project.pk}")
@@ -80,23 +102,32 @@ class ProjectViewSet(viewsets.ModelViewSet):
         user, project = self.request.user, serializer.instance
         if not can_manage_project(user, project):
             raise PermissionDenied("Only the project manager or an administrator can edit this project.")
-        if not user.is_admin:
+        if not access_for(user).has("projects.assign"):
             serializer.validated_data.pop("manager", None)
+        from apps.rbac.drf import check_version
+
+        check_version(self.request, project)
         before = set(project.members.values_list("pk", flat=True))
         old_status = project.status
-        project = serializer.save()
+        fields_before = snapshot(project)
+        project = serializer.save(updated_by=user)
+        if project.status == Project.Status.COMPLETED and old_status != project.status and not project.delivered_on:
+            Project.objects.filter(pk=project.pk).update(delivered_on=timezone.localdate())
+        elif project.status in Project.OPEN_STATUSES and old_status == Project.Status.COMPLETED:
+            Project.objects.filter(pk=project.pk).update(delivered_on=None)
         added = project.members.exclude(pk__in=before)
         notify(added, actor=user, kind=Notification.Kind.PROJECT,
                title=f"You were added to {project.name}", link=f"/projects/{project.pk}")
         meta = {"fields": sorted(serializer.validated_data.keys())}
         if old_status != project.status:
             meta.update({"from": old_status, "to": project.status})
-        log_activity(user, "project.updated", project, project=project, **meta)
+        log_activity(user, "project.updated", project, project=project, changes=diff_instance(fields_before, project),
+                     **meta)
 
     def destroy(self, request, *args, **kwargs):
         project = self.get_object()
-        if not request.user.is_admin:
-            raise PermissionDenied("Only administrators can delete projects.")
+        if not access_for(request.user).can("delete", project):
+            raise PermissionDenied("You don't have permission to delete this project.")
         if project.time_entries.exists():
             return Response(
                 {"detail": "Time has been logged on this project. Cancel or complete it instead.", "code": "conflict"},
@@ -110,6 +141,41 @@ class ProjectViewSet(viewsets.ModelViewSet):
         project = self.get_object()
         qs = ActivityLog.objects.filter(project=project).select_related("actor")[:100]
         return Response(ActivityLogSerializer(qs, many=True).data)
+
+    @action(detail=True, methods=["get"])
+    def delivery(self, request, pk=None):
+        """Milestone, bug and deliverable counts with an overall health flag."""
+        require_it(request)
+        from .delivery import delivery_stats, health
+
+        project = self.get_object()
+        stats = delivery_stats(project)
+        return Response({**stats, "health": health(project, stats)})
+
+    @action(detail=True, methods=["get"])
+    def profitability(self, request, pk=None):
+        require_it(request)
+        from apps.rbac.engine import access_for as _access
+
+        from .billing import profitability, sees_money
+
+        project = self.get_object()
+        if not sees_money(request.user):
+            raise PermissionDenied("Project revenue and profitability are restricted.")
+        return Response(profitability(project, people_costs=_access(request.user).can_view_field("people.hourly_cost")))
+
+    @action(detail=False, methods=["get"])
+    def portfolio(self, request):
+        """Every visible project with delivery health (and money for revenue viewers)."""
+        require_it(request)
+        from .billing import portfolio
+
+        qs = self.get_queryset().select_related("client", "manager")
+        if dept := request.query_params.get("department"):
+            qs = qs.filter(department_id=dept)
+        if request.query_params.get("all") != "1":
+            qs = qs.filter(status__in=Project.OPEN_STATUSES)
+        return Response(portfolio(list(qs[:300]), request.user))
 
     @action(detail=True, methods=["get"])
     def workload(self, request, pk=None):
@@ -144,7 +210,7 @@ class TaskViewSet(viewsets.ModelViewSet):
         )
         qs = (
             visible_tasks(user)
-            .select_related("project", "assignee", "reporter", "project__manager")
+            .select_related("project", "assignee", "reporter", "project__manager", "milestone", "qa_by")
             .annotate(
                 checklist_total=Count("checklist", distinct=True),
                 checklist_done=Count("checklist", filter=Q(checklist__is_done=True), distinct=True),
@@ -168,6 +234,10 @@ class TaskViewSet(viewsets.ModelViewSet):
                 qs = qs.filter(assignee_id=assignee)
         if priority := params.get("priority"):
             qs = qs.filter(priority__in=priority.split(","))
+        if milestone := params.get("milestone"):
+            qs = qs.filter(milestone__isnull=True) if milestone == "none" else qs.filter(milestone_id=milestone)
+        if qa := params.get("qa"):
+            qs = qs.filter(qa_status__in=qa.split(","))
         today = timezone.localdate()
         due = params.get("due")
         if due == "overdue":
@@ -179,9 +249,7 @@ class TaskViewSet(viewsets.ModelViewSet):
         elif due == "none":
             qs = qs.filter(due_date__isnull=True)
         if params.get("review") == "1":
-            qs = qs.filter(status=S.IN_REVIEW)
-            if not user.is_admin:
-                qs = qs.filter(project__manager=user)
+            qs = qs.filter(status=S.IN_REVIEW, project__in=manageable_projects(user))
         return qs
 
     def get_serializer_class(self):
@@ -198,7 +266,7 @@ class TaskViewSet(viewsets.ModelViewSet):
         ser = TaskWriteSerializer(data=request.data, context={"request": request})
         ser.is_valid(raise_exception=True)
         user, project = request.user, ser.validated_data["project"]
-        if user.is_hr or not is_member(user, project):
+        if not visible_projects(user).filter(pk=project.pk).exists() or not is_member(user, project):
             raise PermissionDenied("You can only add tasks to projects you're on.")
         manage = can_manage_project(user, project)
         if not manage:
@@ -232,10 +300,11 @@ class TaskViewSet(viewsets.ModelViewSet):
             blocked = ", ".join(sorted(changed - self.ASSIGNEE_EDITABLE))
             raise PermissionDenied(f"Only the project manager can change: {blocked}.")
         old_assignee = task.assignee_id
+        fields_before = snapshot(task)
         task = ser.save()
         if changed:
             log_activity(request.user, "task.updated", task, project=task.project, label=task.code,
-                         fields=sorted(changed))
+                         changes=diff_instance(fields_before, task), fields=sorted(changed))
         if task.assignee_id and task.assignee_id != old_assignee:
             notify(task.assignee, actor=request.user, kind=Notification.Kind.TASK,
                    link=f"/projects/{task.project_id}?task={task.pk}",
@@ -258,6 +327,19 @@ class TaskViewSet(viewsets.ModelViewSet):
         task = self.get_object()
         workflow.transition(task, request.data.get("status", ""), request.user, request.data.get("note", "") or "")
         return Response(self._detail(task.pk))
+
+    @action(detail=True, methods=["post"])
+    def qa(self, request, pk=None):
+        """Record a QA result: {"result": "PASSED"|"FAILED", "note": "...", "raise_bug": false}."""
+        require_it(request)
+        from .delivery import record_qa
+
+        result = request.data.get("result")
+        if result not in ("PASSED", "FAILED"):
+            raise ValidationError({"result": "Use PASSED or FAILED."})
+        record_qa(self.get_object(), request.user, passed=result == "PASSED", note=request.data.get("note", "") or "",
+                  raise_bug=bool(request.data.get("raise_bug")), severity=request.data.get("severity", "MAJOR"))
+        return Response(self._detail(pk))
 
     @action(detail=True, methods=["post"])
     def move(self, request, pk=None):

@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
-import type { Department, Paginated, Project, UserMini } from "./types";
+import type { BusinessUnit, Department, Paginated, Project, RoleDef, Team, UserMini } from "./types";
+
+export type PickerUser = UserMini & { role: string | null; role_name: string };
 
 export function useDebounced<T>(value: T, ms = 250): T {
   const [v, setV] = useState(value);
@@ -14,16 +16,29 @@ export function useDebounced<T>(value: T, ms = 250): T {
   return v;
 }
 
-export function usePeoplePicker(role?: string) {
+/** Active people for pickers; `permission` narrows to holders of e.g. "projects.edit". */
+export function usePeoplePicker(permission?: string) {
   return useQuery({
-    queryKey: ["people-picker", role ?? "all"],
-    queryFn: () => api.get<UserMini[]>("/users/picker", { role }),
+    queryKey: ["people-picker", permission ?? "all"],
+    queryFn: () => api.get<PickerUser[]>("/users/picker", { permission }),
     staleTime: 5 * 60_000,
   });
 }
 
+export function useRoles(enabled = true) {
+  return useQuery({ queryKey: ["roles"], queryFn: () => api.get<RoleDef[]>("/roles"), enabled, staleTime: 5 * 60_000 });
+}
+
 export function useDepartments() {
   return useQuery({ queryKey: ["departments"], queryFn: () => api.get<Department[]>("/departments"), staleTime: 5 * 60_000 });
+}
+
+export function useBusinessUnits() {
+  return useQuery({ queryKey: ["business-units"], queryFn: () => api.get<BusinessUnit[]>("/business-units"), staleTime: 5 * 60_000 });
+}
+
+export function useTeams() {
+  return useQuery({ queryKey: ["teams"], queryFn: () => api.get<Team[]>("/teams"), staleTime: 5 * 60_000 });
 }
 
 export function useMyProjects(enabled = true) {

@@ -56,17 +56,23 @@ def transition(task: Task, to_status: str, user, note: str = "") -> Task:
         raise ValidationError({"status": "Assign the task before submitting it for review."})
     if to_status == S.CHANGES_REQUESTED and not note.strip():
         raise ValidationError({"note": "Explain what needs to change."})
+    if to_status == S.DONE:
+        from .delivery import qa_gate
+
+        qa_gate(task)
 
     previous = task.status
     task.status = to_status
     now = timezone.now()
+    if previous == S.DONE or to_status == S.CHANGES_REQUESTED:
+        task.qa_status = "NOT_TESTED"  # reworked: test again
     if to_status == S.IN_REVIEW:
         task.submitted_at = now
     if to_status == S.DONE:
         task.completed_at = now
     elif previous == S.DONE:
         task.completed_at = None
-    task.save(update_fields=["status", "submitted_at", "completed_at", "updated_at"])
+    task.save(update_fields=["status", "submitted_at", "completed_at", "qa_status", "updated_at"])
 
     if note.strip():
         Comment.objects.create(

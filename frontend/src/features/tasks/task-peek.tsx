@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowUpRightIcon, CalendarDotsIcon, CalendarIcon, CaretDoubleRightIcon, CheckIcon, CircleHalfIcon, ClockIcon, DotsThreeIcon, FlagIcon, FolderSimpleIcon, HashIcon, LinkSimpleIcon, PaperPlaneTiltIcon, PlusIcon, TagIcon, TimerIcon, TrashIcon, UserIcon, XIcon,
+  ArrowUpRightIcon, BugBeetleIcon, CalendarDotsIcon, FlagBannerIcon, SealCheckIcon, CalendarIcon, CaretDoubleRightIcon, CheckIcon, CircleHalfIcon, ClockIcon, DotsThreeIcon, FlagIcon, FolderSimpleIcon, HashIcon, LinkSimpleIcon, PaperPlaneTiltIcon, PlusIcon, TagIcon, TimerIcon, TrashIcon, UserIcon, XIcon,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
@@ -14,6 +14,7 @@ import { fmtDate, fmtMinutes, fmtRelative, isoDate, parseDuration } from "@/lib/
 import { PRIORITY, TASK_STATUS } from "@/lib/meta";
 import { useMe } from "@/lib/session";
 import type { Activity, ChecklistItem, Comment, Priority, TaskDetail, TaskStatus, UserMini } from "@/lib/types";
+import type { Milestone } from "@/lib/it";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -152,12 +153,18 @@ function TaskView({ task, onClose }: { task: TaskDetail; onClose: () => void }) 
                 {task.project.name} <ArrowUpRightIcon className="size-3.5 text-subtle" />
               </Link>
             </Prop>
+            {(task.milestone || task.qa_required) && (
+              <Prop icon={<FlagBannerIcon />} label="Milestone">
+                <MilestoneSelect task={task} editable={p.edit_all} onChange={(milestone_id) => update.mutate({ milestone_id })} />
+              </Prop>
+            )}
             <Prop icon={<HashIcon />} label="Created">
               <span className="text-muted">{fmtDate(task.created_at, "d MMM yyyy, h:mm a")}{task.reporter && ` by ${task.reporter.full_name}`}</span>
             </Prop>
           </div>
 
           <WorkflowBar task={task} />
+          {(task.qa_required || (task.qa_status && task.qa_status !== "NOT_TESTED")) && <QaPanel task={task} />}
 
           <div className="mt-5 pt-5 shadow-[inset_0_1px_0_var(--border)]">
             <Description task={task} onSave={(description) => update.mutate({ description })} />
@@ -183,6 +190,84 @@ function TaskView({ task, onClose }: { task: TaskDetail; onClose: () => void }) 
         onConfirm={() => del.mutate()}
       />
     </>
+  );
+}
+
+/* ---------- Milestone & QA (IT projects) ---------- */
+
+function MilestoneSelect({ task, editable, onChange }: { task: TaskDetail; editable: boolean; onChange: (id: number | null) => void }) {
+  const list = useQuery({
+    queryKey: ["milestones", task.project.id],
+    queryFn: () => api.get<Milestone[]>("/milestones", { project: task.project.id }),
+    enabled: editable,
+  });
+  if (!editable) return task.milestone ? <span>{task.milestone.name}</span> : <Empty>None</Empty>;
+  return (
+    <select
+      value={task.milestone?.id ?? ""}
+      onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}
+      className="-mx-1.5 max-w-full cursor-pointer rounded-md bg-transparent px-1.5 py-1 outline-none hover-fill"
+      aria-label="Milestone"
+    >
+      <option value="">No milestone</option>
+      {(list.data ?? []).filter((m) => m.status !== "CANCELLED" && (m.status !== "COMPLETED" || m.id === task.milestone?.id)).map((m) => (
+        <option key={m.id} value={m.id}>{m.name}</option>
+      ))}
+    </select>
+  );
+}
+
+const QA_LABEL = { NOT_TESTED: { label: "Not tested", tone: "slate" }, PASSED: { label: "QA passed", tone: "green" }, FAILED: { label: "QA failed", tone: "red" } } as const;
+
+/** Testing sign-off: someone other than the assignee passes or fails the work; a pass is needed before Done. */
+function QaPanel({ task }: { task: TaskDetail }) {
+  const me = useMe();
+  const qc = useQueryClient();
+  const invalidate = useInvalidateTasks();
+  const [failing, setFailing] = useState(false);
+  const [note, setNote] = useState("");
+  const [bug, setBug] = useState(true);
+  const status = task.qa_status ?? "NOT_TESTED";
+  const testable = ["IN_PROGRESS", "IN_REVIEW", "DONE", "CHANGES_REQUESTED"].includes(task.status);
+  const canTest = testable && (task.assignee?.id !== me.id || task.permissions.edit_all);
+  const record = useMutation({
+    mutationFn: (passed: boolean) => api.post<TaskDetail>(`/tasks/${task.id}/qa`, { result: passed ? "PASSED" : "FAILED", note, raise_bug: !passed && bug }),
+    onSuccess: (t, passed) => {
+      qc.setQueryData(["task", task.id], t);
+      invalidate();
+      qc.invalidateQueries({ queryKey: ["issues"] });
+      toast.success(passed ? "QA passed" : bug ? "QA failed · bug raised" : "QA failed");
+      setFailing(false); setNote("");
+    },
+    onError: (e) => toast.error(e instanceof ApiError ? e.message : "Couldn't record the result"),
+  });
+  return (
+    <div className="mt-4 rounded-lg bg-[var(--callout)] px-3 py-2.5 text-[14px]">
+      <div className="flex flex-wrap items-center gap-2">
+        <SealCheckIcon className="size-4 text-muted" />
+        <span className="font-medium">Testing</span>
+        <Badge tone={QA_LABEL[status].tone}>{QA_LABEL[status].label}</Badge>
+        {task.qa_by && <span className="text-[12px] text-muted">by {task.qa_by.full_name}{task.qa_at && ` · ${fmtRelative(task.qa_at)}`}</span>}
+        {canTest && !failing && (
+          <span className="ml-auto flex gap-1">
+            <Button size="sm" variant="ghost" onClick={() => setFailing(true)}><BugBeetleIcon /> Fail</Button>
+            <Button size="sm" onClick={() => record.mutate(true)} loading={record.isPending && !failing}><CheckIcon /> Pass</Button>
+          </span>
+        )}
+      </div>
+      {task.qa_note && !failing && <p className="mt-1.5 text-[13px] text-muted whitespace-pre-wrap">{task.qa_note}</p>}
+      {task.qa_required && status !== "PASSED" && !failing && <p className="mt-1 text-[12px] text-subtle">This project needs a QA pass before the task can be marked done.</p>}
+      {failing && (
+        <form className="mt-2 grid gap-2" onSubmit={(e) => { e.preventDefault(); record.mutate(false); }}>
+          <Textarea autoFocus rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What failed? Steps, device, expected vs actual" />
+          <label className="flex items-center gap-2 text-[13px] text-muted"><Checkbox checked={bug} onChange={(e) => setBug(e.target.checked)} /> Log it as a bug too</label>
+          <div className="flex justify-end gap-1">
+            <Button size="sm" variant="ghost" type="button" onClick={() => setFailing(false)}>Cancel</Button>
+            <Button size="sm" variant="danger" type="submit" disabled={!note.trim()} loading={record.isPending}>Record failure</Button>
+          </div>
+        </form>
+      )}
+    </div>
   );
 }
 

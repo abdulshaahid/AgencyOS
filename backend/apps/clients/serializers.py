@@ -1,31 +1,61 @@
 from rest_framework import serializers
 
-from apps.accounts.models import Role, User
+from apps.accounts.models import User
 from apps.accounts.serializers import UserMiniSerializer
+from apps.core.custom_fields import CustomFieldsMixin
+from apps.orgs.models import BusinessUnit, Department
+from apps.rbac.drf import FieldPermissionMixin
+from apps.rbac.engine import access_for
 
 from .models import Client
 
 
-class ClientSerializer(serializers.ModelSerializer):
+class ClientSerializer(FieldPermissionMixin, CustomFieldsMixin, serializers.ModelSerializer):
     account_manager = UserMiniSerializer(read_only=True)
     account_manager_id = serializers.PrimaryKeyRelatedField(
-        source="account_manager",
-        queryset=User.objects.filter(is_active=True, role__in=[Role.ADMIN, Role.MANAGER]),
+        source="account_manager", queryset=User.objects.filter(is_active=True),
         allow_null=True, required=False, write_only=True,
     )
+    department = serializers.SerializerMethodField()
+    department_id = serializers.PrimaryKeyRelatedField(source="department", queryset=Department.objects.all(),
+                                                       allow_null=True, required=False, write_only=True)
+    business_unit = serializers.SerializerMethodField()
+    business_unit_id = serializers.PrimaryKeyRelatedField(source="business_unit", queryset=BusinessUnit.objects.all(),
+                                                          allow_null=True, required=False, write_only=True)
     project_count = serializers.IntegerField(read_only=True, default=0)
     active_project_count = serializers.IntegerField(read_only=True, default=0)
     logged_minutes = serializers.IntegerField(read_only=True, default=0)
     can_edit = serializers.SerializerMethodField()
+    version = serializers.IntegerField(read_only=True)
+
+    sensitive_fields = {"monthly_retainer": "clients.monthly_retainer"}
+    custom_entity = "clients.client"
 
     class Meta:
         model = Client
         fields = [
             "id", "name", "industry", "status", "contact_name", "contact_email", "contact_phone", "website",
-            "address", "notes", "account_manager", "account_manager_id", "monthly_retainer", "project_count",
-            "active_project_count", "logged_minutes", "can_edit", "created_at", "updated_at",
+            "address", "notes", "account_manager", "account_manager_id", "department", "department_id",
+            "business_unit", "business_unit_id", "monthly_retainer", "project_count", "active_project_count",
+            "logged_minutes", "can_edit", "custom_fields", "version", "created_at", "updated_at",
         ]
 
+    def get_department(self, obj):
+        return {"id": obj.department_id, "name": obj.department.name} if obj.department_id else None
+
+    def get_business_unit(self, obj):
+        return {"id": obj.business_unit_id, "name": obj.business_unit.name} if obj.business_unit_id else None
+
     def get_can_edit(self, obj):
-        user = self.context["request"].user
-        return user.is_admin or obj.account_manager_id == user.pk
+        return access_for(self.context["request"].user).can("edit", obj)
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        dept = attrs.get("department", getattr(self.instance, "department", None))
+        bu = attrs.get("business_unit", getattr(self.instance, "business_unit", None))
+        if bu is not None and (dept is None or bu.department_id != dept.pk):
+            raise serializers.ValidationError({"business_unit_id": "Pick a business unit of the client's department."})
+        am = attrs.get("account_manager")
+        if am is not None and not User.objects.with_permission("clients.edit").filter(pk=am.pk).exists():
+            raise serializers.ValidationError({"account_manager_id": f"{am.full_name} can't manage clients."})
+        return attrs

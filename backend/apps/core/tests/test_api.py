@@ -9,7 +9,7 @@ from apps.attendance.models import LeaveRequest
 from apps.clients.models import Client
 from apps.core.models import Notification
 from apps.projects.models import Project, Task
-from apps.timesheets.models import Timesheet, week_start_for
+from apps.timesheets.models import Timesheet
 
 PW = "Str0ng-pass!"
 

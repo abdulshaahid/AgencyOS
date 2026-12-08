@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { usePeoplePicker, useOnChange } from "@/lib/hooks";
 import { CLIENT_STATUS } from "@/lib/meta";
-import { useMe } from "@/lib/session";
+import { hasPermission, useMe } from "@/lib/session";
 import type { Client, ClientStatus } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -15,7 +15,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/input";
 export function ClientFormDialog({ open, onOpenChange, client }: { open: boolean; onOpenChange: (o: boolean) => void; client?: Client }) {
   const me = useMe();
   const qc = useQueryClient();
-  const managers = usePeoplePicker("ADMIN,MANAGER");
+  const managers = usePeoplePicker("clients.edit");
   const blank = { name: "", industry: "", status: "ACTIVE" as ClientStatus, contact_name: "", contact_email: "", contact_phone: "", website: "", address: "", notes: "", monthly_retainer: "0", account_manager_id: String(me.id) };
   const [f, setF] = useState(blank);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -49,8 +49,8 @@ export function ClientFormDialog({ open, onOpenChange, client }: { open: boolean
         <Field label="Contact phone" error={errors.contact_phone}><Input value={f.contact_phone} onChange={set("contact_phone")} /></Field>
         <Field label="Website" error={errors.website}><Input value={f.website} onChange={set("website")} placeholder="https://" /></Field>
         <Field label="Monthly retainer (₹)" error={errors.monthly_retainer}><Input inputMode="decimal" value={f.monthly_retainer} onChange={set("monthly_retainer")} /></Field>
-        <Field label="Account manager" error={errors.account_manager_id} hint={me.role !== "ADMIN" ? "You own the clients you add" : undefined}>
-          <Select value={f.account_manager_id} onChange={set("account_manager_id")} disabled={me.role !== "ADMIN"}>
+        <Field label="Account manager" error={errors.account_manager_id} hint={!hasPermission(me, "clients.assign") ? "You own the clients you add" : undefined}>
+          <Select value={f.account_manager_id} onChange={set("account_manager_id")} disabled={!hasPermission(me, "clients.assign")}>
             <option value="">Unassigned</option>{managers.data?.map((u) => <option key={u.id} value={u.id}>{u.full_name}</option>)}
           </Select>
         </Field>

@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { GearIcon, MonitorIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
+import { MonitorIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
-import { ROLE } from "@/lib/meta";
+import { roleTone, SCOPE_LABEL } from "@/lib/meta";
 import { useMe } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
 import type { Capability } from "@/lib/types";
@@ -13,13 +13,20 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
-import { PageHeader, Segmented } from "@/components/ui/misc";
+import { Segmented } from "@/components/ui/misc";
+import { Section } from "@/features/settings/section";
 
 const CAP_LABELS: Record<Capability, string> = {
   manage_users: "Manage people", manage_departments: "Manage departments", view_clients: "View clients", manage_clients: "Manage clients",
   view_projects: "Access projects", create_projects: "Create projects", log_time: "Log time", approve_timesheets: "Approve timesheets",
   approve_leave: "Approve leave", view_team_attendance: "View team attendance", edit_attendance: "Correct attendance",
-  view_reports: "View reports", view_audit_log: "View audit log",
+  view_reports: "View reports", view_audit_log: "View audit log", review_tasks: "Review tasks",
+  manage_roles: "Manage roles", view_roles: "View roles", manage_settings: "Change system settings", view_org: "View organisation",
+  view_leads: "Work with leads", create_leads: "Add leads", import_leads: "Import leads", view_pipelines: "View pipelines",
+  manage_pipelines: "Set up pipelines", view_contacts: "View contacts", view_activities: "Plan follow-ups", view_academy: "Academy",
+  view_marketing: "Campaigns & routing", view_targets: "Targets", view_approvals: "Oversee approvals",
+  manage_approval_policies: "Set approval rules", manage_automation: "Automation rules", view_department_dashboard: "Department dashboard",
+  view_sales: "Quotations & contracts", view_support: "Support tickets",
 };
 
 export default function SettingsPage() {
@@ -46,13 +53,12 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader icon={<GearIcon />} title="Settings" description="Your profile, password and preferences." />
       <div className="flex flex-col gap-12">
         <Section title="My profile">
           <div className="mb-5 flex items-center gap-3">
             <Avatar user={me} size="lg" />
             <div className="min-w-0"><p className="truncate text-[14px] font-medium">{me.full_name}</p><p className="truncate text-[12px] text-muted">{me.email}</p></div>
-            <Badge tone={ROLE[me.role].tone} className="ml-auto">{ROLE[me.role].label}</Badge>
+            <Badge tone={roleTone(me.role)} className="ml-auto">{me.role_name}</Badge>
           </div>
           <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); saveProfile.mutate(); }}>
             <Field label="First name"><Input value={profile.first_name} onChange={(e) => setProfile({ ...profile, first_name: e.target.value })} /></Field>
@@ -76,7 +82,7 @@ export default function SettingsPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-[14px]">Appearance</p>
-              <p className="text-[12px] text-muted">Customize how Agency OS looks on your device.</p>
+              <p className="text-[12px] text-muted">Customize how FyndBiz 360 looks on your device.</p>
             </div>
             <Segmented value={theme} onChange={setTheme} options={[
               { value: "light", label: "Light", icon: <SunIcon /> },
@@ -87,22 +93,24 @@ export default function SettingsPage() {
         </Section>
 
         <Section title="Your access">
-          <p className="mb-3 text-[14px] text-muted">As <b className="font-medium text-foreground">{ROLE[me.role].label}</b>, you can:</p>
+          <p className="mb-3 text-[14px] text-muted">Your roles:</p>
+          <div className="mb-4 flex flex-wrap gap-1.5">
+            {me.roles.map((r) => <Badge key={`${r.id}-${r.department}-${r.business_unit}`} tone={roleTone(r.code)}>{r.name}{(r.business_unit || r.department || r.team) && ` · ${r.business_unit || r.department || r.team}`}</Badge>)}
+          </div>
+          <p className="mb-3 text-[14px] text-muted">So you can:</p>
           <div className="flex flex-wrap gap-1.5">
             {(Object.keys(CAP_LABELS) as Capability[]).filter((c) => me.capabilities[c]).map((c) => <Badge key={c} tone="neutral">{CAP_LABELS[c]}</Badge>)}
           </div>
+          <details className="mt-4 text-[13px]">
+            <summary className="cursor-pointer text-muted hover:text-foreground">All permissions and their scope</summary>
+            <div className="mt-2 grid gap-x-6 sm:grid-cols-2">
+              {Object.entries(me.permissions).map(([code, scope]) => (
+                <div key={code} className="flex justify-between gap-3 py-0.5"><span className="font-mono text-[12px]">{code}</span><span className="text-muted">{SCOPE_LABEL[scope]}</span></div>
+              ))}
+            </div>
+          </details>
         </Section>
       </div>
     </div>
-  );
-}
-
-/** Notion settings section: title over a hairline. */
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section>
-      <h2 className="mb-4 pb-3 text-[16px] font-medium shadow-[inset_0_-1px_0_var(--border)]">{title}</h2>
-      {children}
-    </section>
   );
 }

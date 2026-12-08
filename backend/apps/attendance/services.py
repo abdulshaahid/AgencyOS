@@ -39,11 +39,9 @@ def leave_balance(user, year: int | None = None) -> list[dict]:
 
 
 def can_review_leave(reviewer, request: LeaveRequest) -> bool:
-    if reviewer.pk == request.user_id:
-        return False
-    if reviewer.is_admin or reviewer.is_hr:
-        return True
-    return reviewer.is_manager and request.user_id in reviewer.team_ids()
+    from apps.rbac.engine import access_for
+
+    return reviewer.pk != request.user_id and access_for(reviewer).can("approve", request)
 
 
 def requested_days(start: date, end: date, half_day: bool) -> Decimal:

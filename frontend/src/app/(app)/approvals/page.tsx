@@ -17,19 +17,20 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog, EmptyState, PageHeader, Skeleton, Tabs } from "@/components/ui/misc";
 import { DueDate, PriorityIcon } from "@/features/tasks/bits";
 import { useTaskPeek, useTransition } from "@/features/tasks/hooks";
+import { Requests, usePendingRequests } from "@/features/approvals/requests";
 
-type Tab = "reviews" | "timesheets" | "leave";
+type Tab = "reviews" | "timesheets" | "leave" | "requests";
 
 export default function ApprovalsPage() {
   const me = useMe();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const canReviews = me.role === "ADMIN" || me.role === "MANAGER";
+  const canReviews = me.capabilities.review_tasks;
   const canTimesheets = me.capabilities.approve_timesheets;
   const canLeave = me.capabilities.approve_leave;
   const tabs = [
-    canReviews && "reviews", canTimesheets && "timesheets", canLeave && "leave",
+    canReviews && "reviews", canTimesheets && "timesheets", canLeave && "leave", "requests",
   ].filter(Boolean) as Tab[];
   const tab = (params.get("tab") as Tab) && tabs.includes(params.get("tab") as Tab) ? (params.get("tab") as Tab) : tabs[0];
 
@@ -37,7 +38,7 @@ export default function ApprovalsPage() {
   const sheets = useQuery({ queryKey: ["timesheet", "approvals"], queryFn: () => api.get<Paginated<Timesheet>>("/timesheets", { scope: "approvals", page_size: 200 }), enabled: canTimesheets });
   const leave = useQuery({ queryKey: ["leave", "approvals"], queryFn: () => api.get<Paginated<LeaveRequest>>("/leave", { scope: "approvals", page_size: 200 }), enabled: canLeave });
 
-  if (!tabs.length) return <EmptyState className="py-24" icon={<StampIcon />} title="Nothing to approve" description="Your role doesn't review work." />;
+  const requests = usePendingRequests();
 
   return (
     <div>
@@ -49,6 +50,7 @@ export default function ApprovalsPage() {
             ...(canReviews ? [{ value: "reviews", label: "Task reviews", count: reviews.data?.count }] : []),
             ...(canTimesheets ? [{ value: "timesheets", label: "Timesheets", count: sheets.data?.count }] : []),
             ...(canLeave ? [{ value: "leave", label: "Leave", count: leave.data?.count }] : []),
+            { value: "requests", label: "Requests", count: requests.data?.count },
           ]}
         />
       </PageHeader>
@@ -56,6 +58,7 @@ export default function ApprovalsPage() {
         {tab === "reviews" && <Reviews tasks={reviews.data?.results} />}
         {tab === "timesheets" && <Timesheets sheets={sheets.data?.results} />}
         {tab === "leave" && <Leave items={leave.data?.results} />}
+        {tab === "requests" && <Requests />}
       </div>
     </div>
   );

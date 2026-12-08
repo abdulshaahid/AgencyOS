@@ -4,6 +4,8 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
+from apps.rbac.scoping import ScopedQuerySet, ScopeSpec
+
 
 def week_start_for(d: date) -> date:
     return d - timedelta(days=d.weekday())
@@ -29,6 +31,10 @@ class Timesheet(models.Model):
     review_note = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = ScopedQuerySet.as_manager()
+    scope_spec = ScopeSpec(module="timesheets", owners={"*": ("user",)}, department="user__department",
+                           business_unit="user__business_unit", team="user__team")
 
     class Meta:
         ordering = ["-week_start"]
@@ -58,6 +64,10 @@ class TimeEntry(models.Model):
     billable = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = ScopedQuerySet.as_manager()
+    scope_spec = ScopeSpec(module="timesheets", owners={"*": ("user",)}, department="user__department",
+                           business_unit="user__business_unit", team="user__team")
 
     class Meta:
         ordering = ["-date", "-created_at"]

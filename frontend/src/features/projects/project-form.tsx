@@ -9,8 +9,9 @@ import { api, ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { useDepartments, usePeoplePicker, useOnChange } from "@/lib/hooks";
 import { PRIORITY, PROJECT_COLORS, PROJECT_STATUS } from "@/lib/meta";
-import { useMe } from "@/lib/session";
+import { hasPermission, useMe } from "@/lib/session";
 import type { Client, Paginated, Priority, Project, ProjectStatus } from "@/lib/types";
+import { BILLING_TYPE, type BillingType } from "@/lib/it";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -21,13 +22,16 @@ export function ProjectFormDialog({ open, onOpenChange, project }: { open: boole
   const router = useRouter();
   const qc = useQueryClient();
   const clients = useQuery({ queryKey: ["clients", "picker"], queryFn: () => api.get<Paginated<Client>>("/clients", { page_size: 200 }), enabled: open });
-  const managers = usePeoplePicker("ADMIN,MANAGER");
-  const people = usePeoplePicker("ADMIN,MANAGER,EMPLOYEE");
+  const managers = usePeoplePicker("projects.edit");
+  const people = usePeoplePicker("projects.view");
   const depts = useDepartments();
   const blank = {
     name: "", key: "", description: "", client_id: "", department_id: "", manager_id: String(me.id), status: "PLANNING" as ProjectStatus,
     priority: "MEDIUM" as Priority, start_date: "", due_date: "", budget_hours: "", billable: true, color: PROJECT_COLORS[0], member_ids: [] as number[],
+    billing_type: "FIXED" as BillingType, contract_value: "", hourly_rate: "", qa_required: false,
   };
+  const it = !!me.features?.["it-projects"];
+  const moneyEdit = me.fields_access["projects.revenue"] === "edit";
   const [f, setF] = useState(blank);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -38,13 +42,17 @@ export function ProjectFormDialog({ open, onOpenChange, project }: { open: boole
       department_id: project.department ? String(project.department.id) : "", manager_id: String(project.manager.id),
       status: project.status, priority: project.priority, start_date: project.start_date ?? "", due_date: project.due_date ?? "",
       budget_hours: project.budget_hours, billable: project.billable, color: project.color, member_ids: project.members.map((m) => m.id),
+      billing_type: project.billing_type ?? "FIXED", contract_value: project.contract_value ?? "", hourly_rate: project.hourly_rate ?? "",
+      qa_required: !!project.qa_required,
     } : blank);
   });
 
   const save = useMutation({
     mutationFn: () => {
+      const { contract_value, hourly_rate, ...rest } = f;
       const body = {
-        ...f, client_id: Number(f.client_id) || null, department_id: f.department_id ? Number(f.department_id) : null,
+        ...rest, ...(moneyEdit ? { contract_value: contract_value || 0, hourly_rate: hourly_rate || null } : {}),
+        client_id: Number(f.client_id) || null, department_id: f.department_id ? Number(f.department_id) : null,
         manager_id: Number(f.manager_id), start_date: f.start_date || null, due_date: f.due_date || null, budget_hours: f.budget_hours || 0,
       };
       return project ? api.patch<Project>(`/projects/${project.id}`, body) : api.post<Project>("/projects", body);
@@ -97,8 +105,8 @@ export function ProjectFormDialog({ open, onOpenChange, project }: { open: boole
               {clients.data?.results.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </Select>
           </Field>
-          <Field label="Project manager" error={errors.manager_id} hint={me.role !== "ADMIN" ? "You manage the projects you create" : undefined}>
-            <Select value={f.manager_id} onChange={set("manager_id")} disabled={me.role !== "ADMIN"}>
+          <Field label="Project manager" error={errors.manager_id} hint={!hasPermission(me, "projects.assign") ? "You manage the projects you create" : undefined}>
+            <Select value={f.manager_id} onChange={set("manager_id")} disabled={!hasPermission(me, "projects.assign")}>
               {managers.data?.map((u) => <option key={u.id} value={u.id}>{u.full_name}</option>)}
             </Select>
           </Field>
@@ -123,7 +131,15 @@ export function ProjectFormDialog({ open, onOpenChange, project }: { open: boole
             </div>
           </div>
           <label className="flex items-center gap-2 text-[14px]"><Checkbox checked={f.billable} onChange={(e) => setF((s) => ({ ...s, billable: e.target.checked }))} /> Billable by default</label>
+          {it && <label className="flex items-center gap-2 text-[14px]"><Checkbox checked={f.qa_required} onChange={(e) => setF((s) => ({ ...s, qa_required: e.target.checked }))} /> Tasks need a QA pass before Done</label>}
         </div>
+        {it && (
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Field label="Billing"><Select value={f.billing_type} onChange={set("billing_type")}>{(Object.keys(BILLING_TYPE) as BillingType[]).map((b) => <option key={b} value={b}>{BILLING_TYPE[b]}</option>)}</Select></Field>
+            {moneyEdit && <Field label="Contract value (₹, excl. GST)" error={errors.contract_value}><Input inputMode="decimal" value={f.contract_value} onChange={set("contract_value")} placeholder="0" /></Field>}
+            {moneyEdit && f.billing_type === "TM" && <Field label="Hourly rate (₹)" error={errors.hourly_rate}><Input inputMode="decimal" value={f.hourly_rate} onChange={set("hourly_rate")} /></Field>}
+          </div>
+        )}
         <Field label={`Team members (${f.member_ids.length})`} error={errors.member_ids}>
           <div className="grid max-h-48 grid-cols-1 gap-0.5 overflow-y-auto rounded-md p-1 shadow-[inset_0_0_0_1px_var(--border)] scrollbar-thin sm:grid-cols-2">
             {people.data?.filter((u) => String(u.id) !== f.manager_id).map((u) => (

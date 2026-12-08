@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { fmtDate, fmtMinutes, fmtTime, isoDate, toDate } from "@/lib/format";
 import { ATTENDANCE_STATUS, LEAVE_TYPE } from "@/lib/meta";
-import { useMe } from "@/lib/session";
+import { hasPermission, useMe } from "@/lib/session";
 import type { AttendanceRecord, AttendanceStatus, LeaveType, Paginated } from "@/lib/types";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -35,7 +35,7 @@ export default function AttendancePage() {
       <PageHeader icon={<CalendarCheckIcon />} title="Attendance" description={view === "team" ? "Who's in, who's late and who's away." : "Your check-ins and working hours."}>
         {canTeam && (
           <ViewBar views={<Segmented value={view} onChange={(v) => router.replace(`${pathname}?view=${v}`, { scroll: false })}
-            options={[{ value: "mine", label: "My attendance" }, { value: "team", label: me.role === "MANAGER" ? "My team" : "Everyone" }]} />} />
+            options={[{ value: "mine", label: "My attendance" }, { value: "team", label: hasPermission(me, "attendance.view", "all") ? "Everyone" : "My team" }]} />} />
         )}
       </PageHeader>
       <div key={view} className="animate-fade">{view === "team" ? <TeamBoard /> : <Mine />}</div>
@@ -107,7 +107,7 @@ function Mine() {
                   <Td className="tabular">{fmtTime(a.check_in)}</Td>
                   <Td className="tabular">{fmtTime(a.check_out)}</Td>
                   <Td align="right">{a.worked_minutes ? fmtMinutes(a.worked_minutes) : "—"}</Td>
-                  <Td><Badge tone={ATTENDANCE_STATUS[a.status].tone} dot>{ATTENDANCE_STATUS[a.status].label}</Badge></Td>
+                  <Td><Badge tone={ATTENDANCE_STATUS[a.status].tone}>{ATTENDANCE_STATUS[a.status].label}</Badge></Td>
                   <Td className="text-muted">{a.mode === "REMOTE" ? "Remote" : "Office"}</Td>
                   <Td className="max-w-56 truncate text-muted">{a.note || (a.edited_by ? `Corrected by ${a.edited_by.full_name}` : "")}</Td>
                 </Tr>
@@ -153,7 +153,7 @@ function TeamBoard() {
                 <Tr key={r.user.id}>
                   <Td><span className="flex items-center gap-2 whitespace-nowrap"><Avatar user={r.user} size="sm" /><span className="font-medium">{r.user.full_name}</span><span className="hidden text-[12px] text-muted xl:inline">{r.user.job_title}</span></span></Td>
                   <Td className="text-muted">{r.user.department ?? "—"}</Td>
-                  <Td><Badge tone={ATTENDANCE_STATUS[r.state].tone} dot>{r.state === "ON_LEAVE" && r.leave_type ? `${LEAVE_TYPE[r.leave_type]} leave` : ATTENDANCE_STATUS[r.state].label}</Badge></Td>
+                  <Td><Badge tone={ATTENDANCE_STATUS[r.state].tone}>{r.state === "ON_LEAVE" && r.leave_type ? `${LEAVE_TYPE[r.leave_type]} leave` : ATTENDANCE_STATUS[r.state].label}</Badge></Td>
                   <Td className="tabular">{fmtTime(r.record?.check_in)}</Td>
                   <Td className="tabular">{fmtTime(r.record?.check_out)}</Td>
                   <Td align="right">{r.record?.worked_minutes ? fmtMinutes(r.record.worked_minutes) : "—"}</Td>

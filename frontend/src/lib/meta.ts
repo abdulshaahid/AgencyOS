@@ -63,11 +63,20 @@ export const LEAVE_STATUS: Record<LeaveStatus, { label: string; tone: Tone }> = 
   CANCELLED: { label: "Cancelled", tone: "slate" },
 };
 
-export const ROLE: Record<Role, { label: string; tone: Tone }> = {
-  ADMIN: { label: "Admin", tone: "red" },
-  HR: { label: "HR", tone: "pink" },
-  MANAGER: { label: "Manager", tone: "violet" },
-  EMPLOYEE: { label: "Employee", tone: "blue" },
+/** Tag colour for a role code. Roles are configurable, so unknown codes fall back to gray. */
+const ROLE_TONES: Record<string, Tone> = {
+  administrator: "red", ceo: "red", coo: "orange", director: "brown",
+  central_sales_head: "orange", finance_head: "orange", department_head: "violet",
+  team_leader: "blue", project_manager: "blue", hr_executive: "pink", accounts_executive: "amber",
+  sales_executive: "green", counsellor: "green", recruitment_executive: "green", trainer: "green",
+  developer: "slate", employee: "neutral",
+};
+export function roleTone(code?: Role | null): Tone {
+  return (code && ROLE_TONES[code]) || "neutral";
+}
+
+export const SCOPE_LABEL: Record<string, string> = {
+  own: "Own records", team: "Team", business_unit: "Business unit", department: "Department", all: "Organisation",
 };
 
 export const EMPLOYMENT_TYPE = {

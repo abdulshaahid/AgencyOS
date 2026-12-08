@@ -12,6 +12,10 @@ class Conflict(exceptions.APIException):
     default_detail = "This action conflicts with the current state."
     default_code = "conflict"
 
+    def __init__(self, detail=None, code=None, extra: dict | None = None):
+        super().__init__(detail, code)
+        self.extra = extra or {}
+
 
 def _first_message(data) -> str:
     if isinstance(data, str):
@@ -44,4 +48,5 @@ def api_exception_handler(exc, context):
         payload["errors"] = data if isinstance(data, dict) else {"non_field_errors": data}
     elif isinstance(data, dict) and "detail" in data:
         payload["code"] = getattr(data["detail"], "code", payload["code"])
+    payload.update(getattr(exc, "extra", None) or {})
     return Response(payload, status=response.status_code, headers=getattr(response, "headers", None))

@@ -1,14 +1,28 @@
-"""Populate a realistic demo workspace with data for every role.
+"""Populate a realistic FyndBiz Global demo workspace with data for every role.
 
 Usage: python manage.py seed_demo [--reset]
 
 Demo logins (password ``Agency@2026``):
-    admin@agencyos.dev   Admin     — whole agency, audit log, every approval
-    hr@agencyos.dev      HR        — people, attendance corrections, leave approvals
-    arjun@agencyos.dev   Manager   — Engineering projects, team approvals
-    sara@agencyos.dev    Manager   — Marketing projects, team approvals
-    rohan@agencyos.dev   Manager   — Design projects
-    rahul@agencyos.dev   Employee  — own tasks in every workflow state, time, leave
+    admin@agencyos.dev    Administrator          — everything, including roles, settings and the audit log
+    ceo@agencyos.dev      CEO                    — company-wide, read-mostly
+    coo@agencyos.dev      COO                    — all operating departments
+    hr@agencyos.dev       HR Executive           — people, attendance, leave
+    sara@agencyos.dev     Department Head        — FyndAds Digital Marketing (Agency + Academy)
+    arjun@agencyos.dev    Department Head        — Fynd Tech (IT projects + Fynd Tech Academy)
+    rohan@agencyos.dev    Team Leader / PM       — FyndAds brand & design team
+    rahul@agencyos.dev    Developer              — own tasks in every workflow state, time, leave
+    nisha@agencyos.dev    Counsellor             — FyndAds Academy only
+    aisha@agencyos.dev    Sales Executive        — own FyndAds Agency leads (manager: Leela)
+    kabir@agencyos.dev    Central Sales Head     — campaigns, lead routing, view-only on divisions' leads
+    divya@agencyos.dev    Business Unit Head     — FyndAds Academy (courses, batches, fees, approvals)
+    manoj@agencyos.dev    Trainer                — own batches: timetable, attendance, marks
+    tanvi@agencyos.dev    Business Unit Head     — Fynd Tech Academy only (no IT project records)
+    sanjay@agencyos.dev   Sales Executive        — Fynd Tech IT: quotations and contracts
+    sneha@agencyos.dev    Developer (QA)         — tests Fynd Tech work, verifies bugs
+    deepak@agencyos.dev   Accounts Executive     — project payment schedules and receipts
+
+Privileged roles must enrol in two-factor authentication on first sign-in (set
+MFA_REQUIRED_FOR_PRIVILEGED=false to skip this in a local demo).
 """
 
 import random
@@ -19,23 +33,75 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from apps.accounts.models import Department, EmploymentType, Role, User
+from apps.accounts.models import EmploymentType, Role, User
 from apps.attendance.models import AttendanceRecord, LeaveRequest
 from apps.clients.models import Client
-from apps.core.models import ActivityLog, Notification
+from apps.core.audit import allow_purge
+from apps.core.models import ActivityLog, Attachment, CustomFieldDefinition, Notification
+from apps.orgs.models import BusinessUnit, Department, Organisation, Team
+from apps.rbac.models import RecordShare, Role as AccessRole, UserDepartmentAccess, UserRole
 from apps.projects.models import ChecklistItem, Comment, Project, Task
 from apps.timesheets.models import TimeEntry, Timesheet, week_start_for
+
+from apps.core import demo_stage1, demo_stage2
 
 PASSWORD = "Agency@2026"
 HISTORY_DAYS = 42  # six weeks of attendance and time
 
+# SRS §2.2. code, name, kind, description, business units [(code, name, kind)]
 DEPARTMENTS = [
-    ("Engineering", "ENG", "Web & mobile product engineering"),
-    ("Design", "DES", "Brand, UI and UX design"),
-    ("Marketing", "MKT", "Performance marketing, SEO & content"),
-    ("Client Services", "CS", "Account management and delivery"),
-    ("People Ops", "HR", "Hiring, people & culture"),
+    ("FAD", "FyndAds Digital Marketing", "OPERATING", "Digital marketing agency and its academy",
+     [("FADAG", "FyndAds Agency", "SERVICE"), ("FADAC", "FyndAds Academy", "ACADEMY")]),
+    ("FT", "Fynd Tech", "OPERATING", "IT & software solutions and its academy",
+     [("FTIT", "IT & Software Solutions", "SERVICE"), ("FTAC", "Fynd Tech Academy", "ACADEMY")]),
+    ("FJC", "FyndBiz Job Consultancy", "OPERATING", "Domestic placements", []),
+    ("FAJ", "FyndBiz Abroad Job Consultancy", "OPERATING", "Overseas placements and visas", []),
+    ("SAC", "Study Abroad Consultancy", "OPERATING", "University admissions abroad", []),
+    ("IEC", "India Education Consultancy", "OPERATING", "Admissions in India", []),
+    ("CSM", "Central Sales & Marketing", "CENTRAL", "Campaigns and lead distribution for every division", []),
+    ("FIN", "Finance & Accounts", "CENTRAL", "Accounts, invoicing, GST and payroll", []),
+    ("HRA", "HR & Administration", "CENTRAL", "People, attendance, leave and administration", []),
 ]
+# The legacy Agency OS department codes the projects and people below use → (department, business unit).
+PLACEMENT = {"ENG": ("FT", "FTIT"), "DES": ("FAD", "FADAG"), "MKT": ("FAD", "FADAG"), "CS": ("FAD", "FADAG"),
+             "HR": ("HRA", None), "EXEC": (None, None), "FIN": ("FIN", None), "CSM": ("CSM", None),
+             "FADAC": ("FAD", "FADAC"), "FTAC": ("FT", "FTAC"), "FJC": ("FJC", None), "FTIT": ("FT", "FTIT")}
+TEAMS = [
+    # department, business unit, name, lead, members' legacy dept
+    ("FT", "FTIT", "Product Engineering", "arjun", "ENG"),
+    ("FAD", "FADAG", "Performance & SEO", "sara", "MKT"),
+    ("FAD", "FADAG", "Brand & Design", "rohan", "DES"),
+    ("FAD", "FADAG", "Client Services", "leela", "CS"),
+]
+# handle → [(role code, anchor department, anchor business unit)]
+ROLES = {
+    "admin": [("administrator", None, None)],
+    "ceo": [("ceo", None, None)],
+    "coo": [("coo", None, None)],
+    "director": [("director", None, None)],
+    "hr": [("hr_executive", None, None)],
+    "farah": [("hr_executive", None, None)],
+    "arjun": [("department_head", "FT", None), ("project_manager", None, None)],
+    "sara": [("department_head", "FAD", None), ("project_manager", None, None)],
+    "rohan": [("team_leader", None, None), ("project_manager", None, None)],
+    "leela": [("team_leader", None, None), ("project_manager", None, None)],
+    "kabir": [("central_sales_head", "CSM", None)],
+    "anita": [("finance_head", "FIN", None)],
+    "deepak": [("accounts_executive", None, None)],
+    "nisha": [("counsellor", "FAD", "FADAC")],
+    "manoj": [("trainer", "FAD", "FADAC")],
+    "pooja": [("trainer", "FT", "FTAC")],
+    "imran": [("department_head", "FJC", None)],
+    "lakshmi": [("recruitment_executive", None, None)],
+    "yash": [("sales_executive", None, None)],
+    "aisha": [("sales_executive", None, None)],
+    "arun": [("sales_executive", None, None)],
+    "sanjay": [("sales_executive", None, None)],
+    "farhan": [("counsellor", "FT", "FTAC")],
+    "divya": [("business_unit_head", "FAD", "FADAC")],
+    "tanvi": [("business_unit_head", "FT", "FTAC")],
+}
+DEVELOPERS = {"rahul", "neha", "kiran", "aditya", "sneha", "zoya"}
 
 # The first five keep their historical ids (the login page shows them by id).
 PEOPLE = [
@@ -62,6 +128,27 @@ PEOPLE = [
     ("tara", "Tara", "Pillai", Role.EMPLOYEE, "DES", "Motion Designer", "rohan", "FT"),
     ("omkar", "Omkar", "Jain", Role.EMPLOYEE, "CS", "Account Executive", "leela", "FT"),
     ("riya", "Riya", "Chopra", Role.EMPLOYEE, "CS", "Project Coordinator", "leela", "FT"),
+    # FyndBiz leadership and the other divisions (persona None: they don't log project time)
+    ("ceo", "Vivek", "Raman", None, "EXEC", "Chief Executive Officer", None, "FT"),
+    ("coo", "Shalini", "Gupta", None, "EXEC", "Chief Operating Officer", "ceo", "FT"),
+    ("director", "Harish", "Menon", None, "EXEC", "Director", None, "FT"),
+    ("kabir", "Kabir", "Sethi", None, "CSM", "Central Sales Head", "coo", "FT"),
+    ("yash", "Yash", "Arora", None, "CSM", "Sales Executive", "kabir", "FT"),
+    ("anita", "Anita", "Bhat", None, "FIN", "Finance Head", "coo", "FT"),
+    ("deepak", "Deepak", "Nambiar", None, "FIN", "Accounts Executive", "anita", "FT"),
+    ("nisha", "Nisha", "Varghese", None, "FADAC", "Academy Counsellor", "divya", "FT"),
+    ("manoj", "Manoj", "Pillai", None, "FADAC", "Digital Marketing Trainer", "divya", "FT"),
+    ("pooja", "Pooja", "Krishnan", None, "FTAC", "Full-stack Trainer", "arjun", "FT"),
+    ("imran", "Imran", "Qureshi", None, "FJC", "Head of Job Consultancy", "coo", "FT"),
+    ("lakshmi", "Lakshmi", "Iyer", None, "FJC", "Recruitment Executive", "imran", "FT"),
+    # Stage 1: sales and academy staff
+    ("aisha", "Aisha", "Rahman", None, "CS", "Sales Executive", "leela", "FT"),
+    ("arun", "Arun", "Kumar", None, "CS", "Sales Executive", "leela", "FT"),
+    ("sanjay", "Sanjay", "Pillai", None, "FTIT", "Business Development Executive", "arjun", "FT"),
+    ("farhan", "Farhan", "Ali", None, "FTAC", "Academy Counsellor", "arjun", "FT"),
+    ("divya", "Divya", "Menon", None, "FADAC", "Head, FyndAds Academy", "sara", "FT"),
+    # Stage 2: Fynd Tech Academy gets its own head, separate from the IT business
+    ("tanvi", "Tanvi", "Shah", None, "FTAC", "Head, Fynd Tech Academy", "arjun", "FT"),
 ]
 EMPLOYMENT = {"FT": EmploymentType.FULL_TIME, "PT": EmploymentType.PART_TIME,
               "CONTRACT": EmploymentType.CONTRACT, "INTERN": EmploymentType.INTERN}
@@ -156,11 +243,20 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, reset=False, **opts):
         self.rnd = rnd = random.Random(42)
+        with allow_purge():  # the audit log is append-only; seeding backdates and resets it
+            self._handle(rnd, reset)
+
+    def _handle(self, rnd, reset):
         if reset:
-            for m in (Notification, ActivityLog, TimeEntry, Timesheet, AttendanceRecord, LeaveRequest, Comment,
-                      ChecklistItem, Task, Project, Client):
+            for m in demo_stage2.reset_models() + demo_stage1.reset_models():
+                m._base_manager.all().delete()
+            for m in (Notification, ActivityLog, Attachment, RecordShare, UserDepartmentAccess, TimeEntry, Timesheet,
+                      AttendanceRecord, LeaveRequest, Comment, ChecklistItem, Task, Project, Client,
+                      CustomFieldDefinition):
                 m.objects.all().delete()
+            Team.objects.all().delete()
             User.objects.all().delete()
+            BusinessUnit.objects.all().delete()
             Department.objects.all().delete()
         elif User.objects.exists():
             self.stdout.write(self.style.WARNING("Data already exists. Use --reset to re-seed."))
@@ -170,18 +266,36 @@ class Command(BaseCommand):
         self.today = today = timezone.localdate()
 
         # ---------- Organisation ----------
-        depts = {code: Department.objects.create(name=n, code=code, description=d) for n, code, d in DEPARTMENTS}
+        org = Organisation.default()
+        Organisation.objects.filter(pk=org.pk).update(
+            name="FyndBiz Global", legal_name="FyndBiz Global Private Limited", code="FBG", state_code="32",
+            gstin="32AAACF1234A1Z5", timezone="Asia/Kolkata", currency="INR", fy_start_month=4)
+        depts, bus = {}, {}
+        for pos, (code, name, kind, desc, units) in enumerate(DEPARTMENTS):
+            depts[code] = Department.objects.create(name=name, code=code, kind=kind, description=desc, position=pos,
+                                                    settings={"first_contact_minutes": 30})
+            for upos, (bcode, bname, bkind) in enumerate(units):
+                bus[bcode] = BusinessUnit.objects.create(department=depts[code], name=bname, code=bcode, kind=bkind,
+                                                         position=upos)
+
+        def place(legacy):
+            d, b = PLACEMENT[legacy]
+            return (depts[d] if d else None), (bus[b] if b else None)
+
         users: dict[str, User] = {}
+        self.persona: dict[int, str | None] = {}
         for i, (handle, first, last, role, dept, title, _mgr, emp) in enumerate(PEOPLE, start=1):
+            d, b = place(dept)
             users[handle] = User.objects.create_user(
-                email=f"{handle}@agencyos.dev", password=PASSWORD, first_name=first, last_name=last, role=role,
-                department=depts[dept], job_title=title, employee_code=f"AOS-{i:03d}",
+                email=f"{handle}@agencyos.dev", password=PASSWORD, first_name=first, last_name=last,
+                department=d, business_unit=b, job_title=title, employee_code=f"FBG-{i:03d}",
                 phone=f"+91 98{rnd.randint(10000000, 99999999)}", employment_type=EMPLOYMENT[emp],
                 weekly_capacity_hours=20 if emp == "PT" else 40,
                 hourly_cost=Decimal(rnd.choice([600, 900, 1200, 1500, 1800, 2500]) if emp != "INTERN" else 400),
                 joined_on=today - timedelta(days=rnd.randint(45, 1500)),
                 is_staff=role == Role.ADMIN, is_superuser=role == Role.ADMIN,
             )
+            self.persona[users[handle].pk] = role
         for handle, *_rest in PEOPLE:  # managers are set once everyone exists
             mgr = dict((p[0], p[6]) for p in PEOPLE)[handle]
             if mgr:
@@ -189,13 +303,36 @@ class Command(BaseCommand):
                 users[handle].manager = users[mgr]
         # A deactivated ex-employee, so HR/admin can see the filter in action.
         users["karan"] = User.objects.create_user(
-            email="karan@agencyos.dev", password=PASSWORD, first_name="Karan", last_name="Malhotra", role=Role.EMPLOYEE,
-            department=depts["ENG"], job_title="Backend Engineer", employee_code="AOS-099", manager=users["arjun"],
-            joined_on=today - timedelta(days=900), is_active=False,
+            email="karan@agencyos.dev", password=PASSWORD, first_name="Karan", last_name="Malhotra",
+            department=depts["FT"], business_unit=bus["FTIT"], job_title="Backend Engineer", employee_code="FBG-099",
+            manager=users["arjun"], joined_on=today - timedelta(days=900), is_active=False,
         )
-        for code, head in (("ENG", "arjun"), ("MKT", "sara"), ("HR", "hr"), ("CS", "leela"), ("DES", "rohan")):
+        for code, head in (("FT", "arjun"), ("FAD", "sara"), ("HRA", "hr"), ("CSM", "kabir"), ("FIN", "anita"),
+                           ("FJC", "imran")):
             depts[code].head = users[head]
             depts[code].save()
+        for code, head in (("FADAG", "sara"), ("FADAC", "divya"), ("FTIT", "arjun"), ("FTAC", "tanvi")):
+            bus[code].head = users[head]
+            bus[code].save()
+
+        # Teams: led by the manager, members are the people from that legacy department reporting into them.
+        teams = {}
+        for d, b, name, lead, legacy in TEAMS:
+            teams[name] = Team.objects.create(department=depts[d], business_unit=bus[b], name=name, lead=users[lead])
+            members = [users[p[0]].pk for p in PEOPLE if p[4] == legacy]
+            User.objects.filter(pk__in=members).update(team=teams[name])
+
+        # Access roles (RBAC). Everyone else is a developer (engineering) or an employee.
+        role_by_code = {r.code: r for r in AccessRole.objects.all()}
+        for handle, u in users.items():
+            grants = ROLES.get(handle) or [("developer" if handle in DEVELOPERS else "employee", None, None)]
+            for code, d, b in grants:
+                UserRole.objects.create(user=u, role=role_by_code[code], department=depts[d] if d else None,
+                                        business_unit=bus[b] if b else None, granted_by=users.get("admin"))
+        UserRole.objects.create(user=users["karan"], role=role_by_code["developer"])
+        # A time-boxed cross-department grant (SRS §4.4): Kabir may see Study Abroad during a campaign.
+        UserDepartmentAccess.objects.create(user=users["kabir"], department=depts["SAC"], granted_by=users["admin"],
+                                            reason="Spring admissions campaign", expires_at=self.now + timedelta(days=30))
         self.users = users
         active = [u for h, u in users.items() if u.is_active]
 
@@ -203,6 +340,7 @@ class Command(BaseCommand):
         clients = {}
         for name, industry, contact, email, phone, retainer, status, am in CLIENTS:
             c = Client.objects.create(
+                department=users[am].department, business_unit=users[am].business_unit,
                 name=name, industry=industry, contact_name=contact, contact_email=email, contact_phone=phone,
                 website=f"https://{name.split()[0].lower()}.example", account_manager=users[am],
                 monthly_retainer=retainer, created_by=users["admin"], status=status,
@@ -220,7 +358,7 @@ class Command(BaseCommand):
             p = Project.objects.create(
                 name=name, key=key, client=clients[client], manager=users[mgr], status=status,
                 color=rnd.choice(["#6366f1", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"]),
-                budget_hours=budget, department=depts[dept], start_date=today - timedelta(days=rnd.randint(40, 110)),
+                budget_hours=budget, department=place(dept)[0], business_unit=place(dept)[1], start_date=today - timedelta(days=rnd.randint(40, 110)),
                 due_date=today + timedelta(days=due), priority=rnd.choice(["MEDIUM", "HIGH", "HIGH", "URGENT"]),
                 description=f"{client} engagement — {name.lower()}. Weekly check-ins on Tuesdays; "
                             f"status reports go to the client every Friday.",
@@ -243,16 +381,36 @@ class Command(BaseCommand):
         for u in active:
             for _ in range(rnd.randint(2, 6)):
                 self.log(u, "auth.login", u, label=u.full_name, days_ago=rnd.uniform(0, 14))
-        self.log(users["hr"], "user.created", users["zoya"], label=users["zoya"].full_name, days_ago=50, role="EMPLOYEE")
+        self.log(users["hr"], "user.created", users["zoya"], label=users["zoya"].full_name, days_ago=50, role="developer")
         self.log(users["hr"], "user.updated", users["karan"], label=users["karan"].full_name, days_ago=25, fields=["is_active"])
-        self.log(users["hr"], "department.updated", depts["DES"], label="Design", days_ago=33)
+        self.log(users["admin"], "department.updated", depts["FAD"], label=depts["FAD"].name, days_ago=33)
+        # A record shared across departments (SRS §4.4): a Fynd Tech developer can view one FyndAds project.
+        shared = Project.objects.get(key="NHC")
+        from django.contrib.contenttypes.models import ContentType
+
+        RecordShare.objects.create(content_type=ContentType.objects.get_for_model(Project), object_id=shared.pk,
+                                   user=users["kiran"], access=RecordShare.Access.READ, shared_by=users["sara"],
+                                   reason="Tracking pixels for the campaign app")
+        CustomFieldDefinition.objects.create(entity="clients.client", key="gstin", label="Client GSTIN",
+                                             help_text="15-character GST number", position=1)
+        CustomFieldDefinition.objects.create(entity="clients.client", key="tier", label="Account tier",
+                                             type=CustomFieldDefinition.Type.SELECT, options=["Gold", "Silver", "Bronze"],
+                                             position=2)
         self.make_notifications()
+
+        # ---------- Stage 1: CRM, Central Sales, academies, approvals ----------
+        stage1 = demo_stage1.seed(self, users, depts, bus)
+
+        # ---------- Stage 2: Fynd Tech IT delivery, quotations, contracts, support ----------
+        stage2 = demo_stage2.seed(self, users, depts, bus)
 
         self.stdout.write(self.style.SUCCESS(
             f"Seeded {User.objects.count()} people, {Client.objects.count()} clients, {Project.objects.count()} projects, "
             f"{Task.objects.count()} tasks, {TimeEntry.objects.count()} time entries, "
             f"{AttendanceRecord.objects.count()} attendance records, {LeaveRequest.objects.count()} leave requests, "
-            f"{Notification.objects.count()} notifications. Password for all accounts: {PASSWORD}"))
+            f"{Notification.objects.count()} notifications, {stage1['leads']} leads, {stage1['students']} students in "
+            f"{stage1['batches']} batches, {stage2['milestones']} milestones, {stage2['quotations']} quotations, "
+            f"{stage2['contracts']} contracts, {stage2['tickets']} support tickets, {stage2['bugs']} bugs. Password for all accounts: {PASSWORD}"))
 
     # ------------------------------------------------------------------ helpers
 
@@ -265,7 +423,7 @@ class Command(BaseCommand):
         return a
 
     def make_tasks(self, p, team, mgr, dept):
-        rnd, today = self.rnd, self.today
+        rnd = self.rnd
         templates = TASK_TEMPLATES[dept]
         out = []
         n = {Project.Status.PLANNING: 5, Project.Status.CANCELLED: 4}.get(p.status, rnd.randint(9, 13))
@@ -437,16 +595,17 @@ class Command(BaseCommand):
     def make_time(self, people, tasks, on_leave):
         rnd, today, u = self.rnd, self.today, self.users
         this_week = week_start_for(today)
-        loggers = [p for p in people if p.role in (Role.EMPLOYEE, Role.MANAGER, Role.ADMIN)]
+        role_of = lambda p: self.persona.get(p.pk)  # noqa: E731
+        loggers = [p for p in people if role_of(p) in (Role.EMPLOYEE, Role.MANAGER, Role.ADMIN)]
         for person in loggers:
             projects = list(Project.objects.filter(members=person)) + list(Project.objects.filter(manager=person))
             projects = [p for p in {p.pk: p for p in projects}.values()
                         if p.status not in (Project.Status.CANCELLED, Project.Status.PLANNING)]
-            if person.role == Role.ADMIN:
+            if role_of(person) == Role.ADMIN:
                 projects = list(Project.objects.filter(status=Project.Status.ACTIVE)[:3])
             if not projects:
                 continue
-            daily = {Role.ADMIN: (60, 150), Role.MANAGER: (180, 330)}.get(person.role, (360, 480))
+            daily = {Role.ADMIN: (60, 150), Role.MANAGER: (180, 330)}.get(role_of(person), (360, 480))
             if person.weekly_capacity_hours <= 20:
                 daily = (180, 240)
             for back in range(1, HISTORY_DAYS):
@@ -467,7 +626,7 @@ class Command(BaseCommand):
                                              billable=t is not None or rnd.random() > .5, description=desc)
                     remaining -= m
             # Timesheets: older weeks approved; last week mostly awaiting approval; one returned.
-            approver = person.manager if person.manager and person.manager.role in (Role.MANAGER, Role.ADMIN) else u["admin"]
+            approver = person.manager if person.manager and role_of(person.manager) in (Role.MANAGER, Role.ADMIN) else u["admin"]
             for w in range(1, 6):
                 ws = this_week - timedelta(weeks=w)
                 if w > 2:
@@ -479,7 +638,7 @@ class Command(BaseCommand):
                 note = ""
                 if person.pk == u["rahul"].pk and w == 1:
                     st, note = Timesheet.Status.REJECTED, "Wednesday is missing the Bluepeak standup — please add it and resubmit."
-                if person.role == Role.ADMIN:
+                if role_of(person) == Role.ADMIN:
                     st = Timesheet.Status.APPROVED if w > 1 else Timesheet.Status.DRAFT
                 sheet = Timesheet.objects.create(
                     user=person, week_start=ws, status=st, review_note=note,

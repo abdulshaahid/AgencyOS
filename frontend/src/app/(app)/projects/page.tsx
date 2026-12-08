@@ -5,13 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
-  BriefcaseIcon, CalendarIcon, CircleHalfIcon, ClockIcon, FolderSimpleIcon, PercentIcon, PlusIcon, SquaresFourIcon, TableIcon, TextTIcon, UserIcon,
+  BriefcaseIcon, CalendarIcon, ChartBarIcon, CircleHalfIcon, ClockIcon, FolderSimpleIcon, PercentIcon, PlusIcon, SquaresFourIcon, TableIcon, TextTIcon, UserIcon,
 } from "@phosphor-icons/react";
 import { api } from "@/lib/api";
 import { useDebounced } from "@/lib/hooks";
 import { fmtHours, fmtShortDate } from "@/lib/format";
 import { PROJECT_STATUS } from "@/lib/meta";
-import { useMe } from "@/lib/session";
+import { hasPermission, useMe } from "@/lib/session";
 import type { Paginated, Project, ProjectStatus } from "@/lib/types";
 import { RequireCapability } from "@/components/shell/guard";
 import { AvatarStack, Avatar } from "@/components/ui/avatar";
@@ -22,6 +22,7 @@ import { EmptyState, FilterSelect, PageHeader, SearchInput, Segmented, Skeleton,
 import { Table, Td, Th, Tr } from "@/components/ui/table";
 import { ProjectFormDialog } from "@/features/projects/project-form";
 import { ProjectIcon } from "@/features/projects/project-icon";
+import { PortfolioView } from "@/features/projects/portfolio";
 
 export default function ProjectsPage() {
   return <RequireCapability cap="view_projects"><Projects /></RequireCapability>;
@@ -30,7 +31,8 @@ export default function ProjectsPage() {
 function Projects() {
   const me = useMe();
   const router = useRouter();
-  const [view, setView] = useState<"gallery" | "table">("gallery");
+  const [view, setView] = useState<"gallery" | "table" | "portfolio">("gallery");
+  const it = !!me.features?.["it-projects"];
   const [status, setStatus] = useState("open");
   const [search, setSearch] = useState("");
   const [creating, setCreating] = useState(false);
@@ -48,9 +50,10 @@ function Projects() {
       <PageHeader
         icon={<FolderSimpleIcon />}
         title="Projects"
-        description={me.role === "EMPLOYEE" ? "Projects you're a member of" : me.role === "MANAGER" ? "Projects you manage or are part of" : "All client projects"}
+        description={hasPermission(me, "projects.view", "all") ? "All client projects" : hasPermission(me, "projects.view", "business_unit") ? "Projects in your department or business unit, plus ones shared with you" : hasPermission(me, "projects.create") ? "Projects you manage or are part of" : "Projects you're a member of"}
       >
-        <ViewBar views={<Segmented value={view} onChange={setView} options={[{ value: "gallery", label: "Gallery", icon: <SquaresFourIcon /> }, { value: "table", label: "Table", icon: <TableIcon /> }]} />}>
+        <ViewBar views={<Segmented value={view} onChange={setView} options={[{ value: "gallery", label: "Gallery", icon: <SquaresFourIcon /> }, { value: "table", label: "Table", icon: <TableIcon /> },
+          ...(it ? [{ value: "portfolio" as const, label: "Portfolio", icon: <ChartBarIcon /> }] : [])]} />}>
           <FilterSelect label="Status" value={status} onChange={setStatus}>
             <option value="open">Open projects</option>
             <option value="all">All statuses</option>
@@ -61,7 +64,7 @@ function Projects() {
         </ViewBar>
       </PageHeader>
 
-      {isLoading ? (
+      {view === "portfolio" ? <PortfolioView all={status === "all"} /> : isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-48" />)}</div>
       ) : projects.length === 0 ? (
         <EmptyState icon={<FolderSimpleIcon />} title="No projects found" description={search ? "Try a different search." : "Projects you're part of will appear here."}
@@ -80,7 +83,7 @@ function Projects() {
                   <Tr key={p.id} onClick={() => router.push(`/projects/${p.id}`)}>
                     <Td><span className="flex items-center gap-2 font-medium whitespace-nowrap"><ProjectIcon p={p} size="sm" />{p.name}</span></Td>
                     <Td className="whitespace-nowrap">{p.client.name}</Td>
-                    <Td><Badge tone={PROJECT_STATUS[p.status].tone} dot>{PROJECT_STATUS[p.status].label}</Badge></Td>
+                    <Td><Badge tone={PROJECT_STATUS[p.status].tone}>{PROJECT_STATUS[p.status].label}</Badge></Td>
                     <Td><span className="flex items-center gap-1.5 whitespace-nowrap"><Avatar user={p.manager} size="xs" />{p.manager.full_name}</span></Td>
                     <Td><div className="flex w-32 items-center gap-2"><Progress value={pct} /><span className="text-[12px] text-muted tabular">{Math.round(pct)}%</span></div></Td>
                     <Td align="right">{fmtHours(p.logged_minutes)}</Td>
@@ -108,7 +111,7 @@ function ProjectCard({ p }: { p: Project }) {
         </div>
         <div className="mt-3 flex flex-col gap-2 text-[12px]">
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge tone={PROJECT_STATUS[p.status].tone} dot>{PROJECT_STATUS[p.status].label}</Badge>
+            <Badge tone={PROJECT_STATUS[p.status].tone}>{PROJECT_STATUS[p.status].label}</Badge>
             {p.task_in_review > 0 && <Badge tone="violet">{p.task_in_review} in review</Badge>}
             {p.task_overdue > 0 && <Badge tone="red">{p.task_overdue} overdue</Badge>}
           </div>

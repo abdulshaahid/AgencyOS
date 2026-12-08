@@ -58,7 +58,7 @@ function Clients() {
                       <span className="hidden text-[12px] text-muted xl:inline">{c.industry}</span>
                     </span>
                   </Td>
-                  <Td><Badge tone={CLIENT_STATUS[c.status].tone} dot>{CLIENT_STATUS[c.status].label}</Badge></Td>
+                  <Td><Badge tone={CLIENT_STATUS[c.status].tone}>{CLIENT_STATUS[c.status].label}</Badge></Td>
                   <Td className="whitespace-nowrap">{c.account_manager ? <span className="flex items-center gap-1.5"><Avatar user={c.account_manager} size="xs" />{c.account_manager.full_name}</span> : "—"}</Td>
                   <Td className="whitespace-nowrap">{c.contact_name || <span className="text-subtle">—</span>}</Td>
                   <Td align="right">{c.active_project_count}<span className="text-muted"> / {c.project_count}</span></Td>

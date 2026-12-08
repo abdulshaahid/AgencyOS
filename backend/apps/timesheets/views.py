@@ -10,7 +10,9 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
-from apps.accounts.models import Role, User
+from apps.accounts.models import User
+from apps.rbac.engine import access_for
+from apps.rbac.services import approvers_for
 from apps.core.capabilities import can
 from apps.core.exceptions import Conflict
 from apps.core.models import Notification
@@ -30,10 +32,11 @@ def _parse_date(value: str | None, field: str) -> date | None:
 
 
 def viewable_user_ids(user) -> set[int] | None:
-    """Whose time the viewer can see. ``None`` means everyone."""
-    if user.is_admin or user.is_hr:
+    """Whose time the viewer can see (``timesheets.view`` scope). ``None`` means everyone."""
+    q = access_for(user).users_q("timesheets.view")
+    if q is None:
         return None
-    return {user.pk} | (user.team_ids() if user.is_manager else set())
+    return {user.pk} | set(User.objects.filter(q).values_list("pk", flat=True))
 
 
 class TimeEntryViewSet(viewsets.ModelViewSet):
@@ -105,9 +108,7 @@ class TimesheetViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewset
         qs = qs.order_by("-week_start", "user__first_name")
         scope = params.get("scope", "mine")
         if scope == "approvals":
-            qs = qs.filter(status=Timesheet.Status.SUBMITTED).exclude(user=user)
-            if not user.is_admin:
-                qs = qs.filter(user_id__in=user.team_ids()) if user.is_manager else qs.none()
+            qs = access_for(user).filter(qs.filter(status=Timesheet.Status.SUBMITTED).exclude(user=user), "approve")
         elif scope == "team":
             allowed = viewable_user_ids(user)
             if allowed is not None:
@@ -185,9 +186,7 @@ class TimesheetViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewset
         sheet.reviewed_at = None
         sheet.save()
         log_activity(request.user, "timesheet.submitted", sheet, label=f"Week of {sheet.week_start}")
-        approvers = [request.user.manager] if request.user.manager and request.user.manager.role in (
-            Role.ADMIN, Role.MANAGER) else list(User.objects.filter(role=Role.ADMIN, is_active=True))
-        notify(approvers, actor=request.user, kind=Notification.Kind.TIMESHEET, link="/approvals?tab=timesheets",
+        notify(approvers_for(sheet, request.user), actor=request.user, kind=Notification.Kind.TIMESHEET, link="/approvals?tab=timesheets",
                title=f"{request.user.full_name} submitted a timesheet",
                body=f"Week of {sheet.week_start:%b %d}")
         return Response(self._payload(sheet))
@@ -208,7 +207,7 @@ class TimesheetViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewset
     def _review(self, request, approve: bool):
         with transaction.atomic():
             sheet = Timesheet.objects.select_for_update().select_related("user").get(pk=self.get_object().pk)
-            if not request.user.can_approve_for(sheet.user):
+            if sheet.user_id == request.user.pk or not access_for(request.user).can("approve", sheet):
                 raise PermissionDenied("You aren't this person's approver.")
             if sheet.status != Timesheet.Status.SUBMITTED:
                 raise Conflict("This timesheet isn't awaiting review.")

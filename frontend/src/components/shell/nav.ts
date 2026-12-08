@@ -1,5 +1,5 @@
 import {
-  AirplaneTiltIcon, BriefcaseIcon, BuildingsIcon, CalendarCheckIcon, ChartBarIcon, ClockIcon, FolderSimpleIcon, GearIcon, HouseIcon, type Icon as PhosphorIcon, ListChecksIcon, ShieldCheckIcon, StampIcon, UsersIcon,
+  AddressBookIcon, AirplaneTiltIcon, FileTextIcon, HeadsetIcon, BellIcon, BriefcaseIcon, BuildingsIcon, CalendarCheckIcon, ChartBarIcon, ClockIcon, FolderSimpleIcon, FunnelIcon, GearIcon, GraduationCapIcon, HouseIcon, type Icon as PhosphorIcon, KanbanIcon, ListChecksIcon, MegaphoneIcon, PhoneCallIcon, ShieldCheckIcon, StampIcon, UsersIcon,
 } from "@phosphor-icons/react";
 import type { Me } from "@/lib/types";
 
@@ -15,13 +15,23 @@ const ITEMS: Record<string, Omit<NavItem, "href">> = {
   "/dashboard": { label: "Home", icon: HouseIcon },
   "/my-work": { label: "My work", icon: ListChecksIcon },
   "/approvals": { label: "Approvals", icon: StampIcon, badge: "approvals" },
+  "/notifications": { label: "Notifications", icon: BellIcon },
+  "/leads": { label: "Leads", icon: FunnelIcon },
+  "/pipeline": { label: "Sales pipeline", icon: KanbanIcon },
+  "/follow-ups": { label: "Follow-ups", icon: PhoneCallIcon },
+  "/contacts": { label: "Contacts", icon: AddressBookIcon },
+  "/academy": { label: "Academy", icon: GraduationCapIcon },
+  "/central-sales": { label: "Central Sales", icon: MegaphoneIcon },
   "/projects": { label: "Projects", icon: FolderSimpleIcon },
+  "/support": { label: "Support", icon: HeadsetIcon },
+  "/quotations": { label: "Quotations", icon: FileTextIcon },
+  "/contracts": { label: "Contracts", icon: FileTextIcon },
   "/time": { label: "Time", icon: ClockIcon },
   "/attendance": { label: "Attendance", icon: CalendarCheckIcon },
   "/leave": { label: "Leave", icon: AirplaneTiltIcon },
   "/people": { label: "Directory", icon: UsersIcon },
   "/departments": { label: "Departments", icon: BuildingsIcon },
-  "/clients": { label: "Clients", icon: BriefcaseIcon },
+  "/clients": { label: "Customers", icon: BriefcaseIcon },
   "/reports": { label: "Reports", icon: ChartBarIcon },
   "/audit": { label: "Audit log", icon: ShieldCheckIcon },
   "/settings": { label: "Settings", icon: GearIcon },
@@ -38,20 +48,38 @@ export function itemForPath(pathname: string): NavItem | undefined {
 
 export function navFor(me: Me): { section: string; items: NavItem[] }[] {
   const c = me.capabilities;
-  const canApprove = c.approve_timesheets || c.approve_leave || me.role === "MANAGER";
+  const f = me.features ?? {};
+  const crm = f.crm || f["central-sales"];
+  // Everyone can raise and follow approval requests (expenses, reassignments…), so the inbox is always there.
   return [
     {
       section: "Workspace",
       items: [
         ...(c.view_projects ? [item("/my-work")] : []),
-        ...(canApprove ? [item("/approvals")] : []),
+        item("/approvals"),
         ...(c.view_projects ? [item("/projects")] : []),
+        ...(f["it-projects"] && c.view_support ? [item("/support")] : []),
         ...(c.log_time ? [item("/time")] : []),
+        item("/notifications"),
       ],
     },
     {
+      section: "Sales & CRM",
+      items: [
+        ...(crm && c.view_leads ? [item("/leads"), item("/pipeline")] : []),
+        ...(crm && c.view_activities && c.view_leads ? [item("/follow-ups")] : []),
+        ...(crm && c.view_contacts ? [item("/contacts")] : []),
+        ...(f["it-projects"] && c.view_sales ? [item("/quotations")] : []),
+        ...(f["central-sales"] && c.view_marketing ? [item("/central-sales")] : []),
+      ],
+    },
+    {
+      section: "Divisions",
+      items: [...(f.academy && c.view_academy ? [item("/academy")] : [])],
+    },
+    {
       section: "People",
-      items: [item("/attendance"), item("/leave"), item("/people"), item("/departments")],
+      items: [item("/attendance"), item("/leave"), item("/people"), ...(c.view_org ? [item("/departments")] : [])],
     },
     {
       section: "Business",

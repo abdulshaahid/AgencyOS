@@ -62,7 +62,7 @@ function Time() {
               <Button variant="ghost" size="icon" aria-label="Previous week" onClick={() => goto(addDays(weekStart, -7))}><CaretLeftIcon /></Button>
               <Button variant="ghost" size="sm" onClick={() => goto(new Date())}>Today</Button>
               <Button variant="ghost" size="icon" aria-label="Next week" onClick={() => goto(addDays(weekStart, 7))} disabled={isFuture}><CaretRightIcon /></Button>
-              {ts && <Badge tone={TIMESHEET_STATUS[ts.status].tone} dot className="ml-1">{TIMESHEET_STATUS[ts.status].label}</Badge>}
+              {ts && <Badge tone={TIMESHEET_STATUS[ts.status].tone} className="ml-1">{TIMESHEET_STATUS[ts.status].label}</Badge>}
             </div>
           }
         >

@@ -1,12 +1,18 @@
 import csv
 from datetime import date, timedelta
 
+from django.conf import settings
+from django.core.cache import cache
+from django.core.files.storage import default_storage
+from django.db import connection
 from django.db.models import Count, Q, Sum
-from django.http import HttpResponse
+from django.http import FileResponse, Http404, HttpResponse
 from django.utils import timezone
-from rest_framework import mixins, viewsets
+from rest_framework import mixins, serializers, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.parsers import FormParser, MultiPartParser
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -14,14 +20,27 @@ from apps.accounts.models import User
 from apps.attendance.models import AttendanceRecord, LeaveRequest
 from apps.attendance.views import attendance_scope_ids
 from apps.clients.models import Client
-from apps.projects.access import visible_projects, visible_tasks
+from apps.projects.access import manageable_projects, visible_projects
 from apps.projects.models import Project, Task
+from apps.rbac.drf import requires
+from apps.rbac.engine import access_for
+from apps.rbac.registry import ALL
 from apps.timesheets.models import TimeEntry, Timesheet, week_start_for
+from apps.timesheets.views import viewable_user_ids
 
+from . import entities, files, search
 from .capabilities import can
-from .models import ActivityLog, Notification
-from .permissions import IsAdmin
-from .serializers import ActivityLogSerializer, NotificationSerializer
+from .models import (ActivityLog, Attachment, CustomFieldDefinition, FeatureFlag, Notification, SavedView,
+                     SystemSetting)
+from .serializers import (
+    ActivityLogSerializer,
+    AttachmentSerializer,
+    CustomFieldDefinitionSerializer,
+    FeatureFlagSerializer,
+    NotificationSerializer,
+    SystemSettingSerializer,
+)
+from .services import log_activity
 
 S = Task.Status
 
@@ -51,49 +70,56 @@ class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
 
 
 class ActivityLogViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    """Audit log. Company-wide viewers see everything; department-scoped viewers see their departments
+    and their team's actions."""
+
     serializer_class = ActivityLogSerializer
-    permission_classes = [IsAdmin]
-    filterset_fields = ["target_type", "actor", "verb"]
-    search_fields = ["target_label", "verb", "actor__first_name", "actor__last_name"]
+    permission_classes = [requires("audit.view")]
+    filterset_fields = ["target_type", "target_id", "actor", "verb", "department_id"]
+    search_fields = ["target_label", "verb", "actor__first_name", "actor__last_name", "ip", "request_id"]
 
     def get_queryset(self):
-        return ActivityLog.objects.select_related("actor")
+        acc = access_for(self.request.user)
+        qs = ActivityLog.objects.select_related("actor")
+        if acc.level("audit.view") < ALL:
+            depts, teams = set(), set()
+            for g in acc.grants.get("audit.view", ()):
+                depts |= g.departments
+                teams |= g.teams
+            qs = qs.filter(Q(department_id__in=depts) | Q(actor_id__in=acc.team_user_ids(frozenset(teams))))
+        p = self.request.query_params
+        if d := p.get("date_from"):
+            qs = qs.filter(created_at__date__gte=d)
+        if d := p.get("date_to"):
+            qs = qs.filter(created_at__date__lte=d)
+        return qs
+
+    @action(detail=False, methods=["get"])
+    def export(self, request):
+        if not access_for(request.user).has("audit.export"):
+            raise PermissionDenied("You don't have permission to export the audit log.")
+        qs = self.filter_queryset(self.get_queryset())[:20000]
+        resp = HttpResponse(content_type="text/csv")
+        resp["Content-Disposition"] = 'attachment; filename="audit-log.csv"'
+        w = csv.writer(resp)
+        w.writerow(["When", "Actor", "Action", "Record type", "Record id", "Record", "IP", "Request", "Changes"])
+        for a in qs:
+            w.writerow([a.created_at.isoformat(), a.actor.full_name if a.actor_id and a.actor else "System",
+                        a.verb, a.target_type, a.target_id, a.target_label, a.ip or "", a.request_id,
+                        "; ".join(f"{k}: {v[0]} → {v[1]}" for k, v in (a.changes or {}).items())])
+        log_activity(request.user, "audit.exported", request.user, rows=len(qs))
+        return resp
 
 
 class SearchView(APIView):
-    """Global command-palette search, scoped to what the user may see."""
+    """Global command-palette search across every registered module, scoped to what the user may see."""
 
     def get(self, request):
         q = (request.query_params.get("q") or "").strip()
-        user = request.user
         if len(q) < 2:
             return Response({"results": []})
-        results = []
-        if can(user, "view_projects"):
-            for p in visible_projects(user).filter(Q(name__icontains=q) | Q(key__iexact=q)).select_related("client")[:5]:
-                results.append({"type": "project", "id": p.pk, "title": p.name, "subtitle": p.client.name,
-                                "href": f"/projects/{p.pk}"})
-            tq = Q(title__icontains=q)
-            if "-" in q:
-                key, _, num = q.partition("-")
-                if num.isdigit():
-                    tq |= Q(project__key__iexact=key, number=int(num))
-            for t in visible_tasks(user).filter(tq).select_related("project")[:8]:
-                results.append({"type": "task", "id": t.pk, "title": t.title, "subtitle": f"{t.code} · {t.project.name}",
-                                "href": f"/projects/{t.project_id}?task={t.pk}"})
-        if can(user, "view_clients"):
-            cq = Client.objects.filter(name__icontains=q)
-            if not user.is_admin:
-                cq = cq.filter(Q(account_manager=user) | Q(projects__manager=user) | Q(projects__members=user)).distinct()
-            for c in cq[:5]:
-                results.append({"type": "client", "id": c.pk, "title": c.name, "subtitle": c.industry,
-                                "href": f"/clients/{c.pk}"})
-        people = User.objects.filter(is_active=True).filter(
-            Q(first_name__icontains=q) | Q(last_name__icontains=q) | Q(email__icontains=q))[:5]
-        for u in people:
-            results.append({"type": "person", "id": u.pk, "title": u.full_name, "subtitle": u.job_title,
-                            "href": f"/people/{u.pk}"})
-        return Response({"results": results})
+        types = set(filter(None, (request.query_params.get("types") or "").split(","))) or None
+        return Response({"results": search.search(request.user, q[:100], types)})
 
 
 def _task_counts(qs):
@@ -124,9 +150,11 @@ def _hours_series(entries_qs, days: int = 14):
 class DashboardView(APIView):
     def get(self, request):
         user = request.user
+        acc = access_for(user)
         today = timezone.localdate()
         week = week_start_for(today)
-        data: dict = {"role": user.role, "today": today.isoformat()}
+        role = user.primary_role
+        data: dict = {"role": role.code if role else None, "today": today.isoformat()}
 
         # --- Personal block (everyone) ---
         my_tasks = Task.objects.filter(assignee=user).select_related("project", "assignee")
@@ -144,24 +172,24 @@ class DashboardView(APIView):
         }
 
         # --- Approvals inbox counts ---
-        approvals = {"reviews": 0, "timesheets": 0, "leave": 0}
-        if user.is_admin or user.is_manager:
-            rq = Task.objects.filter(status=S.IN_REVIEW)
-            approvals["reviews"] = (rq if user.is_admin else rq.filter(project__manager=user)).count()
+        approvals = {"reviews": 0, "timesheets": 0, "leave": 0, "requests": 0}
+        if acc.has("projects.edit"):
+            approvals["reviews"] = Task.objects.filter(status=S.IN_REVIEW, project__in=manageable_projects(user)).count()
+        if acc.has("timesheets.approve"):
             ts = Timesheet.objects.filter(status=Timesheet.Status.SUBMITTED).exclude(user=user)
-            approvals["timesheets"] = (ts if user.is_admin else ts.filter(user_id__in=user.team_ids())).count()
-        if can(user, "approve_leave"):
+            approvals["timesheets"] = acc.filter(ts, "approve").count()
+        if acc.has("leave.approve"):
             lq = LeaveRequest.objects.filter(status=LeaveRequest.Status.PENDING).exclude(user=user)
-            if user.is_manager:
-                lq = lq.filter(user_id__in=user.team_ids())
-            approvals["leave"] = lq.count()
+            approvals["leave"] = acc.filter(lq, "approve").count()
+        from apps.approvals.models import ApprovalRequest
+
+        approvals["requests"] = ApprovalRequest.objects.filter(status=ApprovalRequest.Status.PENDING,
+                                                               pending_approvers=user).count()
         data["approvals"] = approvals
 
         # --- Portfolio (admin / manager) ---
-        if user.is_admin or user.is_manager:
-            projects = visible_projects(user)
-            if user.is_manager:
-                projects = projects.filter(manager=user)
+        if acc.has("projects.create"):
+            projects = manageable_projects(user)
             open_projects = projects.filter(status__in=[Project.Status.ACTIVE, Project.Status.PLANNING,
                                                         Project.Status.ON_HOLD])
             proj_rows = []
@@ -188,8 +216,9 @@ class DashboardView(APIView):
                     due_date__lt=today).exclude(status=S.DONE).select_related("project", "assignee").order_by(
                     "due_date")[:6]],
             }
-            if user.is_admin:
+            if acc.has("clients.view", ALL):
                 data["portfolio"]["clients"] = Client.objects.filter(status=Client.Status.ACTIVE).count()
+            if acc.has("people.view", ALL) and acc.has("projects.view", ALL):
                 data["portfolio"]["headcount"] = User.objects.filter(is_active=True).count()
 
         # --- People (admin / HR / manager) ---
@@ -242,6 +271,9 @@ class ReportsView(APIView):
             raise ValidationError({"detail": "Unknown report."})
         columns, rows, extra = handler(user, start, end)
         if p.get("export") == "csv":
+            if not access_for(user).has("reports.export"):
+                raise PermissionDenied("You don't have permission to export reports.")
+            log_activity(user, "report.exported", user, report=report, date_from=start, date_to=end)
             resp = HttpResponse(content_type="text/csv")
             resp["Content-Disposition"] = f'attachment; filename="{report}-{start}-{end}.csv"'
             w = csv.writer(resp)
@@ -254,9 +286,14 @@ class ReportsView(APIView):
     # Scope helpers
     def _entries(self, user, start, end):
         qs = TimeEntry.objects.filter(date__range=(start, end))
-        if user.is_admin or user.is_hr:
+        ids = viewable_user_ids(user)
+        if ids is None:
             return qs
-        return qs.filter(Q(project__manager=user) | Q(user_id__in=user.team_ids() | {user.pk}))
+        return qs.filter(Q(project__in=manageable_projects(user)) | Q(user_id__in=ids))
+
+    def _require_projects(self, user, what):
+        if not access_for(user).has("projects.view"):
+            raise PermissionDenied(f"{what} reports need access to projects.")
 
     def _people(self, user):
         qs = User.objects.filter(is_active=True).select_related("department")
@@ -264,8 +301,7 @@ class ReportsView(APIView):
         return qs if ids is None else qs.filter(pk__in=ids)
 
     def time_report(self, user, start, end):
-        if user.is_hr:
-            raise PermissionDenied("Time reports are available to admins and managers.")
+        self._require_projects(user, "Time")
         group = self.request.query_params.get("group", "project")
         entries = self._entries(user, start, end)
         key_map = {
@@ -294,9 +330,8 @@ class ReportsView(APIView):
                             if (end - start).days < 92 else []}
 
     def utilization(self, user, start, end):
-        if user.is_hr:
-            raise PermissionDenied("Utilization is available to admins and managers.")
-        people = self._people(user).exclude(role="HR")
+        self._require_projects(user, "Utilization")
+        people = self._people(user).filter(pk__in=User.objects.with_permission("timesheets.create").values("pk"))
         weekdays = sum(1 for i in range((end - start).days + 1) if (start + timedelta(i)).weekday() < 5)
         rows = []
         mins = dict(TimeEntry.objects.filter(date__range=(start, end), user__in=people)
@@ -322,8 +357,7 @@ class ReportsView(APIView):
         return cols, rows, {}
 
     def projects_report(self, user, start, end):
-        if user.is_hr:
-            raise PermissionDenied("Project reports are available to admins and managers.")
+        self._require_projects(user, "Project")
         projects = visible_projects(user).select_related("client", "manager")
         today = timezone.localdate()
         rows = []
@@ -375,3 +409,310 @@ class ReportsView(APIView):
                 {"key": "half_days", "label": "Half days"}, {"key": "remote_days", "label": "Remote"},
                 {"key": "leave_days", "label": "Leave"}, {"key": "attendance_pct", "label": "Attendance %"}]
         return cols, rows, {"working_days": weekdays}
+
+
+# --- Attachments ----------------------------------------------------------------------------------
+
+def _attachment_target(att: Attachment):
+    model = att.content_type.model_class()
+    entity = entities.for_model(model)
+    if entity is None:
+        raise Http404
+    return entity
+
+
+class AttachmentViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, mixins.DestroyModelMixin,
+                        viewsets.GenericViewSet):
+    """Files on any registered record. Listing needs view access to the record; uploading needs edit access."""
+
+    serializer_class = AttachmentSerializer
+    parser_classes = [MultiPartParser, FormParser]
+
+    def _record(self, action_name="view"):
+        p = self.request.query_params if self.request.method == "GET" else self.request.data
+        key, object_id = p.get("entity"), p.get("object_id")
+        if not key or not object_id:
+            raise ValidationError({"entity": "entity and object_id are required."})
+        return key, entities.resolve(self.request.user, key, object_id, action_name)
+
+    def get_queryset(self):
+        from django.contrib.contenttypes.models import ContentType
+
+        if self.action == "list":
+            _, obj = self._record("view")
+            return Attachment.objects.filter(content_type=ContentType.objects.get_for_model(type(obj)),
+                                             object_id=obj.pk).select_related("uploaded_by")
+        return Attachment.objects.select_related("uploaded_by", "content_type")
+
+    def get_object(self):
+        att = super().get_object()
+        entity = _attachment_target(att)
+        entities.resolve(self.request.user, entity.key, att.object_id, "view")
+        return att
+
+    def create(self, request, *args, **kwargs):
+        from django.contrib.contenttypes.models import ContentType
+
+        key, obj = self._record("edit")
+        upload = request.FILES.get("file")
+        if upload is None:
+            raise ValidationError({"file": "Choose a file to upload."})
+        files.validate_upload(upload)
+        needs_scan = bool(settings.UPLOADS["CLAMAV_HOST"])
+        att = Attachment.objects.create(
+            content_type=ContentType.objects.get_for_model(type(obj)), object_id=obj.pk, file=upload,
+            name=upload.name[:255], size=upload.size, mime_type=files.guess_mime(upload.name),
+            sha256=files.sha256_of(upload), uploaded_by=request.user,
+            scan_status=Attachment.Scan.PENDING if needs_scan else Attachment.Scan.SKIPPED,
+        )
+        if needs_scan:
+            from django.db import transaction
+
+            from .tasks import scan_attachment
+
+            transaction.on_commit(lambda: scan_attachment.delay(att.pk))
+        log_activity(request.user, "attachment.added", obj, file=att.name, size=att.size)
+        return Response(self.get_serializer(att).data, status=201)
+
+    def perform_destroy(self, att):
+        entity = _attachment_target(att)
+        obj = entities.resolve(self.request.user, entity.key, att.object_id, "view")
+        if att.uploaded_by_id != self.request.user.pk and not access_for(self.request.user).can("edit", obj):
+            raise PermissionDenied("Only the uploader or someone who can edit the record can remove this file.")
+        name = att.name
+        default_storage.delete(att.file.name)
+        att.delete()
+        log_activity(self.request.user, "attachment.removed", obj, file=name)
+
+    @action(detail=True, methods=["get"])
+    def download(self, request, pk=None):
+        att = self.get_object()
+        if not files.is_downloadable(att):
+            raise PermissionDenied("This file is still being scanned or was blocked.")
+        return Response({"url": files.signed_url(att), "expires_in": settings.UPLOADS["URL_TTL_SECONDS"]})
+
+
+class FileDownloadView(APIView):
+    """Serves a local-storage file for a signed, expiring token. Access to the record is checked again."""
+
+    def get(self, request, token):
+        pk = files.unsign(token)
+        att = Attachment.objects.select_related("content_type").filter(pk=pk).first() if pk else None
+        if att is None:
+            raise Http404
+        entity = _attachment_target(att)
+        entities.resolve(request.user, entity.key, att.object_id, "view")
+        if not files.is_downloadable(att):
+            raise PermissionDenied("This file is still being scanned or was blocked.")
+        resp = FileResponse(default_storage.open(att.file.name, "rb"), as_attachment=True, filename=att.name,
+                            content_type=att.mime_type or "application/octet-stream")
+        resp["X-Content-Type-Options"] = "nosniff"
+        resp["Cache-Control"] = "private, no-store"
+        return resp
+
+
+# --- Settings: custom fields, feature flags, system settings ----------------------------------------
+
+class CustomFieldDefinitionViewSet(viewsets.ModelViewSet):
+    """Anyone may read the definitions for a record type (forms need them); changing them needs settings.edit."""
+
+    serializer_class = CustomFieldDefinitionSerializer
+    pagination_class = None
+
+    def get_permissions(self):
+        perms = super().get_permissions()
+        if self.request.method not in ("GET", "HEAD", "OPTIONS"):
+            perms.append(requires("settings.edit")())
+        return perms
+
+    def get_queryset(self):
+        qs = CustomFieldDefinition.objects.select_related("department")
+        p = self.request.query_params
+        if p.get("entity"):
+            qs = qs.filter(entity=p["entity"])
+        if p.get("active") == "1":
+            qs = qs.filter(is_active=True)
+        if p.get("department"):
+            qs = qs.filter(Q(department__isnull=True) | Q(department_id=p["department"]))
+        return qs
+
+    def perform_create(self, serializer):
+        obj = serializer.save(created_by=self.request.user)
+        log_activity(self.request.user, "custom_field.created", obj, entity=obj.entity, key=obj.key)
+
+    def perform_update(self, serializer):
+        obj = serializer.save()
+        log_activity(self.request.user, "custom_field.updated", obj, entity=obj.entity, key=obj.key)
+
+    def perform_destroy(self, obj):
+        # Values stay in records' custom_data; deactivating keeps history readable.
+        obj.is_active = False
+        obj.save(update_fields=["is_active", "updated_at"])
+        log_activity(self.request.user, "custom_field.archived", obj, entity=obj.entity, key=obj.key)
+
+    @action(detail=False, methods=["get"])
+    def entities(self, request):
+        return Response([{"key": e.key, "label": e.label} for e in entities.all_entities()])
+
+
+class FeatureFlagViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.UpdateModelMixin,
+                         viewsets.GenericViewSet):
+    serializer_class = FeatureFlagSerializer
+    queryset = FeatureFlag.objects.prefetch_related("departments", "business_units", "users")
+    pagination_class = None
+    lookup_field = "key"
+    lookup_value_regex = "[^/]+"
+
+    def get_permissions(self):
+        code = "settings.view" if self.request.method in ("GET", "HEAD", "OPTIONS") else "settings.edit"
+        return super().get_permissions() + [requires(code)()]
+
+    def perform_update(self, serializer):
+        was = serializer.instance.enabled
+        obj = serializer.save(updated_by=self.request.user)
+        log_activity(self.request.user, "feature.updated", obj, label=obj.key, was_enabled=was,
+                     enabled=obj.enabled, departments=[d.pk for d in obj.departments.all()],
+                     business_units=[b.pk for b in obj.business_units.all()])
+
+
+class MyFeaturesView(APIView):
+    def get(self, request):
+        from .flags import enabled_for
+
+        return Response(enabled_for(request.user))
+
+
+class SystemSettingViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.UpdateModelMixin,
+                           viewsets.GenericViewSet):
+    serializer_class = SystemSettingSerializer
+    queryset = SystemSetting.objects.all()
+    lookup_field = "key"
+    lookup_value_regex = "[^/]+"
+    pagination_class = None
+
+    def get_permissions(self):
+        code = "settings.view" if self.request.method in ("GET", "HEAD", "OPTIONS") else "settings.edit"
+        return super().get_permissions() + [requires(code)()]
+
+    def perform_update(self, serializer):
+        before = serializer.instance.value
+        obj = serializer.save(updated_by=self.request.user)
+        log_activity(self.request.user, "setting.updated", obj, label=obj.key, before=before, after=obj.value)
+
+
+# --- Health -----------------------------------------------------------------------------------------
+
+class HealthView(APIView):
+    """Liveness: the process answers."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        return Response({"status": "ok"})
+
+
+class ReadyView(APIView):
+    """Readiness: database, cache, broker and storage reachable. 503 when any required dependency is down."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        checks: dict[str, str] = {}
+        try:
+            with connection.cursor() as c:
+                c.execute("SELECT 1")
+            checks["database"] = "ok"
+        except Exception as exc:  # noqa: BLE001
+            checks["database"] = f"error: {exc.__class__.__name__}"
+        try:
+            cache.set("fb360:ready", "1", 5)
+            checks["cache"] = "ok" if cache.get("fb360:ready") == "1" else "error"
+        except Exception as exc:  # noqa: BLE001
+            checks["cache"] = f"error: {exc.__class__.__name__}"
+        if settings.REDIS_URL and not getattr(settings, "CELERY_TASK_ALWAYS_EAGER", False):
+            try:
+                import redis
+
+                redis.Redis.from_url(settings.CELERY_BROKER_URL, socket_timeout=2).ping()
+                checks["broker"] = "ok"
+            except Exception as exc:  # noqa: BLE001
+                checks["broker"] = f"error: {exc.__class__.__name__}"
+        else:
+            checks["broker"] = "not configured"
+        try:
+            default_storage.exists("healthcheck")
+            checks["storage"] = "ok"
+        except Exception as exc:  # noqa: BLE001
+            checks["storage"] = f"error: {exc.__class__.__name__}"
+        ok = all(v in ("ok", "not configured") for v in checks.values())
+        return Response({"status": "ok" if ok else "degraded", "checks": checks}, status=200 if ok else 503)
+
+
+# ------------------------------------------------------------------ notification preferences & saved views
+class NotificationPreferencesView(APIView):
+    """GET/PUT the signed-in user's delivery choices per notification kind (in-app, email)."""
+
+    def get(self, request):
+        from .models import NotificationPreference
+
+        prefs = {p.kind: p for p in NotificationPreference.objects.filter(user=request.user)}
+        return Response([{"kind": k, "label": label, "in_app": prefs[k].in_app if k in prefs else True,
+                          "email": prefs[k].email if k in prefs else False,
+                          "locked": k == Notification.Kind.SECURITY}
+                         for k, label in Notification.Kind.choices])
+
+    def put(self, request):
+        from .models import NotificationPreference
+
+        rows = request.data if isinstance(request.data, list) else []
+        for r in rows:
+            kind = r.get("kind")
+            if kind not in Notification.Kind.values or kind == Notification.Kind.SECURITY:
+                continue
+            NotificationPreference.objects.update_or_create(
+                user=request.user, kind=kind,
+                defaults={"in_app": bool(r.get("in_app", True)), "email": bool(r.get("email", False))})
+        return self.get(request)
+
+
+class SavedViewSerializer(serializers.ModelSerializer):
+    is_mine = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SavedView
+        fields = ["id", "entity", "name", "filters", "columns", "sort", "layout", "is_shared", "position", "is_mine"]
+
+    def get_is_mine(self, obj):
+        return obj.owner_id == self.context["request"].user.pk
+
+
+class SavedViewViewSet(viewsets.ModelViewSet):
+    serializer_class = SavedViewSerializer
+    pagination_class = None
+
+    def get_queryset(self):
+        from django.db.models import Q
+
+        qs = SavedView.objects.filter(Q(owner=self.request.user) | Q(is_shared=True))
+        if e := self.request.query_params.get("entity"):
+            qs = qs.filter(entity=e)
+        return qs
+
+    def perform_create(self, serializer):
+        if serializer.validated_data.get("is_shared") and not access_for(self.request.user).has("settings.edit"):
+            serializer.validated_data["is_shared"] = False
+        serializer.save(owner=self.request.user)
+
+    def _own(self, obj):
+        if obj.owner_id != self.request.user.pk:
+            raise PermissionDenied("Only whoever saved this view can change it.")
+
+    def perform_update(self, serializer):
+        self._own(serializer.instance)
+        serializer.save()
+
+    def perform_destroy(self, obj):
+        self._own(obj)
+        obj.delete()

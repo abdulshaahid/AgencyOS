@@ -9,7 +9,8 @@ export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   // /login stays reachable even with a cookie: the cookie may be stale.
-  if (pathname === "/login") return NextResponse.next();
+  // /verify/<code> is the public certificate check printed as a QR code.
+  if (pathname === "/login" || pathname.startsWith("/verify/")) return NextResponse.next();
   if (!hasSession) {
     const url = new URL("/login", request.url);
     if (pathname !== "/") url.searchParams.set("next", pathname + search);

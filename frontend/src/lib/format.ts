@@ -74,3 +74,21 @@ export function parseDuration(input: string): number | null {
 export function isoDate(d: Date) {
   return format(d, "yyyy-MM-dd");
 }
+
+/** Indian rupee formatting with lakh/crore grouping: 1234567.5 → "₹12,34,567.50". */
+export function formatINR(v: string | number | null | undefined, opts: { decimals?: 0 | 2; symbol?: boolean } = {}) {
+  const n = typeof v === "string" ? Number(v) : v ?? 0;
+  if (!Number.isFinite(n)) return "—";
+  const decimals = opts.decimals ?? 2;
+  const s = new Intl.NumberFormat("en-IN", {
+    style: opts.symbol === false ? "decimal" : "currency", currency: "INR",
+    minimumFractionDigits: decimals, maximumFractionDigits: decimals,
+  }).format(n);
+  return s;
+}
+
+export function fmtBytes(n: number) {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(0)} KB`;
+  return `${(n / 1024 / 1024).toFixed(1)} MB`;
+}

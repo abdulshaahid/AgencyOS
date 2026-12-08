@@ -3,8 +3,8 @@
 import { createContext, useContext, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
-import { api, ApiError, setUnauthenticatedHandler } from "./api";
-import type { Capability, Me } from "./types";
+import { api, ApiError, setMfaSetupRequiredHandler, setUnauthenticatedHandler } from "./api";
+import type { Capability, Me, ScopeName } from "./types";
 
 const MeContext = createContext<Me | null>(null);
 
@@ -18,7 +18,21 @@ export function useCan(cap: Capability): boolean {
   return useMe().capabilities[cap];
 }
 
-export function SessionProvider({ children, fallback }: { children: React.ReactNode; fallback: React.ReactNode }) {
+const SCOPE_RANK: Record<ScopeName, number> = { own: 1, team: 2, business_unit: 3, department: 4, all: 5 };
+
+/** True when the user holds `code` (e.g. "projects.assign") at `min` scope or wider. UI hint only: the API decides. */
+export function hasPermission(me: Me, code: string, min: ScopeName = "own"): boolean {
+  const held = me.permissions[code];
+  return !!held && SCOPE_RANK[held] >= SCOPE_RANK[min];
+}
+
+export function usePermission(code: string, min: ScopeName = "own"): boolean {
+  return hasPermission(useMe(), code, min);
+}
+
+export function SessionProvider({
+  children, fallback, mfaGate,
+}: { children: React.ReactNode; fallback: React.ReactNode; mfaGate?: (me: Me) => React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const qc = useQueryClient();
@@ -30,6 +44,7 @@ export function SessionProvider({ children, fallback }: { children: React.ReactN
   });
 
   useEffect(() => {
+    setMfaSetupRequiredHandler(() => qc.invalidateQueries({ queryKey: ["me"] }));
     setUnauthenticatedHandler(() => {
       qc.clear();
       // Clear a stale cookie so the edge proxy stops treating us as signed in.
@@ -48,6 +63,9 @@ export function SessionProvider({ children, fallback }: { children: React.ReactN
       );
     }
     return <>{fallback}</>;
+  }
+  if (me.data.mfa?.setup_required && mfaGate) {
+    return <MeContext.Provider value={me.data}>{mfaGate(me.data)}</MeContext.Provider>;
   }
   return <MeContext.Provider value={me.data}>{children}</MeContext.Provider>;
 }

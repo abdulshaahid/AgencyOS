@@ -7,11 +7,11 @@ import {
   BuildingsIcon, CalendarIcon, EnvelopeIcon, ShieldIcon, TextTIcon, UserIcon, UserPlusIcon, UsersIcon,
 } from "@phosphor-icons/react";
 import { api } from "@/lib/api";
-import { useDebounced, useDepartments } from "@/lib/hooks";
+import { useDebounced, useDepartments, useRoles } from "@/lib/hooks";
 import { fmtDate } from "@/lib/format";
-import { ROLE } from "@/lib/meta";
+import { roleTone } from "@/lib/meta";
 import { useMe } from "@/lib/session";
-import type { Paginated, Role, User } from "@/lib/types";
+import type { Paginated, User } from "@/lib/types";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,7 @@ export default function PeoplePage() {
   const [adding, setAdding] = useState(false);
   const q = useDebounced(search);
   const canManage = me.capabilities.manage_users;
+  const roles = useRoles(me.capabilities.view_roles || canManage);
   const list = useQuery({
     queryKey: ["users", q, role, dept, inactive],
     queryFn: () => api.get<Paginated<User>>("/users", { search: q, role, department: dept, include_inactive: inactive ? 1 : undefined, page_size: 300 }),
@@ -38,13 +39,13 @@ export default function PeoplePage() {
 
   return (
     <div>
-      <PageHeader icon={<UsersIcon />} title="Directory" description={list.data ? `${list.data.count} people` : "Everyone at the agency"}
+      <PageHeader icon={<UsersIcon />} title="Directory" description={list.data ? `${list.data.count} people` : "Everyone you can see across the organisation"}
       >
         <ViewBar views={
           <div className="flex flex-wrap items-center gap-1">
             <FilterSelect label="Role" value={role} onChange={setRole}>
               <option value="">All roles</option>
-              {(Object.keys(ROLE) as Role[]).map((r) => <option key={r} value={r}>{ROLE[r].label}</option>)}
+              {roles.data?.map((r) => <option key={r.code} value={r.code}>{r.name}</option>)}
             </FilterSelect>
             <FilterSelect label="Department" value={dept} onChange={setDept}>
               <option value="">All departments</option>
@@ -72,7 +73,7 @@ export default function PeoplePage() {
                       <span className="hidden truncate text-[12px] text-muted 2xl:inline">{u.job_title}</span>
                     </span>
                   </Td>
-                  <Td><Badge tone={ROLE[u.role].tone}>{ROLE[u.role].label}</Badge></Td>
+                  <Td><Badge tone={roleTone(u.role)}>{u.role_name}</Badge>{u.roles.length > 1 && <span className="ml-1 text-[12px] text-subtle">+{u.roles.length - 1}</span>}</Td>
                   <Td className="whitespace-nowrap">{u.department?.name ?? <span className="text-subtle">—</span>}</Td>
                   <Td className="whitespace-nowrap">{u.manager ? <span className="flex items-center gap-1.5"><Avatar user={u.manager} size="xs" />{u.manager.full_name}</span> : <span className="text-subtle">—</span>}</Td>
                   <Td className="text-muted">{u.email}</Td>

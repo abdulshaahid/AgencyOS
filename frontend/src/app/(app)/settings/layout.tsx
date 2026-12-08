@@ -1,0 +1,32 @@
+"use client";
+
+import { usePathname, useRouter } from "next/navigation";
+import { GearIcon } from "@phosphor-icons/react";
+import { hasPermission, useMe } from "@/lib/session";
+import { PageHeader, Tabs } from "@/components/ui/misc";
+
+export default function SettingsLayout({ children }: { children: React.ReactNode }) {
+  const me = useMe();
+  const router = useRouter();
+  const pathname = usePathname();
+  const tabs = [
+    { value: "/settings", label: "My account" },
+    { value: "/settings/security", label: "Security" },
+    ...(me.capabilities.view_org ? [{ value: "/settings/organisation", label: "Organisation" }] : []),
+    ...(me.capabilities.view_roles ? [{ value: "/settings/roles", label: "Roles & permissions" }] : []),
+    ...(hasPermission(me, "settings.view") ? [{ value: "/settings/fields", label: "Custom fields" }, { value: "/settings/features", label: "Features" }] : []),
+    ...(me.capabilities.manage_pipelines || hasPermission(me, "settings.edit") ? [{ value: "/settings/sales", label: "Sales" }] : []),
+    ...(me.features?.["it-projects"] && me.capabilities.view_support ? [{ value: "/settings/support", label: "Support SLAs" }] : []),
+    ...(hasPermission(me, "automation.view") ? [{ value: "/settings/automation", label: "Automation" }] : []),
+    { value: "/settings/approvals", label: hasPermission(me, "approvals.view") ? "Approvals" : "Delegation" },
+  ];
+  const active = [...tabs].reverse().find((t) => pathname === t.value || pathname.startsWith(`${t.value}/`))?.value ?? "/settings";
+  return (
+    <div className="max-w-5xl">
+      <PageHeader icon={<GearIcon />} title="Settings" description="Your account, and how FyndBiz 360 is set up for everyone.">
+        <Tabs value={active} onValueChange={(v) => router.push(v)} items={tabs} />
+      </PageHeader>
+      {children}
+    </div>
+  );
+}

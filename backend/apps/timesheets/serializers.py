@@ -99,4 +99,7 @@ class TimesheetSerializer(serializers.ModelSerializer):
 
     def get_can_review(self, obj):
         viewer = self.context["request"].user
-        return obj.status == Timesheet.Status.SUBMITTED and viewer.can_approve_for(obj.user)
+        from apps.rbac.engine import access_for
+
+        return (obj.status == Timesheet.Status.SUBMITTED and obj.user_id != viewer.pk
+                and access_for(viewer).can("approve", obj))

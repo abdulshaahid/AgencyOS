@@ -1,17 +1,25 @@
-# Agency OS
+# FyndBiz 360 (built on Agency OS)
 
-Internal operations workspace for an agency: people, departments, clients, projects and tasks, time tracking with weekly timesheets, attendance, leave, approvals and reports. The UI follows Notion's look and feel.
+The operations platform for FyndBiz Global. Agency OS (people, departments, clients, projects and tasks, timesheets,
+attendance, leave, approvals and reports) is being extended stage by stage into FyndBiz 360, following
+[`docs/FyndBiz_360_SRS.md`](docs/FyndBiz_360_SRS.md). **Stage 0 (platform & access control), Stage 1 (CRM, Central Sales, Academy, automation and approvals) and
+Stage 2 (Fynd Tech IT projects: quotations, contracts, milestones, QA, bugs, deliverables, payments, support and
+profitability) are complete.** The UI
+follows Notion's look and feel.
 
 | Layer | Stack |
 |---|---|
 | Backend | Python 3.12, Django 6, Django REST Framework, PostgreSQL 16 |
 | Frontend | Next.js 16 (App Router), React 19, Tailwind CSS 4, TanStack Query, Radix UI, dnd-kit |
-| Auth | Django session cookie + CSRF. Next.js proxies `/api/*` to Django, so the browser only ever talks to one origin. |
+| Auth | Django session cookie + CSRF for the web (Next.js proxies `/api/*`, so there is one origin). JWT for the mobile app. TOTP MFA. |
+| Platform | Redis (cache + Celery broker), Celery worker and beat, S3-compatible storage (MinIO locally), optional ClamAV, OpenAPI (drf-spectacular), Sentry |
 
 ```
-backend/    Django project (config/) and apps: accounts, clients, projects, timesheets, attendance, core
+backend/    Django project (config/) and apps: core (platform services), orgs, rbac, accounts, clients,
+            projects, timesheets, attendance, crm, marketing, academy, approvals, automation
 frontend/   Next.js app (src/app routes, src/features domain UI, src/components/ui primitives)
-docker-compose.yml   Postgres + API + UI in one command
+docs/       SRS, build plan, architecture, traceability matrix, assumptions
+docker-compose.yml   Postgres + Redis + API + Celery + UI (MinIO and ClamAV as optional profiles)
 ```
 
 ## Running locally
@@ -33,7 +41,13 @@ cp .env.example .env            # then edit DATABASE_URL / secret if needed
 python manage.py migrate
 python manage.py seed_demo      # optional demo data (--reset to wipe and re-seed)
 python manage.py runserver 127.0.0.1:8000
+# optional, for background jobs (virus scans, expiring grants, pruning); needs REDIS_URL set:
+celery -A config worker -l info   &   celery -A config beat -l info
 ```
+
+Without Redis everything still works: the cache is in-process, and no jobs run unless you set `CELERY_TASK_ALWAYS_EAGER=true`.
+API docs are at http://localhost:8000/api/docs (OpenAPI schema at `/api/schema`).
+Regenerate the frontend's API types with `cd frontend && pnpm gen:api`.
 
 **3. Frontend** (port 3005):
 
@@ -49,49 +63,76 @@ Open http://localhost:3005. If you serve the UI on another origin or port, add i
 ### With Docker
 
 ```bash
-DJANGO_SECRET_KEY=$(openssl rand -hex 32) docker compose up --build
+DJANGO_SECRET_KEY=$(openssl rand -hex 32) \
+FIELD_ENCRYPTION_KEY=$(python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())") \
+docker compose up --build
 docker compose exec backend python manage.py seed_demo
+# optional: docker compose --profile s3 --profile scan up   (see the header of docker-compose.yml)
 ```
 
 ## Demo accounts
 
-All accounts use the password `Agency@2026`. The login page shows one-click demo buttons only when `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=true`.
+All accounts use the password `Agency@2026`. The login page shows one-click demo buttons unless `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=false`.
+The seed builds the FyndBiz Global structure: 8 SRS departments plus HR & Administration, with FyndAds Agency / Academy
+and Fynd Tech IT & Software Solutions / Fynd Tech Academy as business units, and four teams.
 
-| Role | Email |
+| Role (scope) | Email |
 |---|---|
-| Admin | admin@agencyos.dev |
-| HR | hr@agencyos.dev, farah@agencyos.dev |
-| Manager | arjun@ (Engineering), sara@ (Marketing), rohan@ (Design), leela@ (Client Services) agencyos.dev |
-| Employee | rahul@, neha@, kiran@, aditya@, sneha@, zoya@, ananya@, isha@, tara@, vikram@, meera@, dev@, nikhil@, omkar@, riya@agencyos.dev |
+| Administrator | admin@agencyos.dev |
+| CEO · COO · Director | ceo@, coo@, director@agencyos.dev |
+| Department head: FyndAds (Agency + Academy) | sara@agencyos.dev |
+| Department head: Fynd Tech (IT + Academy) | arjun@agencyos.dev |
+| Department head: Job Consultancy | imran@agencyos.dev |
+| Central Sales head · Sales executive | kabir@, yash@agencyos.dev |
+| Sales executives: FyndAds Agency (Client Services team) | aisha@, arun@agencyos.dev |
+| Business development: Fynd Tech IT (quotations, contracts) | sanjay@agencyos.dev |
+| Head, FyndAds Academy (business-unit head) | divya@agencyos.dev |
+| Head, Fynd Tech Academy (business-unit head; sees no IT projects) | tanvi@agencyos.dev |
+| Finance head · Accounts executive (records project receipts) | anita@, deepak@agencyos.dev |
+| HR executive | hr@, farah@agencyos.dev |
+| Team leader + project manager | rohan@ (Brand & Design), leela@ (Client Services) agencyos.dev |
+| Academy counsellor · trainer (FyndAds Academy) | nisha@, manoj@agencyos.dev |
+| Trainer (Fynd Tech Academy) | pooja@agencyos.dev |
+| Recruitment executive | lakshmi@agencyos.dev |
+| Developer (`sneha@` is QA on the Bluepeak patient app) | rahul@, neha@, kiran@, aditya@, sneha@, zoya@agencyos.dev |
+| Employee | ananya@, isha@, tara@, vikram@, meera@, dev@, nikhil@, omkar@, riya@agencyos.dev |
 
-The seed covers six weeks of attendance, time entries and timesheets, plus leave history, task reviews,
-comments, notifications and an audit trail, so every role has a populated workspace. `rahul@` has a task in
-every workflow state (overdue, due today, in review, changes requested) and a returned timesheet.
-`karan@agencyos.dev` is a deactivated account.
+**Privileged roles must set up two-step verification (an authenticator app) on first sign-in.** For a quick local demo,
+set `MFA_REQUIRED_FOR_PRIVILEGED=false` in `backend/.env`. `rahul@` has a task in every workflow state and a returned
+timesheet. `karan@` is deactivated. `kiran@` (Fynd Tech) sees one FyndAds project through an explicit share, and `kabir@` has
+30 days of extra access to Study Abroad.
 
 ## Roles and access
 
-The capability matrix is defined once in `backend/apps/core/capabilities.py`. It is sent to the UI through `/api/auth/me` and enforced again by every API view.
+Access is configurable (Settings → Roles & permissions). Nothing in the code checks a role name: every decision goes
+through `backend/apps/rbac/engine.py`.
 
-| Capability | Admin | HR | Manager | Employee |
-|---|:-:|:-:|:-:|:-:|
-| Manage people and departments | ✓ | ✓ | | |
-| View and manage clients | ✓ | | ✓ (own accounts) | |
-| View projects | ✓ (all) | | ✓ (managed and member) | ✓ (member) |
-| Create projects | ✓ | | ✓ | |
-| Log time | ✓ | | ✓ | ✓ |
-| Approve timesheets | ✓ | | ✓ (direct and indirect reports) | |
-| Approve leave | ✓ | ✓ | ✓ (team) | |
-| Team attendance | ✓ | ✓ | ✓ (team) | |
-| Edit attendance (with a required note) | ✓ | ✓ | | |
-| Reports and CSV export | ✓ | ✓ | ✓ (team scope) | |
-| Audit log | ✓ | | | |
+- **Permissions** are `module.action` pairs (`projects.edit`, `leave.approve`, `reports.export`). There are 26 modules (111 permissions), including
+  the later-stage ones, so roles can be prepared before a module ships.
+- **Each grant has a scope**: own records → team → business unit → department → whole organisation.
+- **Role assignments are anchored.** Sara is a *Department Head* anchored to FyndAds, so she sees FyndAds Agency and Academy
+  records and nothing from Fynd Tech.
+- **Sensitive fields** (hourly cost, salary, bank, fees, revenue…) have separate view/edit permissions. Hidden fields are
+  removed from API responses, and writing one without edit access is refused.
+- **Sharing**: a record can be shared with a person, team or department, as view or edit, optionally until a date.
+  **Additional department access** can be granted per person, also time-limited.
+- **Guard rails**: you can grant or edit only access you already hold. Nobody changes their own roles. HR can't
+  edit an administrator.
+- The 17 seeded roles cover SRS §4.2. The four Agency OS roles were migrated as Admin → Administrator, HR → HR Executive,
+  Manager → Team Leader + Project Manager, Employee → Employee.
 
-Other rules:
-- HR cannot create or edit admins.
-- Nobody can change their own role or deactivate themselves.
-- Reporting lines cannot be circular.
-- Hourly cost is visible only to the person themselves, HR and admins.
+Defaults and their rationale are in [`docs/assumptions.md`](docs/assumptions.md). The design is in
+[`docs/architecture.md`](docs/architecture.md), and SRS coverage in [`docs/traceability.md`](docs/traceability.md).
+
+## Security
+
+- Argon2 password hashing. Lockout after 5 failed attempts in 15 minutes. Login history for every attempt.
+- TOTP two-step verification with recovery codes. It is required for privileged roles; admins can reset it.
+- Per-device sessions you can see and revoke (Settings → Security). A password change signs out other devices.
+- The mobile API uses 15-minute JWTs with rotating, revocable refresh tokens (`/api/auth/token*`, behind the `mobile-app` flag).
+- The audit log is append-only at database level. Each entry records field-level changes, IP, device and request id.
+- Files are private and get signed links that expire after 5 minutes, with access re-checked on download. Uploads are
+  type/size-checked and can be scanned by ClamAV.
 
 ## Workflows
 
@@ -111,10 +152,53 @@ Other rules:
 - Leave requests are checked against balances (Annual 18, Sick 10, Casual 8, Unpaid) and against overlapping requests.
 - Leave is approved by the employee's manager, HR or an admin.
 
+**Leads and pipelines** (`/leads`, `/pipeline`, `/contacts`, `/follow-ups`): every department has its own pipeline
+(Settings → Sales).
+- Leads get a code such as `FA-L-000123`. They are de-duplicated on normalised phone and email, and can be merged.
+- An open lead must have a next action and a follow-up date. Moving it to a lost stage needs a lost reason.
+- First contact is due within 30 working minutes (department calendar and holidays apply). A breach alerts the team leader.
+- Reassigning someone else's lead without `leads.assign` raises an approval request. Moving a lead to another
+  department needs `leads.transfer`.
+- Bulk import from CSV/Excel (`/leads/import`) has column mapping, a preview, duplicate handling, an error file and rollback.
+- One person is one contact across divisions, with a relationship per division.
+
+**Central Sales** (`/central-sales`): campaigns with spend, cost per lead and CAC; distribution rules (round robin,
+lowest workload, fixed) with a dry-run tester; and sales targets.
+
+**Academy** (`/academy`): two independent academies. A lead converts to a student through admission. Courses, batches,
+sessions with attendance, assessments, fee instalments, payments, and discounts and refunds through approvals. Completion
+issues a certificate PDF that anyone can check at `/verify/{code}`.
+
+**Automation** (Settings → Automation): the twelve SRS §5.12 rules, each with a trigger, conditions and actions. Scheduled
+rules run on Celery beat, and every run is logged. Delivery preferences per notification kind are under `/notifications`.
+
+**Approvals** (`/approvals`, Settings → Approvals): a delegation-of-authority matrix by request kind and amount band,
+multi-step approvals (manager, department head or a named role), comments, and delegation while away.
+
+**IT projects** (Fynd Tech, feature flag `it-projects`):
+- *Quotations* (`/quotations`): lines, discount, GST and a payment plan. Above the approval band a quotation goes to
+  `/approvals` before it can be sent. The client accepts or declines it; an accepted quotation starts the project, with
+  its billing terms and payment schedule.
+- *Contracts* (Contracts tab): development, maintenance or support. Approval, then the client's signature makes it
+  active; a maintenance contract sets the project's maintenance period and can carry its own SLA.
+- *Project views*: Milestones, Deliverables (submit, then client accepts or rejects), Bugs (severity, status flow,
+  linked tasks), Finance (payment schedule, receipts, expenses through approvals, profitability for people who can see
+  revenue) and Support.
+- *QA gate*: on projects that require QA, a task needs a QA pass before the manager can mark it *Done*. A QA fail
+  returns it with a note and can raise a bug.
+- *Support* (`/support`, Settings → Support SLAs): tickets with response and resolve clocks in working hours, paused
+  while waiting on the client. A breach escalates once. Internal notes stay private. Resolving needs a note; the client's
+  CSAT can be recorded afterwards. A ticket can raise a bug in its project.
+- *Portfolio* (Projects → Portfolio, and the Department dashboard): health, milestone progress, overdue payments, open
+  bugs and margin across IT projects.
+- Fynd Tech Academy is separate: its head (`tanvi@`) sees courses and students but no IT project, quotation or ticket.
+
+**Dashboards** (`/dashboard`): *My day* for employees and *Department* for department heads, plus the overview.
+
 ## Tests and checks
 
 ```bash
-cd backend && python manage.py test               # API, permissions and workflow tests
+cd backend && python manage.py test               # 244 tests: API, permission-leak, security, platform, CRM, academy, approvals, automation, IT delivery, sales, support
 cd frontend && pnpm typecheck && pnpm lint && pnpm build
 ```
 

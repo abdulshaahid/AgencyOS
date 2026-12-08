@@ -1,18 +1,41 @@
 from django.contrib import admin
-from django.http import JsonResponse
 from django.urls import include, path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.routers import DefaultRouter
 
+from apps.academy import views as academy
 from apps.accounts import views as accounts
+from apps.approvals import views as approvals
+from apps.automation import views as automation
+from apps.crm import dashboards as crm_dash
+from apps.crm import views as crm
+from apps.marketing import views as marketing
 from apps.attendance import views as attendance
 from apps.clients.views import ClientViewSet
 from apps.core import views as core
+from apps.orgs import views as orgs
+from apps.projects import delivery_views as delivery
 from apps.projects import views as projects
+from apps.sales import views as sales
+from apps.support import views as support
+from apps.rbac import views as rbac
 from apps.timesheets import views as timesheets
 
 router = DefaultRouter(trailing_slash=False)
+# Platform
+router.register("auth/sessions", accounts.MySessionsViewSet, basename="my-session")
 router.register("users", accounts.UserViewSet, basename="user")
-router.register("departments", accounts.DepartmentViewSet, basename="department")
+router.register("departments", orgs.DepartmentViewSet, basename="department")
+router.register("business-units", orgs.BusinessUnitViewSet, basename="business-unit")
+router.register("teams", orgs.TeamViewSet, basename="team")
+router.register("roles", rbac.RoleViewSet, basename="role")
+router.register("attachments", core.AttachmentViewSet, basename="attachment")
+router.register("settings/custom-fields", core.CustomFieldDefinitionViewSet, basename="custom-field")
+router.register("settings/features", core.FeatureFlagViewSet, basename="feature-flag")
+router.register("settings/system", core.SystemSettingViewSet, basename="system-setting")
+router.register("notifications", core.NotificationViewSet, basename="notification")
+router.register("audit-log", core.ActivityLogViewSet, basename="audit-log")
+# Work management (Agency OS)
 router.register("clients", ClientViewSet, basename="client")
 router.register("projects", projects.ProjectViewSet, basename="project")
 router.register("tasks", projects.TaskViewSet, basename="task")
@@ -22,19 +45,89 @@ router.register("time-entries", timesheets.TimeEntryViewSet, basename="time-entr
 router.register("timesheets", timesheets.TimesheetViewSet, basename="timesheet")
 router.register("attendance", attendance.AttendanceViewSet, basename="attendance")
 router.register("leave", attendance.LeaveRequestViewSet, basename="leave")
-router.register("notifications", core.NotificationViewSet, basename="notification")
-router.register("audit-log", core.ActivityLogViewSet, basename="audit-log")
+router.register("saved-views", core.SavedViewViewSet, basename="saved-view")
+# CRM (Stage 1)
+router.register("crm/leads", crm.LeadViewSet, basename="lead")
+router.register("crm/contacts", crm.ContactViewSet, basename="contact")
+router.register("crm/activities", crm.ActivityViewSet, basename="crm-activity")
+router.register("crm/pipelines", crm.PipelineViewSet, basename="pipeline")
+router.register("crm/stages", crm.StageViewSet, basename="pipeline-stage")
+router.register("crm/sources", crm.LeadSourceViewSet, basename="lead-source")
+router.register("crm/lost-reasons", crm.LostReasonViewSet, basename="lost-reason")
+router.register("crm/tags", crm.TagViewSet, basename="tag")
+router.register("crm/imports", crm.ImportJobViewSet, basename="lead-import")
+# Central sales & marketing
+router.register("marketing/campaigns", marketing.CampaignViewSet, basename="campaign")
+router.register("marketing/distribution-rules", marketing.DistributionRuleViewSet, basename="distribution-rule")
+router.register("targets", marketing.SalesTargetViewSet, basename="sales-target")
+# Academy
+router.register("academy/academies", academy.AcademyViewSet, basename="academy")
+router.register("academy/courses", academy.CourseViewSet, basename="course")
+router.register("academy/batches", academy.BatchViewSet, basename="batch")
+router.register("academy/students", academy.StudentViewSet, basename="student")
+router.register("academy/enrolments", academy.EnrolmentViewSet, basename="enrolment")
+router.register("academy/placements", academy.PlacementViewSet, basename="placement")
+router.register("academy/expenses", academy.ExpenseViewSet, basename="academy-expense")
+# Approvals and automation
+router.register("approvals/requests", approvals.ApprovalRequestViewSet, basename="approval-request")
+router.register("approvals/policies", approvals.ApprovalPolicyViewSet, basename="approval-policy")
+router.register("approvals/delegations", approvals.ApprovalDelegationViewSet, basename="approval-delegation")
+router.register("automation/rules", automation.AutomationRuleViewSet, basename="automation-rule")
+# Stage 2: IT projects, quotations & contracts, support
+router.register("milestones", delivery.MilestoneViewSet, basename="milestone")
+router.register("deliverables", delivery.DeliverableViewSet, basename="deliverable")
+router.register("issues", delivery.IssueViewSet, basename="issue")
+router.register("project-payments", delivery.PaymentViewSet, basename="project-payment")
+router.register("project-expenses", delivery.ExpenseViewSet, basename="project-expense")
+router.register("sales/quotations", sales.QuotationViewSet, basename="quotation")
+router.register("sales/contracts", sales.ContractViewSet, basename="contract")
+router.register("support/tickets", support.TicketViewSet, basename="ticket")
+router.register("support/sla-policies", support.SlaPolicyViewSet, basename="sla-policy")
+
+auth = [
+    path("csrf", accounts.CsrfView.as_view()),
+    path("login", accounts.LoginView.as_view()),
+    path("login/mfa", accounts.LoginMfaView.as_view()),
+    path("logout", accounts.LogoutView.as_view()),
+    path("me", accounts.MeView.as_view()),
+    path("password", accounts.ChangePasswordView.as_view()),
+    path("mfa", accounts.MfaStatusView.as_view()),
+    path("mfa/setup", accounts.MfaSetupView.as_view()),
+    path("mfa/confirm", accounts.MfaConfirmView.as_view()),
+    path("mfa/disable", accounts.MfaDisableView.as_view()),
+    path("mfa/recovery-codes", accounts.MfaRecoveryCodesView.as_view()),
+    path("login-history", accounts.MyLoginHistoryView.as_view()),
+    # Mobile app (JWT)
+    path("token", accounts.TokenObtainView.as_view()),
+    path("token/mfa", accounts.TokenMfaView.as_view()),
+    path("token/refresh", accounts.TokenRefreshView.as_view()),
+    path("token/revoke", accounts.TokenRevokeView.as_view()),
+]
 
 api = [
-    path("auth/csrf", accounts.CsrfView.as_view()),
-    path("auth/login", accounts.LoginView.as_view()),
-    path("auth/logout", accounts.LogoutView.as_view()),
-    path("auth/me", accounts.MeView.as_view()),
-    path("auth/password", accounts.ChangePasswordView.as_view()),
+    path("auth/", include(auth)),
+    path("organisation", orgs.OrganisationView.as_view()),
+    path("organisation/tree", orgs.OrgTreeView.as_view()),
+    path("rbac/catalogue", rbac.CatalogueView.as_view()),
+    path("shares", rbac.ShareView.as_view()),
+    path("features", core.MyFeaturesView.as_view()),
+    path("files/<str:token>", core.FileDownloadView.as_view(), name="file-download"),
     path("dashboard", core.DashboardView.as_view()),
+    path("dashboards/me", crm_dash.EmployeeDashboardView.as_view()),
+    path("dashboards/department", crm_dash.DepartmentDashboardView.as_view()),
+    path("crm/meta", crm.CrmMetaView.as_view()),
+    path("crm/planner", crm.PlannerView.as_view()),
+    path("crm/reports/follow-ups", crm.FollowUpReportView.as_view()),
+    path("academy/admissions", academy.AdmissionView.as_view()),
+    path("academy/certificates/<int:pk>/pdf", academy.CertificatePdfView.as_view()),
+    path("public/certificates/<str:code>", academy.CertificateVerifyView.as_view()),
+    path("notifications/preferences", core.NotificationPreferencesView.as_view()),
     path("search", core.SearchView.as_view()),
     path("reports/<str:report>", core.ReportsView.as_view()),
-    path("health", lambda r: JsonResponse({"status": "ok"})),
+    path("health", core.HealthView.as_view()),
+    path("health/ready", core.ReadyView.as_view()),
+    path("schema", SpectacularAPIView.as_view(), name="schema"),
+    path("docs", SpectacularSwaggerView.as_view(url_name="schema"), name="api-docs"),
     path("", include(router.urls)),
 ]
 

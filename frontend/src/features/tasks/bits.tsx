@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 
 export function StatusBadge({ status }: { status: TaskStatus }) {
   const m = TASK_STATUS[status];
-  return <Badge tone={m.tone} dot>{m.label}</Badge>;
+  return <Badge tone={m.tone}>{m.label}</Badge>;
 }
 
 const PRIO_ICON = { URGENT: CaretDoubleUpIcon, HIGH: CaretUpIcon, MEDIUM: EqualsIcon, LOW: CaretDownIcon };

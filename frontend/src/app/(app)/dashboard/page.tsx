@@ -1,6 +1,8 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import {
@@ -10,13 +12,14 @@ import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { fmtHours, fmtMinutes, fmtShortDate, fmtTime } from "@/lib/format";
 import { LEAVE_TYPE, PROJECT_STATUS, TIMESHEET_STATUS } from "@/lib/meta";
-import { useMe } from "@/lib/session";
+import { hasPermission, useMe } from "@/lib/session";
 import type { Priority, ProjectStatus, TaskStatus, TimesheetStatus } from "@/lib/types";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Callout, Card, IconBadge, Progress, StatCard, type Hue } from "@/components/ui/card";
-import { EmptyState, Skeleton } from "@/components/ui/misc";
+import { EmptyState, Skeleton, Tabs } from "@/components/ui/misc";
+import { DepartmentView, MyDayView } from "@/features/dashboard/sales";
 import { BarSeries, dailySeries } from "@/components/charts/bar-series";
 import { useCheckInOut, useTodayAttendance } from "@/components/shell/check-in";
 import { DueDate, PriorityIcon, StatusBadge } from "@/features/tasks/bits";
@@ -36,7 +39,7 @@ interface Dashboard {
     tasks: Counts; focus: MiniTask[]; week_minutes: number; capacity_minutes: number; timesheet_status: TimesheetStatus;
     hours_series: { date: string; minutes: number }[];
   };
-  approvals: { reviews: number; timesheets: number; leave: number };
+  approvals: { reviews: number; timesheets: number; leave: number; requests?: number };
   portfolio?: {
     active_projects: number; tasks: Counts; completed_this_week: number; week_minutes: number; clients?: number; headcount?: number;
     projects: { id: number; name: string; key: string; color: string; client: string; status: ProjectStatus; due_date: string | null; total: number; done: number; overdue: number; logged_minutes: number; budget_minutes: number }[];
@@ -55,7 +58,25 @@ function greeting() {
 }
 
 export default function DashboardPage() {
+  return <Suspense fallback={<DashboardSkeleton />}><Dashboard /></Suspense>;
+}
+
+function Dashboard() {
   const me = useMe();
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const f = me.features ?? {};
+  // Sales/academy people get their "My day" (SRS 7.5); department heads also get the department view (SRS 7.4).
+  const sales = !!(f.crm || f.academy || f["central-sales"]) && (me.capabilities.view_leads || me.capabilities.view_academy);
+  const dept = sales && hasPermission(me, "dashboards.view", "team");
+  const tabs = [
+    ...(sales ? [{ value: "day", label: "My day" }] : []),
+    ...(dept ? [{ value: "department", label: "Department" }] : []),
+    { value: "overview", label: sales ? "Work & people" : "Overview" },
+  ];
+  const fallback = sales && !me.capabilities.view_projects ? "day" : "overview";
+  const tab = tabs.some((t) => t.value === params.get("view")) ? params.get("view")! : fallback;
   const { data } = useQuery({ queryKey: ["dashboard"], queryFn: () => api.get<Dashboard>("/dashboard") });
 
   return (
@@ -65,14 +86,15 @@ export default function DashboardPage() {
         <h1 className="mt-1 text-[32px] leading-[1.2] font-bold sm:text-[40px]">
           {greeting()}, {me.first_name}
         </h1>
+        {tabs.length > 1 && <Tabs className="mt-4" value={tab} onValueChange={(v) => router.replace(`${pathname}?view=${v}`, { scroll: false })} items={tabs} />}
       </div>
 
-      {!data ? <DashboardSkeleton /> : (
-        <div className="flex flex-col gap-10">
-          <ApprovalsCallout a={data.approvals} />
-          {data.portfolio ? <ManagerView d={data} /> : data.people && !me.capabilities.view_projects ? <HrView d={data} /> : <EmployeeView d={data} />}
-        </div>
-      )}
+      <div className="flex flex-col gap-10">
+        {data && <ApprovalsCallout a={data.approvals} />}
+        {tab === "day" ? <MyDayView /> : tab === "department" ? <DepartmentView /> : !data ? <DashboardSkeleton /> : (
+          data.portfolio ? <ManagerView d={data} /> : data.people && !me.capabilities.view_projects ? <HrView d={data} /> : <EmployeeView d={data} />
+        )}
+      </div>
     </div>
   );
 }
@@ -87,12 +109,14 @@ function DashboardSkeleton() {
 }
 
 function ApprovalsCallout({ a }: { a: Dashboard["approvals"] }) {
-  const total = a.reviews + a.timesheets + a.leave;
+  const requests = a.requests ?? 0;
+  const total = a.reviews + a.timesheets + a.leave + requests;
   if (!total) return null;
   const parts = [
     a.reviews && `${a.reviews} task review${a.reviews > 1 ? "s" : ""}`,
     a.timesheets && `${a.timesheets} timesheet${a.timesheets > 1 ? "s" : ""}`,
     a.leave && `${a.leave} leave request${a.leave > 1 ? "s" : ""}`,
+    requests && `${requests} request${requests > 1 ? "s" : ""} (expenses, discounts, refunds…)`,
   ].filter(Boolean);
   return (
     <Callout icon={<StampIcon />}>
@@ -194,7 +218,7 @@ function WeekCard({ d }: { d: Dashboard["me"] }) {
   return (
     <Link href="/time" className="block rounded-xl">
       <Card className="p-5 transition-colors duration-150 hover:bg-card-hover">
-        <CardTitle icon={<ClockIcon />} hue="blue" aside={<Badge tone={st.tone} dot>{st.label}</Badge>}>This week</CardTitle>
+        <CardTitle icon={<ClockIcon />} hue="blue" aside={<Badge tone={st.tone}>{st.label}</Badge>}>This week</CardTitle>
         <p className="mt-3 text-[24px] leading-none font-semibold tabular">{fmtMinutes(d.week_minutes)}</p>
         <p className="mt-1.5 text-[12px] text-muted">of {fmtHours(d.capacity_minutes)} capacity · {Math.round(ratio * 100)}%</p>
         <Progress className="mt-4 h-2" value={ratio * 100} tone={ratio > 1.1 ? "warn" : "primary"} />
@@ -261,7 +285,7 @@ function ManagerView({ d }: { d: Dashboard }) {
                     {fmtHours(pr.logged_minutes)} / {fmtHours(pr.budget_minutes)}
                   </span>
                   <span className="text-right">
-                    {pr.overdue > 0 ? <Badge tone="red">{pr.overdue} overdue</Badge> : <Badge tone={PROJECT_STATUS[pr.status].tone} dot>{PROJECT_STATUS[pr.status].label}</Badge>}
+                    {pr.overdue > 0 ? <Badge tone="red">{pr.overdue} overdue</Badge> : <Badge tone={PROJECT_STATUS[pr.status].tone}>{PROJECT_STATUS[pr.status].label}</Badge>}
                   </span>
                 </Link>
               );
@@ -295,9 +319,9 @@ function TeamToday({ p }: { p: NonNullable<Dashboard["people"]> }) {
     <Card className="p-5">
       <CardTitle icon={<UsersIcon />} hue="purple" aside={<Link href="/attendance?view=team" className="text-[12px] text-subtle hover:text-muted">Details</Link>}>Team today</CardTitle>
       <div className="mt-4 grid grid-cols-3 gap-2">
-        {([["In", p.checked_in, "green"], ["Late", p.late, "orange"], ["On leave", p.on_leave, "blue"]] as const).map(([l, v, h]) => (
+        {([["In", p.checked_in], ["Late", p.late], ["On leave", p.on_leave]] as const).map(([l, v]) => (
           <div key={l} className="rounded-lg bg-background px-2.5 py-2.5">
-            <p className="flex items-center gap-1.5 text-[12px] whitespace-nowrap text-muted"><span className="size-1.5 rounded-full" style={{ background: `var(--c-${h})` }} />{l}</p>
+            <p className="text-[12px] whitespace-nowrap text-muted">{l}</p>
             <p className="mt-1.5 text-[20px] leading-none font-semibold tabular">{v}</p>
           </div>
         ))}

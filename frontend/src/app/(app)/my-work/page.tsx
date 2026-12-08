@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { TASK_STATUS_ORDER } from "@/lib/meta";
 import { useMyProjects } from "@/lib/hooks";
-import { useMe } from "@/lib/session";
+import { hasPermission, useMe } from "@/lib/session";
 import { RequireCapability } from "@/components/shell/guard";
 import type { Paginated, Task, TaskStatus } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -35,7 +35,7 @@ function MyWork() {
   const [due, setDue] = useState<Due>("all");
   const [showDone, setShowDone] = useState(false);
   const [creating, setCreating] = useState<TaskStatus | null>(null);
-  const projects = useMyProjects(view === "board" && me.role !== "ADMIN");
+  const projects = useMyProjects(view === "board" && !hasPermission(me, "projects.edit", "all"));
   const managed = useMemo(() => new Set((projects.data ?? []).filter((p) => p.can_manage).map((p) => p.id)), [projects.data]);
   const queryKey = ["tasks", "mine", due];
   const q = useQuery({
@@ -79,7 +79,7 @@ function MyWork() {
           <TaskBoard
             tasks={tasks}
             queryKey={queryKey}
-            canManage={me.role === "ADMIN" ? true : (t) => managed.has(t.project.id)}
+            canManage={hasPermission(me, "projects.edit", "all") ? true : (t) => managed.has(t.project.id)}
             onAdd={setCreating}
             showProject
           />

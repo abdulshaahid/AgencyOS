@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
-  BriefcaseIcon, CalendarIcon, CircleHalfIcon, ClockIcon, GearIcon, KanbanIcon, MagnifyingGlassIcon, PercentIcon, PlusIcon, PulseIcon, TableIcon, UserIcon, UsersIcon,
+  BriefcaseIcon, BugBeetleIcon, CalendarIcon, CircleHalfIcon, ClockIcon, CurrencyInrIcon, FlagBannerIcon, GearIcon, HeadsetIcon, KanbanIcon, MagnifyingGlassIcon, PackageIcon, PercentIcon, PlusIcon, PulseIcon, SealCheckIcon, TableIcon, UserIcon, UsersIcon, WrenchIcon,
 } from "@phosphor-icons/react";
 import { api, ApiError } from "@/lib/api";
 import { fmtDate, fmtHours, fmtMinutes, fmtRelative } from "@/lib/format";
@@ -26,8 +26,16 @@ import { ProjectFormDialog } from "@/features/projects/project-form";
 import { ProjectIcon } from "@/features/projects/project-icon";
 import { RequireCapability } from "@/components/shell/guard";
 import { Crumb } from "@/components/shell/crumb";
+import { ShareButton } from "@/features/records/share";
+import { Attachments } from "@/features/records/attachments";
+import { BugsView, DeliverablesView, MilestonesView } from "@/features/projects/delivery";
+import { FinanceView } from "@/features/projects/finance";
+import { ProjectSupport } from "@/features/support/project-support";
+import { BILLING_TYPE } from "@/lib/it";
+import { Money } from "@/features/it/common";
 
-type View = "board" | "table" | "team" | "activity";
+type View = "board" | "table" | "milestones" | "deliverables" | "bugs" | "finance" | "support" | "team" | "activity";
+const IT_VIEWS: View[] = ["milestones", "deliverables", "bugs", "finance", "support"];
 
 export default function ProjectPage() {
   return <RequireCapability cap="view_projects"><ProjectDetail /></RequireCapability>;
@@ -39,7 +47,10 @@ function ProjectDetail() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const view = (params.get("view") as View) || "board";
+  const me = useMe();
+  const it = !!me.features?.["it-projects"];
+  const requested = (params.get("view") as View) || "board";
+  const view: View = !it && IT_VIEWS.includes(requested) ? "board" : requested === "support" && !me.capabilities.view_support ? "board" : requested;
   const setView = (v: View) => {
     const sp = new URLSearchParams(params.toString());
     sp.set("view", v);
@@ -67,11 +78,14 @@ function ProjectDetail() {
         <ProjectIcon p={p} size="lg" />
         <div className="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
           <h1 className="min-w-0 text-[32px] leading-[1.2] font-bold sm:text-[40px]">{p.name}</h1>
-          {p.can_manage && <Button variant="ghost" size="sm" onClick={() => setEditing(true)}><GearIcon /> Edit project</Button>}
+          <div className="flex gap-1">
+            {p.can_manage && <ShareButton entity="projects.project" objectId={p.id} label={p.name} />}
+            {p.can_manage && <Button variant="ghost" size="sm" onClick={() => setEditing(true)}><GearIcon /> Edit project</Button>}
+          </div>
         </div>
 
         <div className="mt-4 flex max-w-2xl flex-col">
-          <Prop icon={<CircleHalfIcon />} label="Status"><Badge tone={PROJECT_STATUS[p.status].tone} dot>{PROJECT_STATUS[p.status].label}</Badge></Prop>
+          <Prop icon={<CircleHalfIcon />} label="Status"><Badge tone={PROJECT_STATUS[p.status].tone}>{PROJECT_STATUS[p.status].label}</Badge></Prop>
           <Prop icon={<BriefcaseIcon />} label="Client">{p.client.name}</Prop>
           <Prop icon={<UserIcon />} label="Manager"><span className="flex min-w-0 items-center gap-1.5"><Avatar user={p.manager} size="xs" /><span className="truncate">{p.manager.full_name}</span></span></Prop>
           <Prop icon={<CalendarIcon />} label="Due">{fmtDate(p.due_date)}</Prop>
@@ -82,23 +96,44 @@ function ProjectDetail() {
             <span className={cn("tabular", budgetMin && p.logged_minutes > budgetMin && "text-danger-fg")}>{fmtHours(p.logged_minutes)}{budgetMin > 0 && <span className="text-muted"> / {fmtHours(budgetMin)}</span>}</span>
           </Prop>
           <Prop icon={<UsersIcon />} label="Team"><AvatarStack users={[p.manager, ...p.members.filter((m) => m.id !== p.manager.id)]} max={6} /></Prop>
+          {it && p.billing_type && (
+            <Prop icon={<CurrencyInrIcon />} label="Billing">
+              <span>{BILLING_TYPE[p.billing_type]}{p.contract_value !== undefined && Number(p.contract_value) > 0 && <> · <Money value={p.contract_value} /></>}{p.hourly_rate && <> · <Money value={p.hourly_rate} />/h</>}</span>
+            </Prop>
+          )}
+          {it && (p.milestone_total ?? 0) > 0 && <Prop icon={<FlagBannerIcon />} label="Milestones"><span className="tabular">{p.milestone_done}/{p.milestone_total} done</span>{(p.open_issues ?? 0) > 0 && <span className="ml-2 text-[12px] text-muted">· {p.open_issues} open bug{p.open_issues === 1 ? "" : "s"}</span>}</Prop>}
+          {it && p.qa_required && <Prop icon={<SealCheckIcon />} label="QA"><span className="text-muted">Tasks need a QA pass before Done</span></Prop>}
+          {it && p.maintenance_until && <Prop icon={<WrenchIcon />} label="Maintenance"><span>Until {fmtDate(p.maintenance_until)}</span>{p.delivered_on && <span className="ml-2 text-[12px] text-muted">· delivered {fmtDate(p.delivered_on)}</span>}</Prop>}
         </div>
         {p.description && <p className="mt-4 max-w-3xl pt-4 text-[16px] leading-relaxed shadow-[inset_0_1px_0_var(--border)]">{p.description}</p>}
+        <div className="mt-8 max-w-3xl"><Attachments entity="projects.project" objectId={p.id} canUpload={p.can_manage} /></div>
       </header>
 
       <div className="mt-10">
         <ViewBar views={<Segmented<View> value={view} onChange={setView} options={[
           { value: "board", label: "Board", icon: <KanbanIcon /> },
           { value: "table", label: "Table", icon: <TableIcon /> },
+          ...(it ? [
+            { value: "milestones" as View, label: "Milestones", icon: <FlagBannerIcon /> },
+            { value: "deliverables" as View, label: "Deliverables", icon: <PackageIcon /> },
+            { value: "bugs" as View, label: "Bugs", icon: <BugBeetleIcon /> },
+            { value: "finance" as View, label: "Finance", icon: <CurrencyInrIcon /> },
+            ...(me.capabilities.view_support ? [{ value: "support" as View, label: "Support", icon: <HeadsetIcon /> }] : []),
+          ] : []),
           { value: "team", label: "Team", icon: <UsersIcon /> },
           { value: "activity", label: "Activity", icon: <PulseIcon /> },
         ]} />}>
-          <Button variant="primary" size="sm" onClick={() => setNewTask("TODO")}><PlusIcon /> New</Button>
+          {(view === "board" || view === "table") && <Button variant="primary" size="sm" onClick={() => setNewTask("TODO")}><PlusIcon /> New</Button>}
         </ViewBar>
       </div>
 
       <div className="pt-3 animate-fade" key={view}>
         {(view === "board" || view === "table") && <TasksView project={p} view={view} onAdd={setNewTask} />}
+        {view === "milestones" && <MilestonesView project={p} />}
+        {view === "deliverables" && <DeliverablesView project={p} />}
+        {view === "bugs" && <BugsView project={p} />}
+        {view === "finance" && <FinanceView project={p} />}
+        {view === "support" && <ProjectSupport project={p} />}
         {view === "team" && <TeamView project={p} />}
         {view === "activity" && <ActivityView projectId={p.id} />}
       </div>

@@ -1,6 +1,8 @@
 from django.conf import settings
 from django.db import models
 
+from apps.rbac.scoping import ScopedQuerySet, ScopeSpec
+
 
 class AttendanceRecord(models.Model):
     class Status(models.TextChoices):
@@ -26,6 +28,10 @@ class AttendanceRecord(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = ScopedQuerySet.as_manager()
+    scope_spec = ScopeSpec(module="attendance", owners={"*": ("user",)}, department="user__department",
+                           business_unit="user__business_unit", team="user__team")
 
     class Meta:
         ordering = ["-date"]
@@ -66,6 +72,10 @@ class LeaveRequest(models.Model):
     review_note = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = ScopedQuerySet.as_manager()
+    scope_spec = ScopeSpec(module="leave", owners={"*": ("user",)}, department="user__department",
+                           business_unit="user__business_unit", team="user__team")
 
     class Meta:
         ordering = ["-created_at"]

@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { fmtDate, isoDate, toDate } from "@/lib/format";
 import { LEAVE_STATUS, LEAVE_TYPE } from "@/lib/meta";
-import { useMe } from "@/lib/session";
+import { hasPermission, useMe } from "@/lib/session";
 import type { LeaveBalance, LeaveRequest, LeaveType, Paginated } from "@/lib/types";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -32,7 +32,7 @@ export default function LeavePage() {
     <div>
       <PageHeader icon={<AirplaneTiltIcon />} title="Leave" description="Request time off and track your balance.">
         <ViewBar views={canTeam ? <Segmented value={view} onChange={(v) => router.replace(`${pathname}?view=${v}`, { scroll: false })}
-            options={[{ value: "mine", label: "My leave" }, { value: "team", label: me.role === "MANAGER" ? "My team" : "Everyone" }]} /> : undefined}>
+            options={[{ value: "mine", label: "My leave" }, { value: "team", label: hasPermission(me, "leave.view", "all") ? "Everyone" : "My team" }]} /> : undefined}>
           <Button variant="primary" size="sm" onClick={() => setRequesting(true)}><PlusIcon /> Request leave</Button>
         </ViewBar>
       </PageHeader>
@@ -84,7 +84,7 @@ function MyLeave() {
                     <Td align="right">{Number(l.days)}</Td>
                     <Td className="max-w-64 truncate text-muted">{l.reason}</Td>
                     <Td>
-                      <Badge tone={LEAVE_STATUS[l.status].tone} dot>{LEAVE_STATUS[l.status].label}</Badge>
+                      <Badge tone={LEAVE_STATUS[l.status].tone}>{LEAVE_STATUS[l.status].label}</Badge>
                       {l.review_note && <p className="mt-0.5 max-w-48 truncate text-[12px] text-muted" title={l.review_note}>{l.reviewer?.full_name}: {l.review_note}</p>}
                     </Td>
                     <Td align="right">{l.can_cancel && <Button size="sm" variant="ghost" onClick={() => setCancelling(l)}>Cancel</Button>}</Td>
@@ -121,7 +121,7 @@ function TeamLeave() {
                   <Td>{LEAVE_TYPE[l.leave_type]}</Td>
                   <Td className="whitespace-nowrap">{fmtDate(l.start_date, "d MMM")}{l.end_date !== l.start_date && ` – ${fmtDate(l.end_date, "d MMM yyyy")}`}</Td>
                   <Td align="right">{Number(l.days)}</Td>
-                  <Td><Badge tone={LEAVE_STATUS[l.status].tone} dot>{LEAVE_STATUS[l.status].label}</Badge></Td>
+                  <Td><Badge tone={LEAVE_STATUS[l.status].tone}>{LEAVE_STATUS[l.status].label}</Badge></Td>
                   <Td className="text-muted">{l.reviewer?.full_name ?? "—"}</Td>
                 </Tr>
               ))}

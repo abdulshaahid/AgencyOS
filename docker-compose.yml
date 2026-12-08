@@ -1,7 +1,37 @@
-# Full stack: PostgreSQL + Django API + Next.js UI.
+# Full stack: PostgreSQL + Redis + Django API + Celery worker/beat + Next.js UI.
 #   docker compose up --build
 #   docker compose exec backend python manage.py seed_demo   # optional demo data
-# Then open http://localhost:3005
+# Then open http://localhost:3005 (API docs: http://localhost:3005/api/docs)
+#
+# Optional services (profiles):
+#   docker compose --profile s3 up      # MinIO object storage (S3-compatible) instead of a local volume
+#   docker compose --profile scan up    # ClamAV virus scanning of uploads
+# When enabling a profile, also set the matching variables (see backend/.env.example), e.g.
+#   S3_BUCKET=fyndbiz S3_ENDPOINT_URL=http://minio:9000 S3_ACCESS_KEY_ID=minio S3_SECRET_ACCESS_KEY=minio-secret
+#   CLAMAV_HOST=clamav
+
+x-backend-env: &backend-env
+  APP_ENV: ${APP_ENV:-production}
+  DJANGO_DEBUG: "false"
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY}
+  FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:-}
+  JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:-}
+  DJANGO_ALLOWED_HOSTS: backend,localhost,127.0.0.1
+  DATABASE_URL: postgres://postgres:postgres@db:5432/agencyos_django
+  REDIS_URL: redis://redis:6379/0
+  CELERY_BROKER_URL: redis://redis:6379/1
+  CSRF_TRUSTED_ORIGINS: http://localhost:3005,http://127.0.0.1:3005
+  SECURE_COOKIES: "false" # set true when served over HTTPS
+  MEDIA_ROOT: /data/media
+  MFA_REQUIRED_FOR_PRIVILEGED: ${MFA_REQUIRED_FOR_PRIVILEGED:-true}
+  S3_BUCKET: ${S3_BUCKET:-}
+  S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-}
+  S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+  S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+  CLAMAV_HOST: ${CLAMAV_HOST:-}
+  SENTRY_DSN: ${SENTRY_DSN:-}
+  LOG_FORMAT: json
+
 services:
   db:
     image: postgres:16-alpine
@@ -15,17 +45,41 @@ services:
       interval: 3s
       retries: 20
 
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
   backend:
     build: ./backend
-    environment:
-      DJANGO_DEBUG: "false"
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY}
-      DJANGO_ALLOWED_HOSTS: backend,localhost,127.0.0.1
-      DATABASE_URL: postgres://postgres:postgres@db:5432/agencyos_django
-      CSRF_TRUSTED_ORIGINS: http://localhost:3005,http://127.0.0.1:3005
-      SECURE_COOKIES: "false" # set true when served over HTTPS
+    environment: *backend-env
+    volumes: [media:/data/media]
     depends_on:
       db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health/ready')"]
+      interval: 10s
+      retries: 10
+
+  worker:
+    build: ./backend
+    command: ["celery", "-A", "config", "worker", "--loglevel=INFO", "--concurrency=2"]
+    environment: *backend-env
+    volumes: [media:/data/media]
+    depends_on:
+      backend: { condition: service_healthy }
+
+  beat:
+    build: ./backend
+    command: ["celery", "-A", "config", "beat", "--loglevel=INFO", "--schedule=/tmp/celerybeat-schedule"]
+    environment: *backend-env
+    depends_on:
+      backend: { condition: service_healthy }
 
   frontend:
     build:
@@ -34,5 +88,36 @@ services:
     ports: ["3005:3005"]
     depends_on: [backend]
 
+  minio:
+    profiles: ["s3"]
+    image: minio/minio:latest
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-minio}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-minio-secret}
+    ports: ["9000:9000", "9001:9001"]
+    volumes: [miniodata:/data]
+
+  minio-init:
+    profiles: ["s3"]
+    image: minio/mc:latest
+    depends_on: [minio]
+    entrypoint: >
+      sh -c "until mc alias set local http://minio:9000 $${S3_ACCESS_KEY_ID:-minio} $${S3_SECRET_ACCESS_KEY:-minio-secret}; do sleep 1; done;
+             mc mb --ignore-existing local/$${S3_BUCKET:-fyndbiz} && mc anonymous set none local/$${S3_BUCKET:-fyndbiz}"
+    environment:
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-minio}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-minio-secret}
+      S3_BUCKET: ${S3_BUCKET:-fyndbiz}
+
+  clamav:
+    profiles: ["scan"]
+    image: clamav/clamav:stable
+    volumes: [clamdata:/var/lib/clamav]
+
 volumes:
   pgdata:
+  redisdata:
+  media:
+  miniodata:
+  clamdata:

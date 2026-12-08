@@ -75,13 +75,15 @@ export function Notifications({ onNavigate }: { onNavigate?: () => void }) {
                       {n.body && <p className="mt-0.5 line-clamp-2 text-[12px] text-muted">{n.body}</p>}
                       <p className="mt-0.5 text-[12px] text-subtle">{fmtRelative(n.created_at)}</p>
                     </div>
-                    {!n.is_read && <span className="mt-2 size-2 shrink-0 rounded-full bg-primary" />}
                   </Link>
                 </li>
               ))}
             </ul>
           )}
         </div>
+        <Link href="/notifications" onClick={() => onNavigate?.()} className="flex h-10 items-center justify-center text-[13px] text-muted shadow-[inset_0_1px_0_var(--border)] transition-colors duration-[20ms] hover:bg-hover hover:text-foreground">
+          See all and delivery settings
+        </Link>
       </PopoverContent>
     </Popover>
   );

@@ -7,7 +7,7 @@ import { ChartBarIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
 import { api, downloadUrl } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { fmtShortDate, isoDate } from "@/lib/format";
-import { useMe } from "@/lib/session";
+import { hasPermission, useMe } from "@/lib/session";
 import { RequireCapability } from "@/components/shell/guard";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -26,7 +26,9 @@ export default function ReportsPage() {
 
 function Reports() {
   const me = useMe();
-  const available: Report[] = me.role === "HR" ? ["attendance"] : ["time", "utilization", "projects", "attendance"];
+  const available: Report[] = me.capabilities.view_projects ? ["time", "utilization", "projects", "attendance"] : ["attendance"];
+  const canExport = hasPermission(me, "reports.export");
+  const wide = hasPermission(me, "reports.view", "all");
   const [report, setReport] = useState<Report>(available[0]);
   const [preset, setPreset] = useState<keyof typeof PRESETS>("30d");
   const [group, setGroup] = useState("project");
@@ -38,8 +40,8 @@ function Reports() {
 
   return (
     <div>
-      <PageHeader icon={<ChartBarIcon />} title="Reports" description={me.role === "MANAGER" ? "Scoped to your projects and team." : "Agency-wide numbers, computed live from logged data."}
-        actions={<a href={downloadUrl(`/reports/${report}`, { ...params, export: "csv" })}><Button variant="ghost" size="sm"><DownloadSimpleIcon /> Export CSV</Button></a>}>
+      <PageHeader icon={<ChartBarIcon />} title="Reports" description={wide ? "Organisation-wide numbers, computed live from logged data." : "Scoped to the departments, teams and projects you can see."}
+        actions={canExport ? <a href={downloadUrl(`/reports/${report}`, { ...params, export: "csv" })}><Button variant="ghost" size="sm"><DownloadSimpleIcon /> Export CSV</Button></a> : undefined}>
         <Tabs value={report} onValueChange={(v) => setReport(v as Report)} items={available.map((r) => ({ value: r, label: labels[r] }))} />
       </PageHeader>
 
@@ -68,8 +70,8 @@ function Reports() {
               <div className="mb-4 flex items-center justify-between gap-3">
                 <p className="text-[13px] font-medium text-muted">Logged vs capacity</p>
                 <span className="flex items-center gap-3 text-[12px] text-muted">
-                  <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-primary" />Within capacity</span>
-                  <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-warning" />Over</span>
+                  <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-primary" />Within capacity</span>
+                  <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-warning" />Over</span>
                 </span>
               </div>
               <div className="flex flex-col gap-3">

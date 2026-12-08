@@ -5,13 +5,13 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  CalendarIcon, ClockCounterClockwiseIcon, EnvelopeIcon, GaugeIcon, HashIcon, MoneyIcon, PencilSimpleIcon, PhoneIcon, ShieldIcon, UserIcon,
+  BuildingsIcon, CalendarIcon, ClockCounterClockwiseIcon, EnvelopeIcon, GaugeIcon, HashIcon, MoneyIcon, PencilSimpleIcon, PhoneIcon, ShieldIcon, UserIcon,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
-import { fmtDate, fmtMinutes } from "@/lib/format";
-import { EMPLOYMENT_TYPE, ROLE } from "@/lib/meta";
-import { useMe } from "@/lib/session";
+import { fmtDate, fmtMinutes, formatINR } from "@/lib/format";
+import { EMPLOYMENT_TYPE, roleTone } from "@/lib/meta";
+import { hasPermission, useMe } from "@/lib/session";
 import type { LeaveBalance, Paginated, Task, TimeEntry, User } from "@/lib/types";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +21,8 @@ import { ConfirmDialog, EmptyState, Prop, Skeleton } from "@/components/ui/misc"
 import { Crumb } from "@/components/shell/crumb";
 import { TaskTable } from "@/features/tasks/task-list";
 import { UserFormDialog } from "@/features/people/user-form";
+import { AccessPanel } from "@/features/people/access-panel";
+import { Tabs } from "@/components/ui/misc";
 
 export default function PersonPage() {
   const { id } = useParams<{ id: string }>();
@@ -32,7 +34,8 @@ export default function PersonPage() {
   const user = useQuery({ queryKey: ["user", uid], queryFn: () => api.get<User>(`/users/${uid}`) });
   const reports = useQuery({ queryKey: ["users", "reports", uid], queryFn: () => api.get<Paginated<User>>("/users", { manager: uid, page_size: 100 }) });
   const isSelf = uid === me.id;
-  const canSeeWork = isSelf || me.role !== "EMPLOYEE"; // API still scopes managers to their team
+  const canSeeWork = isSelf || me.is_people_manager || hasPermission(me, "timesheets.view", "team"); // the API scopes the rest
+  const [tab, setTab] = useState("profile");
   const tasks = useQuery({ queryKey: ["tasks", "person", uid], queryFn: () => api.get<Paginated<Task>>("/tasks", { assignee: uid, open: 1, page_size: 50 }), enabled: me.capabilities.view_projects });
   const time = useQuery({ queryKey: ["timesheet", "person", uid], queryFn: () => api.get<Paginated<TimeEntry>>("/time-entries", { user: isSelf ? "me" : uid, page_size: 8 }), enabled: canSeeWork, retry: false });
   const balance = useQuery({ queryKey: ["leave", "balance", uid], queryFn: () => api.get<LeaveBalance[]>("/leave/balance", isSelf ? undefined : { user: uid }), enabled: canSeeWork, retry: false });
@@ -44,7 +47,8 @@ export default function PersonPage() {
   if (user.isError) return <EmptyState className="py-24" icon={<UserIcon />} title="Person not found" action={<Link href="/people"><Button>Back to directory</Button></Link>} />;
   const u = user.data;
   if (!u) return <div className="space-y-4"><Skeleton className="size-[72px] rounded-full" /><Skeleton className="h-8 w-64" /><Skeleton className="h-64" /></div>;
-  const canManage = me.capabilities.manage_users && (me.role === "ADMIN" || u.role !== "ADMIN");
+  const canManage = me.capabilities.manage_users; // the API refuses accounts with more access than yours
+  const canSeeAccess = !isSelf && (canManage || me.capabilities.view_roles);
 
   return (
     <div>
@@ -65,19 +69,22 @@ export default function PersonPage() {
         </div>
       </header>
 
+      {canSeeAccess && <Tabs className="mt-6" value={tab} onValueChange={setTab} items={[{ value: "profile", label: "Profile" }, { value: "access", label: "Access & security" }]} />}
+      {tab === "access" && canSeeAccess ? <div className="mt-6"><AccessPanel user={u} /></div> : (
       <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-12">
         <div className="flex min-w-0 flex-col gap-10">
           <div className="-ml-1.5 flex max-w-2xl flex-col">
             <Prop icon={<ShieldIcon />} label="Role">
-              <span className="flex flex-wrap gap-1"><Badge tone={ROLE[u.role].tone}>{ROLE[u.role].label}</Badge><Badge tone="neutral">{EMPLOYMENT_TYPE[u.employment_type]}</Badge>{!u.is_active && <Badge tone="red">Deactivated</Badge>}</span>
+              <span className="flex flex-wrap gap-1">{u.roles.length === 0 && <Badge tone="neutral">No role</Badge>}{u.roles.map((r) => <Badge key={`${r.id}-${r.department}-${r.business_unit}-${r.team}`} tone={roleTone(r.code)}>{r.name}{(r.business_unit || r.department || r.team) && ` · ${r.business_unit || r.department || r.team}`}</Badge>)}<Badge tone="neutral">{EMPLOYMENT_TYPE[u.employment_type]}</Badge>{!u.is_active && <Badge tone="red">Deactivated</Badge>}</span>
             </Prop>
+            {(u.business_unit || u.team) && <Prop icon={<BuildingsIcon />} label="Unit">{[u.business_unit?.name, u.team?.name].filter(Boolean).join(" · ")}</Prop>}
             <Prop icon={<EnvelopeIcon />} label="Email"><a href={`mailto:${u.email}`} className="truncate underline decoration-[var(--border-strong)] underline-offset-2">{u.email}</a></Prop>
             {u.phone && <Prop icon={<PhoneIcon />} label="Phone">{u.phone}</Prop>}
             <Prop icon={<HashIcon />} label="Employee ID">{u.employee_code ?? <span className="text-subtle">Empty</span>}</Prop>
             <Prop icon={<UserIcon />} label="Reports to">{u.manager ? <Link href={`/people/${u.manager.id}`} className="flex items-center gap-1.5 hover:underline"><Avatar user={u.manager} size="xs" />{u.manager.full_name}</Link> : <span className="text-subtle">Empty</span>}</Prop>
             <Prop icon={<CalendarIcon />} label="Joined">{fmtDate(u.joined_on)}</Prop>
             <Prop icon={<GaugeIcon />} label="Capacity">{u.weekly_capacity_hours}h / week</Prop>
-            {u.hourly_cost != null && <Prop icon={<MoneyIcon />} label="Hourly cost">₹{Number(u.hourly_cost).toLocaleString("en-IN")}</Prop>}
+            {u.hourly_cost != null && <Prop icon={<MoneyIcon />} label="Hourly cost">{formatINR(u.hourly_cost, { decimals: 0 })}</Prop>}
             {u.last_login && <Prop icon={<ClockCounterClockwiseIcon />} label="Last active">{fmtDate(u.last_login, "d MMM, h:mm a")}</Prop>}
           </div>
           {me.capabilities.view_projects && (
@@ -128,6 +135,7 @@ export default function PersonPage() {
           )}
         </aside>
       </div>
+      )}
       {canManage && <UserFormDialog open={editing} onOpenChange={setEditing} user={u} />}
       <ConfirmDialog open={toggling} onOpenChange={setToggling} title={u.is_active ? `Deactivate ${u.full_name}?` : `Reactivate ${u.full_name}?`}
         description={u.is_active ? "They'll lose access immediately. Their history is kept." : "They'll be able to sign in again."}

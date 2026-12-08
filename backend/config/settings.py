@@ -1,11 +1,13 @@
 """
-Agency OS — Django settings.
+FyndBiz 360 (formerly Agency OS) — Django settings.
 
 All deployment-specific values come from environment variables (see
 ``backend/.env.example``). Defaults are safe for local development only.
 """
 
 import os
+import sys
+from datetime import timedelta
 from pathlib import Path
 
 import dj_database_url
@@ -14,9 +16,19 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
+TESTING = "test" in sys.argv[1:2]
+
+
+def env(name: str, default: str = "") -> str:
+    return os.environ.get(name, default)
+
 
 def env_bool(name: str, default: bool = False) -> bool:
     return os.environ.get(name, str(default)).strip().lower() in {"1", "true", "yes", "on"}
+
+
+def env_int(name: str, default: int) -> int:
+    return int(os.environ.get(name, str(default)))
 
 
 def env_list(name: str, default: str = "") -> list[str]:
@@ -24,13 +36,18 @@ def env_list(name: str, default: str = "") -> list[str]:
 
 
 DEBUG = env_bool("DJANGO_DEBUG", False)
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
+SECRET_KEY = env("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     if not DEBUG:
         raise RuntimeError("DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is false")
     SECRET_KEY = "dev-only-insecure-key-change-me"
 
+# Fernet key for secrets stored in the database (TOTP seeds, integration credentials).
+# Generate one with:  python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+FIELD_ENCRYPTION_KEY = env("FIELD_ENCRYPTION_KEY")
+
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+APP_ENV = env("APP_ENV", "development")  # development | staging | production
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -39,20 +56,35 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",
     # Third party
     "rest_framework",
+    "rest_framework_simplejwt.token_blacklist",
     "django_filters",
     "corsheaders",
-    # Local
+    "drf_spectacular",
+    # Local — foundations first
     "apps.core",
+    "apps.orgs",
     "apps.accounts",
+    "apps.rbac",
+    # Business modules
     "apps.clients",
     "apps.projects",
     "apps.timesheets",
     "apps.attendance",
+    # FyndBiz 360 — Stage 1
+    "apps.approvals",
+    "apps.automation",
+    "apps.crm",
+    "apps.marketing",
+    "apps.academy",
+    "apps.sales",
+    "apps.support",
 ]
 
 MIDDLEWARE = [
+    "apps.core.middleware.RequestContextMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
@@ -60,6 +92,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.accounts.middleware.SessionSecurityMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -87,12 +120,30 @@ DATABASES = {
     "default": dj_database_url.config(
         env="DATABASE_URL",
         default="postgres://postgres:postgres@localhost:5435/agencyos_django",
-        conn_max_age=int(os.environ.get("DB_CONN_MAX_AGE", "60")),
+        conn_max_age=env_int("DB_CONN_MAX_AGE", 60),
         conn_health_checks=True,
     )
 }
 
+# --- Cache -----------------------------------------------------------------
+REDIS_URL = env("REDIS_URL")
+if REDIS_URL and not TESTING:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL,
+                          "KEY_PREFIX": "fb360"}}
+else:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+
+# --- Auth ------------------------------------------------------------------
 AUTH_USER_MODEL = "accounts.User"
+
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
+    "django.contrib.auth.hashers.ScryptPasswordHasher",
+]
+if TESTING:  # hashing speed only matters for the test suite
+    PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher", *PASSWORD_HASHERS]
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -101,16 +152,70 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
+SECURITY = {
+    # Failed-login lockout
+    "LOCKOUT_THRESHOLD": env_int("LOGIN_LOCKOUT_THRESHOLD", 5),
+    "LOCKOUT_WINDOW_MINUTES": env_int("LOGIN_LOCKOUT_WINDOW_MINUTES", 15),
+    "LOCKOUT_MINUTES": env_int("LOGIN_LOCKOUT_MINUTES", 15),
+    # Sign the session out after this much inactivity (web sessions).
+    "SESSION_IDLE_MINUTES": env_int("SESSION_IDLE_MINUTES", 8 * 60),
+    # Privileged roles (Role.is_privileged) must enrol in TOTP before using the app.
+    "MFA_REQUIRED_FOR_PRIVILEGED": env_bool("MFA_REQUIRED_FOR_PRIVILEGED", True),
+    "MFA_ISSUER": env("MFA_ISSUER", "FyndBiz 360"),
+    "MFA_CHALLENGE_SECONDS": 300,
+}
+
 LANGUAGE_CODE = "en-us"
-TIME_ZONE = os.environ.get("TIME_ZONE", "Asia/Kolkata")
+TIME_ZONE = env("TIME_ZONE", "Asia/Kolkata")
 USE_I18N = True
 USE_TZ = True
 
+# --- Static & media --------------------------------------------------------
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+MEDIA_ROOT = Path(env("MEDIA_ROOT", str(BASE_DIR / "media")))  # private: never served directly
+
+S3_BUCKET = env("S3_BUCKET")
+if S3_BUCKET:
+    _default_storage = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": S3_BUCKET,
+            "endpoint_url": env("S3_ENDPOINT_URL") or None,
+            "region_name": env("S3_REGION", "ap-south-1"),
+            "access_key": env("S3_ACCESS_KEY_ID"),
+            "secret_key": env("S3_SECRET_ACCESS_KEY"),
+            "default_acl": "private",
+            "querystring_auth": True,
+            "querystring_expire": env_int("FILE_URL_TTL_SECONDS", 300),
+            "file_overwrite": False,
+            "custom_domain": None,
+            "addressing_style": "path" if env("S3_ENDPOINT_URL") else "auto",
+        },
+    }
+else:
+    _default_storage = {"BACKEND": "django.core.files.storage.FileSystemStorage",
+                        "OPTIONS": {"location": str(MEDIA_ROOT)}}
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "default": _default_storage,
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
+
+UPLOADS = {
+    "MAX_MB": env_int("UPLOAD_MAX_MB", 25),
+    "ALLOWED_EXTENSIONS": env_list(
+        "UPLOAD_ALLOWED_EXTENSIONS",
+        "pdf,png,jpg,jpeg,webp,gif,doc,docx,xls,xlsx,csv,ppt,pptx,txt,zip",
+    ),
+    "URL_TTL_SECONDS": env_int("FILE_URL_TTL_SECONDS", 300),
+    # Virus scanning: set CLAMAV_HOST to scan every upload with clamd.
+    "CLAMAV_HOST": env("CLAMAV_HOST"),
+    "CLAMAV_PORT": env_int("CLAMAV_PORT", 3310),
+    # When true, files can't be downloaded until a scanner has marked them clean.
+    "SCAN_REQUIRED": env_bool("UPLOAD_SCAN_REQUIRED", False),
+    # With S3, hand browsers a presigned bucket URL (the endpoint must then be reachable from browsers).
+    # Off: downloads stream through the API's signed /api/files/<token> route, which works with any endpoint.
+    "PRESIGNED_DOWNLOADS": env_bool("S3_PRESIGNED_DOWNLOADS", False),
 }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -119,7 +224,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # The Next.js frontend proxies /api/* to Django, so the browser sees a single
 # origin and standard cookie-based session auth + CSRF protection apply.
 SESSION_COOKIE_NAME = "aos_session"
-SESSION_COOKIE_AGE = 60 * 60 * 24 * 7
+SESSION_COOKIE_AGE = env_int("SESSION_MAX_AGE_SECONDS", 60 * 60 * 24 * 7)
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_NAME = "aos_csrftoken"
@@ -130,18 +235,23 @@ CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", "http://localhost:3005,h
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:3005,http://127.0.0.1:3005")
 CORS_ALLOW_CREDENTIALS = True
 
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = env_bool("SECURE_COOKIES", True)
     CSRF_COOKIE_SECURE = env_bool("SECURE_COOKIES", True)
     SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", False)
-    SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "0"))
-    SECURE_CONTENT_TYPE_NOSNIFF = True
-    X_FRAME_OPTIONS = "DENY"
+    SECURE_HSTS_SECONDS = env_int("SECURE_HSTS_SECONDS", 0)
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
 
 # --- REST framework --------------------------------------------------------
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+        "apps.accounts.authentication.SessionBoundJWTAuthentication",
+    ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",
@@ -153,22 +263,94 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"]
     + (["rest_framework.renderers.BrowsableAPIRenderer"] if DEBUG else []),
     "EXCEPTION_HANDLER": "apps.core.exceptions.api_exception_handler",
-    "DEFAULT_THROTTLE_RATES": {"login": "10/min"},
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_THROTTLE_CLASSES": [] if TESTING else [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": env("THROTTLE_ANON", "60/min"),
+        "user": env("THROTTLE_USER", "1200/min"),
+        "login": "10000/min" if TESTING else env("THROTTLE_LOGIN", "10/min"),
+        "mfa": "10000/min" if TESTING else env("THROTTLE_MFA", "10/min"),
+    },
     "DATETIME_FORMAT": "iso-8601",
 }
 
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=env_int("JWT_ACCESS_MINUTES", 15)),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=env_int("JWT_REFRESH_DAYS", 30)),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "UPDATE_LAST_LOGIN": True,
+    "SIGNING_KEY": env("JWT_SIGNING_KEY") or SECRET_KEY,
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "FyndBiz 360 API",
+    "DESCRIPTION": "CRM and business-management platform for FyndBiz Global.",
+    "VERSION": "0.1.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SCHEMA_PATH_PREFIX": "/api/",
+    "SERVE_PERMISSIONS": ["rest_framework.permissions.IsAuthenticated"],
+    "DISABLE_ERRORS_AND_WARNINGS": True,
+}
+
+# --- Celery ----------------------------------------------------------------
+CELERY_BROKER_URL = env("CELERY_BROKER_URL", REDIS_URL or "redis://localhost:6379/0")
+CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND") or None
+CELERY_TASK_ALWAYS_EAGER = TESTING or env_bool("CELERY_TASK_ALWAYS_EAGER", False)
+CELERY_TASK_EAGER_PROPAGATES = True
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_TASK_ACKS_LATE = True
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_BEAT_SCHEDULE = {
+    "expire-access-grants": {"task": "apps.rbac.tasks.expire_access_grants", "schedule": 15 * 60},
+    "prune-security-events": {"task": "apps.accounts.tasks.prune_security_events", "schedule": 24 * 60 * 60},
+    "rescan-pending-attachments": {"task": "apps.core.tasks.rescan_pending_attachments", "schedule": 10 * 60},
+    "run-scheduled-automations": {"task": "apps.automation.tasks.run_scheduled_automations", "schedule": 5 * 60},
+    "refresh-approval-delegates": {"task": "apps.approvals.tasks.refresh_delegates", "schedule": 30 * 60},
+    "prune-idempotency-keys": {"task": "apps.core.tasks.prune_idempotency_keys", "schedule": 6 * 60 * 60},
+}
+
+# --- Email (notifications) -------------------------------------------------
+EMAIL_BACKEND = env("EMAIL_BACKEND", "django.core.mail.backends.locmem.EmailBackend" if TESTING
+                    else "django.core.mail.backends.console.EmailBackend")
+EMAIL_HOST = env("EMAIL_HOST", "")
+EMAIL_PORT = env_int("EMAIL_PORT", 587)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "FyndBiz 360 <no-reply@fyndbiz.local>")
+APP_URL = env("APP_URL", "http://localhost:3005").rstrip("/")
+
 # --- Business rules --------------------------------------------------------
 AGENCY = {
-    "WORKDAY_START": os.environ.get("WORKDAY_START", "09:30"),  # check-in after this is LATE
-    "HALF_DAY_MINUTES": int(os.environ.get("HALF_DAY_MINUTES", "240")),
+    "WORKDAY_START": env("WORKDAY_START", "09:30"),  # check-in after this is LATE
+    "HALF_DAY_MINUTES": env_int("HALF_DAY_MINUTES", 240),
     "LEAVE_ALLOWANCE": {"ANNUAL": 18, "SICK": 10, "CASUAL": 8, "UNPAID": 0},
     "MAX_DAILY_LOG_MINUTES": 16 * 60,
 }
 
+# --- Logging & monitoring --------------------------------------------------
+LOG_FORMAT = env("LOG_FORMAT", "plain")  # plain | json
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s: %(message)s"}},
-    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
-    "root": {"handlers": ["console"], "level": os.environ.get("LOG_LEVEL", "INFO")},
+    "filters": {"request": {"()": "apps.core.logging.RequestContextFilter"}},
+    "formatters": {
+        "plain": {"format": "%(asctime)s %(levelname)s %(name)s [%(request_id)s]: %(message)s"},
+        "json": {"()": "apps.core.logging.JsonFormatter"},
+    },
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": LOG_FORMAT, "filters": ["request"]}},
+    "root": {"handlers": ["console"], "level": env("LOG_LEVEL", "INFO")},
 }
+
+SENTRY_DSN = env("SENTRY_DSN")
+if SENTRY_DSN and not TESTING:
+    import sentry_sdk
+
+    sentry_sdk.init(dsn=SENTRY_DSN, environment=APP_ENV, send_default_pii=False,
+                    traces_sample_rate=float(env("SENTRY_TRACES_SAMPLE_RATE", "0.0")))

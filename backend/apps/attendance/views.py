@@ -1,18 +1,20 @@
-from datetime import date, timedelta
+from datetime import date
 
 from django.db import IntegrityError, transaction
-from django.db.models import Q
 from django.utils import timezone
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
-from apps.accounts.models import Role, User
+from apps.accounts.models import User
+from apps.rbac.engine import access_for
+from apps.rbac.services import company_wide_holders
 from apps.core.capabilities import can
 from apps.core.exceptions import Conflict
 from apps.core.models import Notification
+from apps.automation.engine import emit
+from apps.automation.models import Trigger
 from apps.core.services import log_activity, notify
 
 from .models import AttendanceRecord, LeaveRequest
@@ -29,12 +31,12 @@ def _date(v, field):
         raise ValidationError({field: "Use YYYY-MM-DD."})
 
 
-def attendance_scope_ids(user) -> set[int] | None:
-    if user.is_admin or user.is_hr:
+def attendance_scope_ids(user, code: str = "attendance.view") -> set[int] | None:
+    """People whose attendance (or leave) the viewer can see. ``None`` means everyone."""
+    q = access_for(user).users_q(code)
+    if q is None:
         return None
-    if user.is_manager:
-        return user.team_ids() | {user.pk}
-    return {user.pk}
+    return {user.pk} | set(User.objects.filter(q).values_list("pk", flat=True))
 
 
 class AttendanceViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, viewsets.GenericViewSet):
@@ -164,19 +166,15 @@ class LeaveRequestViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixi
         user, scope = self.request.user, self.request.query_params.get("scope", "mine")
         qs = LeaveRequest.objects.select_related("user", "reviewer")
         if scope == "approvals":
-            qs = qs.filter(status=LeaveRequest.Status.PENDING).exclude(user=user)
-            if not (user.is_admin or user.is_hr):
-                qs = qs.filter(user_id__in=user.team_ids()) if user.is_manager else qs.none()
+            qs = access_for(user).filter(qs.filter(status=LeaveRequest.Status.PENDING).exclude(user=user), "approve")
         elif scope == "team":
-            ids = attendance_scope_ids(user)
+            ids = attendance_scope_ids(user, "leave.view")
             if ids is not None:
                 qs = qs.filter(user_id__in=ids)
         elif self.action == "list":
             qs = qs.filter(user=user)
         else:
-            ids = attendance_scope_ids(user)
-            if ids is not None:
-                qs = qs.filter(user_id__in=ids)
+            qs = access_for(user).filter(qs, "view")
         return qs
 
     def perform_create(self, serializer):
@@ -196,13 +194,13 @@ class LeaveRequestViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixi
                 raise ValidationError({"leave_type": f"Only {bal['remaining']:g} {bal['label'].lower()} days left."})
         leave = serializer.save(user=user, days=days)
         log_activity(user, "leave.requested", leave, label=f"{leave.get_leave_type_display()} · {days} day(s)")
-        approvers = []
-        if user.manager and user.manager.role in (Role.MANAGER, Role.ADMIN):
-            approvers.append(user.manager)
-        approvers += list(User.objects.filter(role=Role.HR, is_active=True))
-        notify(approvers, actor=user, kind=Notification.Kind.LEAVE, link="/approvals?tab=leave",
-               title=f"{user.full_name} requested {leave.get_leave_type_display().lower()} leave",
-               body=f"{leave.start_date:%b %d} – {leave.end_date:%b %d} · {days} day(s)")
+        # The reporting manager (when they can approve it) plus HR, who approve leave company-wide.
+        approvers = set(company_wide_holders("leave.approve", exclude_user=user, exclude=("administrator", "ceo", "coo")))
+        if user.manager and user.manager.is_active and access_for(user.manager).can("approve", leave):
+            approvers.add(user.manager)
+        # Routed through the "leave request" automation rule (SRS Module 12), so admins can change who hears.
+        emit(Trigger.LEAVE_REQUESTED, leave, actor=user, approvers=approvers, days=f"{days:g}",
+             leave_type=leave.get_leave_type_display().lower(), assignee=user, link="/approvals?tab=leave")
 
     def _decide(self, request, status_):
         with transaction.atomic():
@@ -245,7 +243,7 @@ class LeaveRequestViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixi
     def balance(self, request):
         target = request.user
         if uid := request.query_params.get("user"):
-            ids = attendance_scope_ids(request.user)
+            ids = attendance_scope_ids(request.user, "leave.view")
             if ids is not None and int(uid) not in ids:
                 raise PermissionDenied("You can't view this balance.")
             target = User.objects.get(pk=uid)

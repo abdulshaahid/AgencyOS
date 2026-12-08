@@ -8,6 +8,7 @@ import { useMyProjects, useOnChange } from "@/lib/hooks";
 import { PRIORITY, TASK_STATUS } from "@/lib/meta";
 import { useMe } from "@/lib/session";
 import type { Priority, Project, TaskDetail, TaskStatus } from "@/lib/types";
+import type { Milestone } from "@/lib/it";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
@@ -22,11 +23,11 @@ export function NewTaskDialog({
   const { open: openTask } = useTaskPeek();
   const [form, setForm] = useState({
     project_id: projectId ? String(projectId) : "", title: "", description: "", priority: "MEDIUM" as Priority,
-    assignee_id: "", due_date: "", estimate_hours: "", status,
+    assignee_id: "", due_date: "", estimate_hours: "", status, milestone_id: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   useOnChange(open ? `t:${projectId ?? ""}:${status}` : null, () => {
-      setForm((f) => ({ ...f, project_id: projectId ? String(projectId) : f.project_id, status, title: "", description: "", due_date: "", estimate_hours: "" }));
+      setForm((f) => ({ ...f, project_id: projectId ? String(projectId) : f.project_id, status, title: "", description: "", due_date: "", estimate_hours: "", milestone_id: "" }));
       setErrors({});
     });
 
@@ -37,6 +38,12 @@ export function NewTaskDialog({
     enabled: open && !!pid,
   });
   const canAssignOthers = project.data?.can_manage ?? false;
+  const milestones = useQuery({
+    queryKey: ["milestones", pid],
+    queryFn: () => api.get<Milestone[]>("/milestones", { project: pid! }),
+    enabled: open && !!pid && !!me.features?.["it-projects"] && canAssignOthers,
+  });
+  const openMilestones = (milestones.data ?? []).filter((m) => m.status !== "COMPLETED" && m.status !== "CANCELLED");
   const people = project.data ? [project.data.manager, ...project.data.members.filter((m) => m.id !== project.data!.manager.id)] : [];
   const allowedStatuses: TaskStatus[] = canAssignOthers ? ["BACKLOG", "TODO", "IN_PROGRESS"] : ["BACKLOG", "TODO", "IN_PROGRESS"];
 
@@ -47,6 +54,7 @@ export function NewTaskDialog({
         assignee_id: form.assignee_id ? Number(form.assignee_id) : canAssignOthers ? null : me.id,
         due_date: form.due_date || null, estimate_hours: form.estimate_hours || null,
         status: allowedStatuses.includes(form.status) ? form.status : "TODO",
+        ...(form.milestone_id ? { milestone_id: Number(form.milestone_id) } : {}),
       }),
     meta: { form: true },
     onSuccess: (t) => {
@@ -118,6 +126,14 @@ export function NewTaskDialog({
           <Field label="Estimate (hours)" error={errors.estimate_hours}>
             <Input inputMode="decimal" value={form.estimate_hours} onChange={set("estimate_hours")} placeholder="e.g. 4" />
           </Field>
+          {openMilestones.length > 0 && (
+            <Field label="Milestone" error={errors.milestone_id}>
+              <Select value={form.milestone_id} onChange={set("milestone_id")}>
+                <option value="">No milestone</option>
+                {openMilestones.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+              </Select>
+            </Field>
+          )}
         </div>
       </form>
     </Dialog>
