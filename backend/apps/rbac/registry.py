@@ -75,7 +75,10 @@ MODULES: tuple[Module, ...] = (
            description="Quotations, revisions and client contracts (development, maintenance, support)."),
     Module("support", "Support tickets", (V, C, E, D, X, AS), stage=2, group="Operations",
            description="Client support tickets with SLA timers, and SLA policies."),
-    Module("recruitment", "Recruitment", (V, C, E, D, X, AS), stage=3, group="Divisions"),
+    Module("recruitment", "Recruitment", (V, C, E, D, X, AS), stage=3, group="Divisions",
+           description="Job Consultancy and Abroad Jobs: candidates, employers, vacancies, interviews, placements, visas."),
+    Module("admissions", "Education admissions", (V, C, E, D, X, AS), stage=3, group="Divisions",
+           description="Study Abroad and India Education: students, institutions, applications, visas, service fees."),
     Module("hr", "HR records", (V, C, E, D, X), stage=4, group="People"),
     Module("payroll", "Payroll", (V, C, E, AP, X), stage=4, group="People"),
     Module("finance", "Finance & accounts", (V, C, E, D, X, AP), stage=4, group="Finance"),
@@ -98,6 +101,8 @@ FIELDS: tuple[SensitiveField, ...] = (
     SensitiveField("academy.fees", "Student fees", "financial", stage=1),
     SensitiveField("recruitment.fees", "Candidate registration fees", "financial", stage=3),
     SensitiveField("recruitment.id_documents", "Passport & ID documents", "identity", stage=3),
+    SensitiveField("admissions.fees", "Education service fees & commissions", "financial", stage=3),
+    SensitiveField("admissions.id_documents", "Student passport & ID documents", "identity", stage=3),
 )
 FIELD_KEYS = {f.key for f in FIELDS}
 FIELD_CATEGORIES = {"salary": "Salary", "financial": "Financial", "bank": "Bank details", "identity": "Identity documents",
@@ -148,6 +153,9 @@ CAPABILITIES: dict[str, tuple[str, int]] = {
     # Stage 2
     "view_sales": ("sales.view", OWN),
     "view_support": ("support.view", OWN),
+    # Stage 3
+    "view_recruitment": ("recruitment.view", OWN),
+    "view_admissions": ("admissions.view", OWN),
 }
 
 
@@ -184,7 +192,7 @@ def _all(*modules: str, scope: str = "all") -> dict[str, str]:
 
 
 OPERATIONAL = ("clients", "projects", "timesheets", "attendance", "leave", "leads", "pipelines", "contacts",
-               "activities", "marketing", "academy", "recruitment", "approvals", "sales", "support")
+               "activities", "marketing", "academy", "recruitment", "admissions", "approvals", "sales", "support")
 SELF_SERVICE = {"people.view": "all", "org.view": "all", "timesheets.create": "own", "timesheets.view": "own",
                 "attendance.view": "own", "leave.view": "own", "activities.view": "own", "activities.create": "own",
                 "activities.edit": "own", "kpi.view": "own", "approvals.view": "own"}
@@ -214,7 +222,7 @@ ROLE_SEEDS: tuple[RoleSeed, ...] = (
     RoleSeed("finance_head", "Finance Head", Level.CENTRAL_HEAD, "Finance, accounts and authorised reports.",
              grants={**SELF_SERVICE, **_all("finance", "payroll"), "reports.*": "all", "dashboards.view": "all",
                      "approvals.*": "all", "clients.view": "all", "academy.view": "all", "kpi.view": "all", "sales.view": "all",
-                     "projects.view": "all",
+                     "projects.view": "all", "recruitment.view": "all", "admissions.view": "all",
                      "attendance.view": "team", "leave.*": "team"},
              fields={"category:financial": "edit", "category:salary": "view", "category:bank": "view"},
              privileged=True),
@@ -224,7 +232,9 @@ ROLE_SEEDS: tuple[RoleSeed, ...] = (
                      "people.view": "all", "reports.*": "department", "dashboards.view": "department",
                      "kpi.*": "department", "attendance.view": "department", "leave.*": "department",
                      "timesheets.*": "department", "audit.view": "department"},
-             fields={"category:financial": "view", "projects.revenue": "edit"}, privileged=True),
+             fields={"category:financial": "view", "projects.revenue": "edit", "recruitment.fees": "edit",
+                     "admissions.fees": "edit", "recruitment.id_documents": "edit", "admissions.id_documents": "edit"},
+             privileged=True),
     RoleSeed("business_unit_head", "Business Unit Head", Level.DEPARTMENT_HEAD,
              "One business unit (e.g. an academy). Anchor the role on the unit.",
              grants={**SELF_SERVICE, **{f"{m}.*": "business_unit" for m in OPERATIONAL},
@@ -238,7 +248,8 @@ ROLE_SEEDS: tuple[RoleSeed, ...] = (
                      "reports.view": "team", "reports.export": "team", "leads.view": "team", "leads.assign": "team", "leads.edit": "team",
                      "activities.view": "team", "pipelines.view": "team", "dashboards.view": "team",
                      "contacts.view": "team", "kpi.view": "team", "academy.view": "team", "approvals.view": "team",
-                     "sales.view": "team", "support.view": "team"}),
+                     "sales.view": "team", "support.view": "team", "recruitment.view": "team",
+                     "admissions.view": "team"}),
     RoleSeed("sales_executive", "Sales Executive", Level.EMPLOYEE, "Assigned leads and sales activities.",
              grants={**SELF_SERVICE, "leads.view": "own", "leads.create": "own", "leads.edit": "own",
                      "sales.view": "own", "sales.create": "own", "sales.edit": "own",
@@ -249,13 +260,14 @@ ROLE_SEEDS: tuple[RoleSeed, ...] = (
              grants={**SELF_SERVICE, "leads.view": "own", "leads.create": "own", "leads.edit": "own",
                      "contacts.view": "own", "contacts.create": "own", "contacts.edit": "own", "academy.view": "own",
                      "academy.create": "own",
-                     "academy.edit": "own", "pipelines.view": "own", "pipelines.edit": "own"},
-             fields={"academy.fees": "view"}),
+                     "academy.edit": "own", "pipelines.view": "own", "pipelines.edit": "own",
+                     "admissions.view": "own", "admissions.create": "own", "admissions.edit": "own"},
+             fields={"academy.fees": "view", "admissions.fees": "edit", "admissions.id_documents": "edit"}),
     RoleSeed("recruitment_executive", "Recruitment Executive", Level.EMPLOYEE, "Assigned candidates and vacancies.",
              grants={**SELF_SERVICE, "recruitment.view": "own", "recruitment.create": "own", "recruitment.edit": "own",
                      "leads.view": "own", "leads.create": "own", "leads.edit": "own", "contacts.view": "own",
                      "pipelines.view": "own", "pipelines.edit": "own"},
-             fields={"recruitment.fees": "view", "recruitment.id_documents": "view"}),
+             fields={"recruitment.fees": "edit", "recruitment.id_documents": "edit"}),
     RoleSeed("trainer", "Trainer", Level.EMPLOYEE, "Assigned courses and batches.",
              grants={**SELF_SERVICE, "academy.view": "own", "academy.edit": "own"}),
     RoleSeed("project_manager", "Project Manager", Level.TEAM_LEADER, "Assigned IT projects.",
@@ -276,7 +288,8 @@ ROLE_SEEDS: tuple[RoleSeed, ...] = (
              privileged=True),
     RoleSeed("accounts_executive", "Accounts Executive", Level.EMPLOYEE, "Assigned finance transactions.",
              grants={**SELF_SERVICE, "finance.view": "own", "finance.create": "own", "finance.edit": "own",
-                     "academy.view": "all", "sales.view": "all", "projects.view": "all"},
+                     "academy.view": "all", "sales.view": "all", "projects.view": "all", "recruitment.view": "all",
+                     "admissions.view": "all"},
              fields={"category:financial": "view"}, privileged=True),
     RoleSeed("employee", "Employee", Level.EMPLOYEE, "Personal dashboard, attendance and assigned tasks.",
              grants={**SELF_SERVICE, "projects.view": "own"}),

@@ -11,7 +11,8 @@ class SeedRuleTests(Stage1Fixture):
     def test_twelve_rules_are_seeded_and_cover_the_srs_triggers(self):
         rules = AutomationRule.objects.filter(is_system=True)
         # 12 SRS Module 12 rules + 5 Stage 2 rules (tickets, SLA breach, deliverables, milestones, project payments)
-        self.assertEqual(rules.count(), 17)
+        # + 4 Stage 3 rules (document expiry, visa decision, joining, confirmed admission)
+        self.assertEqual(rules.count(), 21)
         self.assertEqual(set(rules.values_list("trigger", flat=True)),
                          set(Trigger.values) - {Trigger.LEAD_LOST})
         fee = rules.get(name="Payment overdue: tell accounts staff")

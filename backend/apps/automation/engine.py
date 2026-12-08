@@ -26,11 +26,14 @@ KIND_FOR = {
     Trigger.LEAD_WON: Notification.Kind.LEAD, Trigger.LEAD_LOST: Notification.Kind.LEAD,
     Trigger.FOLLOW_UP_DUE: Notification.Kind.FOLLOW_UP, Trigger.FOLLOW_UP_OVERDUE: Notification.Kind.FOLLOW_UP,
     Trigger.PAYMENT_OVERDUE: Notification.Kind.PAYMENT, Trigger.ACADEMY_ADMISSION: Notification.Kind.ACADEMY,
-    Trigger.INTERVIEW_SCHEDULED: Notification.Kind.SYSTEM, Trigger.PROJECT_DEADLINE: Notification.Kind.PROJECT,
+    Trigger.INTERVIEW_SCHEDULED: Notification.Kind.RECRUITMENT, Trigger.PROJECT_DEADLINE: Notification.Kind.PROJECT,
     Trigger.LEAVE_REQUESTED: Notification.Kind.LEAVE,
     Trigger.TICKET_CREATED: Notification.Kind.SUPPORT, Trigger.TICKET_SLA_BREACHED: Notification.Kind.SUPPORT,
     Trigger.DELIVERABLE_DECIDED: Notification.Kind.PROJECT, Trigger.MILESTONE_OVERDUE: Notification.Kind.PROJECT,
+    Trigger.PLACEMENT_JOINED: Notification.Kind.RECRUITMENT, Trigger.ADMISSION_CONFIRMED: Notification.Kind.ADMISSIONS,
 }
+# Document and visa notices belong to whichever division the record is in.
+KIND_BY_APP = {"recruitment": Notification.Kind.RECRUITMENT, "admissions": Notification.Kind.ADMISSIONS}
 
 RECIPIENTS = {
     "assignee": "Assigned person / owner",
@@ -221,7 +224,8 @@ def _act(rule: AutomationRule, action: dict, ctx: dict) -> str:
     link = action.get("link") or ctx.get("link", "")
     if kind in ("notify", "escalate"):
         recipients = people(action.get("to", ["assignee"]), ctx)
-        n = notify(recipients, kind=KIND_FOR.get(rule.trigger, Notification.Kind.SYSTEM), title=title, body=body,
+        kind_ = KIND_FOR.get(rule.trigger) or KIND_BY_APP.get(record._meta.app_label, Notification.Kind.SYSTEM)
+        n = notify(recipients, kind=kind_, title=title, body=body,
                    link=link, actor=ctx.get("actor"))
         if kind == "escalate" and hasattr(record, "escalated_at"):
             type(record).objects.filter(pk=record.pk).update(escalated_at=timezone.now())
@@ -354,6 +358,13 @@ def run_scheduled(now=None) -> dict:
 
     counts["tickets_breached"] = support.sweep(now)
     counts["quotations_expired"] = sales.expire_quotations(now)
+
+    # 7. Stage 3: expiring candidate and student documents, placement guarantee periods.
+    from apps.documents import services as documents
+    from apps.recruitment import services as recruitment
+
+    counts["documents_expiring"] = documents.sweep_expiry(now)
+    counts.update(recruitment.sweep(now))
     return counts
 
 

@@ -13,7 +13,7 @@ models, endpoints and screens that satisfy it, and its status.
 | 1.1 | Centralised lead management | 1 | `crm.Lead` | `crm/leads` | `/leads`, `/leads/{id}` | ✅ |
 | 1.2 | Department-wise sales pipelines | 1 | `crm.Pipeline`, `PipelineStage` | `crm/pipelines`, `crm/stages`, `crm/leads/board` | `/pipeline`, `/settings/sales` | ✅ leads act as deals (no separate Deal model yet) |
 | 1.3 | Customer and student management | 1 | `crm.Contact`, `ContactRelationship`, `clients.Client` (account), `academy.Student` | `crm/contacts`, `clients`, `academy/students` | `/contacts`, `/clients`, `/academy` | ✅ |
-| 1.4 | Candidate and employer management | 3 | `recruitment.Candidate`, `Employer` | `recruitment/*` | `/recruitment` | ☐ |
+| 1.4 | Candidate and employer management | 3 | `recruitment.Candidate`, `Employer`; `admissions.Applicant` (education students) | `recruitment/*`, `admissions/*` | `/recruitment`, `/admissions` | ✅ |
 | 1.5 | Academy and course management | 1 | `academy.*` | `academy/*` | `/academy`, `/academy/students/{id}`, `/academy/batches/{id}` | ✅ |
 | 1.6 | IT project management | 2 | `projects.*` | `projects`, `tasks`, `milestones`, … | `/projects` | ◐ projects/tasks exist; IT extensions in Stage 2 |
 | 1.7 | Employee and HR management | 0/4 | `accounts.User`, `hr.*` | `users`, `hr/*` | `/people`, `/hr` | ◐ directory, attendance and leave exist; HR records in Stage 4 |
@@ -138,7 +138,7 @@ models, endpoints and screens that satisfy it, and its status.
 |---|---|---|---|---|---|---|
 | 5.4.1 | Customer profiles and contact history | 1 | `crm.Contact` | `crm/contacts`, `crm/contacts/{id}/history` | `/contacts`, `/contacts/{id}` | ✅ |
 | 5.4.2 | Business accounts | 1 | `clients.Client` serves as the account (A1.4) | `clients` | `/clients` | ✅ |
-| 5.4.3 | Student, candidate and employer profiles | 1/3 | `academy.Student`; `recruitment.*` in Stage 3 | `academy/students` | `/academy/students/{id}` | ◐ students done; candidates and employers in Stage 3 |
+| 5.4.3 | Student, candidate and employer profiles | 1/3 | `academy.Student`, `recruitment.Candidate`, `Employer`, `admissions.Applicant` | `academy/students`, `recruitment/candidates`, `recruitment/employers`, `admissions/students` | `/academy/students/{id}`, `/recruitment/candidates/{id}`, `/recruitment/employers`, `/admissions/students/{id}` | ✅ |
 | 5.4.4 | Communication history | 1 | `crm.Activity` | `crm/contacts/{id}/history` | `/contacts/{id}` | ✅ |
 | 5.4.5 | Previous purchases and services | 1/4 | won leads, academy enrolments | `crm/contacts/{id}/history` | `/contacts/{id}` | ◐ won leads and enrolments shown; invoices in Stage 4 |
 | 5.4.6 | Outstanding balances, feedback, documents | 1/4 | `academy.Enrolment` balance, `Activity.rating`, `core.Attachment` | — | student page | ◐ fee balances, feedback and attachments done; invoice balances in Stage 4 |
@@ -164,16 +164,16 @@ models, endpoints and screens that satisfy it, and its status.
 
 | ID | Requirement | Stage | Models | Endpoints | Screens | Status |
 |---|---|---|---|---|---|---|
-| 5.6.1 | Candidate registration and profile | 3 | `recruitment.Candidate` | `recruitment/candidates` | `/recruitment` | ☐ |
-| 5.6.2 | Resume, skills, experience, qualifications | 3 | `CandidateDocument`, `Skill`, … | — | — | ☐ |
-| 5.6.3 | Location preference and job category | 3 | `Candidate` | — | — | ☐ |
-| 5.6.4 | Employer database and vacancies | 3 | `Employer`, `Vacancy` | — | — | ☐ |
-| 5.6.5 | Requirements and scored candidate–vacancy matching | 3 | `VacancyRequirement`, `recruitment.matching` | `vacancies/{id}/matches` | — | ☐ |
-| 5.6.6 | Shortlisting, interviews, feedback | 3 | `CandidateApplication`, `Interview`, `InterviewFeedback` | — | — | ☐ |
-| 5.6.7 | Offer, joining, placement tracking | 3 | `Offer`, `Placement` | — | — | ☐ |
-| 5.6.8 | Candidate follow-up and employer relationships | 3 | `crm.FollowUp` | — | — | ☐ |
-| 5.6.9 | Abroad: documents, eligibility, visa process and decision, travel | 3 | `VisaCase`, document checklist | — | — | ☐ |
-| 5.6.10 | Registration fees recorded separately with configurable legal note | 3 | `RegistrationFee`, `SystemSetting` | — | — | ☐ |
+| 5.6.1 | Candidate registration and profile | 3 | `recruitment.Candidate` (on a `crm.Contact`, optionally from a lead) | `recruitment/candidates`, `…/{id}/consent`, `…/{id}/status` | `/recruitment/candidates`, `/recruitment/candidates/{id}`, lead → "Register as candidate" | ✅ |
+| 5.6.2 | Resume, skills, experience, qualifications | 3 | `Skill`, `CandidateExperience`, `CandidateQualification`, `documents.PersonDocument` (CV) | `recruitment/skills`, `candidates/{id}/experiences`, `qualifications`, `approve-resume`, `documents` | candidate page (Profile, Documents tabs) | ✅ |
+| 5.6.3 | Location preference and job category | 3 | `Candidate.preferred_locations`, `categories`, `JobCategory` | `recruitment/categories`, `candidates` filters | candidate dialog, list filters | ✅ |
+| 5.6.4 | Employer database and vacancies | 3 | `Employer` (verification, replacement guarantee), `Vacancy` (draft → open → filled/closed) | `recruitment/employers`, `…/{id}/verify`, `recruitment/vacancies`, `…/{id}/status` | `/recruitment/employers`, `/recruitment/vacancies`, `/recruitment/vacancies/{id}` | ✅ |
+| 5.6.5 | Requirements and scored candidate–vacancy matching | 3 | `VacancyRequirement`, `recruitment/matching.py` | `vacancies/{id}/matches`, `candidates/{id}/matches` | vacancy page "Matches", shortlist dialog with score breakdown | ✅ |
+| 5.6.6 | Shortlisting, interviews, feedback | 3 | `Application` (shortlisted → submitted → interview → offered → joined), `Interview`, `InterviewFeedback` | `recruitment/applications`, `…/{id}/stage`, `…/{id}/interviews`, `recruitment/interviews`, `…/{id}/reschedule`, `close`, `feedback` | `/recruitment/interviews`, candidate and vacancy pages | ✅ |
+| 5.6.7 | Offer, joining, placement tracking | 3 | `Offer`, `Placement`, `PlacementCheckIn` | `applications/{id}/offer`, `offer/respond`, `join`, `recruitment/placements`, `…/{id}/check_in`, `left` | `/recruitment/placements` | ✅ day 7/30/90 check-ins and replacement guarantee |
+| 5.6.8 | Candidate follow-up and employer relationships | 3 | `crm.Activity` on the candidate's contact, `Employer.status`, `PlacementCheckIn` | `crm/activities`, `recruitment/employers` | candidate page, `/recruitment/employers` | ✅ |
+| 5.6.9 | Abroad: documents, eligibility, visa process and decision, travel | 3 | `documents.ChecklistTemplate`, `PersonDocument`, `recruitment.VisaCase`, `admissions.StudentVisa`, `Candidate` eligibility | `candidates/{id}/documents`, `documents/apply-checklist`, `eligibility`, `recruitment/visas`, `…/{id}/status`, `travel`, `admissions/visas` | candidate/student Documents and Visa tabs, `/recruitment/visas`, `/admissions/visas`, `/settings/documents` | ✅ |
+| 5.6.10 | Registration fees recorded separately with configurable legal note | 3 | `recruitment.RegistrationFee` (legal note, acknowledgement, per-division cap), `SystemSetting` `recruitment.fee_policy` | `candidates/{id}/fees`, `fee-policy`, `recruitment/fees`, `…/{id}/pay`, `fee-status` | candidate Fees tab, `/recruitment/fees` | ✅ separate from finance until Stage 4 posts them |
 
 ### Module 7 — IT project management
 
@@ -256,7 +256,7 @@ models, endpoints and screens that satisfy it, and its status.
 | 5.12.7 | Deal won → notify Finance and Operations | 1 | same | same | same | ✅ |
 | 5.12.8 | Payment overdue → notify accounts staff | 4 | same | same | same | ◐ fires for academy instalments and project payments; invoices in Stage 4 |
 | 5.12.9 | New student admission → notify academy team | 1 | same | same | same | ✅ |
-| 5.12.10 | Interview scheduled → notify candidate owner | 3 | same | same | same | ☐ |
+| 5.12.10 | Interview scheduled → notify candidate owner | 3 | same | same | same | ✅ plus rules for expiring documents, visa decisions, joinings and confirmed admissions |
 | 5.12.11 | Project deadline approaching → notify PM | 2 | same | same | same | ✅ plus rules for overdue milestones, client deliverable decisions, new tickets and missed ticket SLAs |
 | 5.12.12 | Leave request → notify approving manager | 0 | rule `leave.requested` | `leave` | — | ✅ now runs through the rules engine |
 | 5.12.13 | In-app, push, email, messaging channels | 1/5 | `core.Notification`, `NotificationPreference` | `notifications`, `notifications/preferences` | `/notifications` | ◐ in-app and email with per-kind preferences; push and messaging in Stage 5 |
@@ -279,7 +279,7 @@ models, endpoints and screens that satisfy it, and its status.
 | 6.2.5 | CRM tables (leads … lead_tags) | 1 | `crm.*` | ✅ |
 | 6.2.6 | Sales tables (deals … renewals) | 1/2 | leads act as deals; `sales.Quotation`, `QuotationLine`, `Contract` | ✅ renewals are revised contracts with new end dates |
 | 6.2.7 | Academy tables (academies … fee_installments) | 1 | `academy.*` | ✅ |
-| 6.2.8 | Recruitment tables (candidates … placements) | 3 | `recruitment.*` | ☐ |
+| 6.2.8 | Recruitment tables (candidates … placements) | 3 | `recruitment.*`, `documents.*`, `admissions.*` | ✅ |
 | 6.2.9 | Project tables (projects … time_logs) | 0/2 | `projects.Project`, `Task`, `Milestone`, `Deliverable`, `Issue`, `ProjectPayment`, `ProjectReceipt`, `ProjectExpense`; `support.*`; `timesheets.TimeEntry` | ✅ |
 | 6.2.10 | HR tables (employee_profiles … employee_reviews) | 0/4 | `attendance.*`, `hr.*` | ◐ |
 | 6.2.11 | Finance tables (chart_of_accounts … financial_approvals) | 4 | `finance.*` | ☐ |
@@ -417,7 +417,7 @@ models, endpoints and screens that satisfy it, and its status.
 | 7 | Leads assigned/reassigned with authorisation | 1 | `crm/tests/test_leads.py` (assign, transfer, approval) | ✅ |
 | 8 | Follow-ups and reminders work | 1 | `crm/tests/test_leads.py`, `automation/tests/test_automation.py` | ✅ |
 | 9 | Academy admissions and fees tracked | 1 | `academy/tests/test_academy.py` | ✅ |
-| 10 | Candidates and vacancies tracked | 3 | | ☐ |
+| 10 | Candidates and vacancies tracked | 3 | `recruitment/tests/test_recruitment.py`, `admissions/tests/test_admissions.py`, `documents/tests/test_documents.py` (flow, denial, cross-division leak) | ✅ |
 | 11 | IT projects and milestones tracked | 2 | `projects/tests/test_delivery.py`, `test_separation.py`, `sales/tests`, `support/tests` | ✅ |
 | 12 | Finance entries auditable | 4 | | ☐ |
 | 13 | CEO/COO dashboards consolidate correctly | 4 | | ☐ |
@@ -465,7 +465,7 @@ models, endpoints and screens that satisfy it, and its status.
 | C.20 | Razorpay payment links with webhook reconciliation | 4 | ☐ |
 | C.21 | Fee/payment reminders and dunning | 4 | ☐ |
 | C.22 | Client/student/candidate self-service portal | 4 | ☐ |
-| C.23 | Document checklists with expiry tracking | 3 | ☐ |
+| C.23 | Document checklists with expiry tracking | 3 | ✅ `documents.*`, `/settings/documents`, `document.expiring` rule |
 | C.24 | Sales commissions, referral/partner tracking | 4 | ☐ |
 | C.25 | Holiday and working-hours calendars per department | 1 | ✅ `orgs.Holiday`, `orgs/calendar.py` |
 | C.26 | Calendar view with Google/Microsoft sync | 1/5 | ☐ deferred to Stage 5 |

@@ -109,7 +109,8 @@ def seed(cmd, users, depts, bus) -> dict:
 
     # ---------- leads ----------
     owners = {"fyndads_agency": ["aisha", "arun"], "fyndads_academy": ["nisha"], "fyndtech_it": ["sanjay"],
-              "fyndtech_academy": ["farhan"], "job_consultancy": ["lakshmi"]}
+              "fyndtech_academy": ["farhan"], "job_consultancy": ["lakshmi"],
+              "abroad_jobs": ["joseph"], "study_abroad": ["reena"], "india_education": ["fathima"]}
     camp_for = {"fyndads_agency": "sme-growth", "fyndads_academy": "dm-course-dec", "fyndtech_academy": "fullstack-jan",
                 "study_abroad": "study-abroad-fair", "india_education": "study-abroad-fair"}
     leads: dict[str, list[Lead]] = {}

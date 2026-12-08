@@ -81,6 +81,9 @@ INSTALLED_APPS = [
     "apps.academy",
     "apps.sales",
     "apps.support",
+    "apps.documents",
+    "apps.recruitment",
+    "apps.admissions",
 ]
 
 MIDDLEWARE = [

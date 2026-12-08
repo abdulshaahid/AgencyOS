@@ -25,11 +25,16 @@ class Trigger(models.TextChoices):
     TICKET_SLA_BREACHED = "ticket.sla_breached", "Support ticket missed its SLA"
     DELIVERABLE_DECIDED = "deliverable.client_decision", "Client approved a deliverable or asked for changes"
     MILESTONE_OVERDUE = "milestone.overdue", "Project milestone overdue"
+    # Stage 3: recruitment and education consultancies
+    DOCUMENT_EXPIRING = "document.expiring", "Candidate or student document expiring"
+    VISA_DECIDED = "visa.decided", "Visa approved or refused"
+    PLACEMENT_JOINED = "placement.joined", "Candidate joined (placement)"
+    ADMISSION_CONFIRMED = "admission.confirmed", "Student's admission confirmed"
 
 
 SCHEDULED_TRIGGERS = {Trigger.LEAD_SLA_BREACHED, Trigger.FOLLOW_UP_DUE, Trigger.FOLLOW_UP_OVERDUE,
                       Trigger.PAYMENT_OVERDUE, Trigger.PROJECT_DEADLINE, Trigger.TICKET_SLA_BREACHED,
-                      Trigger.MILESTONE_OVERDUE}
+                      Trigger.MILESTONE_OVERDUE, Trigger.DOCUMENT_EXPIRING}
 
 
 class AutomationRule(TimeStampedModel):

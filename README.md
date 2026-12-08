@@ -4,7 +4,8 @@ The operations platform for FyndBiz Global. Agency OS (people, departments, clie
 attendance, leave, approvals and reports) is being extended stage by stage into FyndBiz 360, following
 [`docs/FyndBiz_360_SRS.md`](docs/FyndBiz_360_SRS.md). **Stage 0 (platform & access control), Stage 1 (CRM, Central Sales, Academy, automation and approvals) and
 Stage 2 (Fynd Tech IT projects: quotations, contracts, milestones, QA, bugs, deliverables, payments, support and
-profitability) are complete.** The UI
+profitability) and Stage 3 (Job Consultancy, Abroad Jobs, Study Abroad and India Education: candidates, employers,
+vacancies, matching, interviews, placements, document checklists, visas and admissions) are complete.** The UI
 follows Notion's look and feel.
 
 | Layer | Stack |
@@ -16,7 +17,8 @@ follows Notion's look and feel.
 
 ```
 backend/    Django project (config/) and apps: core (platform services), orgs, rbac, accounts, clients,
-            projects, timesheets, attendance, crm, marketing, academy, approvals, automation
+            projects, timesheets, attendance, crm, marketing, academy, approvals, automation, sales, support,
+            documents, recruitment, admissions
 frontend/   Next.js app (src/app routes, src/features domain UI, src/components/ui primitives)
 docs/       SRS, build plan, architecture, traceability matrix, assumptions
 docker-compose.yml   Postgres + Redis + API + Celery + UI (MinIO and ClamAV as optional profiles)
@@ -82,7 +84,8 @@ and Fynd Tech IT & Software Solutions / Fynd Tech Academy as business units, and
 | CEO · COO · Director | ceo@, coo@, director@agencyos.dev |
 | Department head: FyndAds (Agency + Academy) | sara@agencyos.dev |
 | Department head: Fynd Tech (IT + Academy) | arjun@agencyos.dev |
-| Department head: Job Consultancy | imran@agencyos.dev |
+| Department head: Job Consultancy (FJC) · Abroad Jobs (FAJ) | imran@, rashid@agencyos.dev |
+| Department head: Study Abroad (SAC) · India Education (IEC) | nandini@, suresh@agencyos.dev |
 | Central Sales head · Sales executive | kabir@, yash@agencyos.dev |
 | Sales executives: FyndAds Agency (Client Services team) | aisha@, arun@agencyos.dev |
 | Business development: Fynd Tech IT (quotations, contracts) | sanjay@agencyos.dev |
@@ -93,7 +96,8 @@ and Fynd Tech IT & Software Solutions / Fynd Tech Academy as business units, and
 | Team leader + project manager | rohan@ (Brand & Design), leela@ (Client Services) agencyos.dev |
 | Academy counsellor · trainer (FyndAds Academy) | nisha@, manoj@agencyos.dev |
 | Trainer (Fynd Tech Academy) | pooja@agencyos.dev |
-| Recruitment executive | lakshmi@agencyos.dev |
+| Recruitment executive: FJC · FAJ | lakshmi@, joseph@agencyos.dev |
+| Education counsellor: SAC · IEC | reena@, fathima@agencyos.dev |
 | Developer (`sneha@` is QA on the Bluepeak patient app) | rahul@, neha@, kiran@, aditya@, sneha@, zoya@agencyos.dev |
 | Employee | ananya@, isha@, tara@, vikram@, meera@, dev@, nikhil@, omkar@, riya@agencyos.dev |
 
@@ -193,12 +197,30 @@ multi-step approvals (manager, department head or a named role), comments, and d
   bugs and margin across IT projects.
 - Fynd Tech Academy is separate: its head (`tanvi@`) sees courses and students but no IT project, quotation or ticket.
 
+**Recruitment** (FJC and FAJ, feature flag `recruitment`, `/recruitment`):
+- *Candidates*: registered from a lead or directly, with experience, qualifications, skills, preferences and consent.
+  The division's document checklist is applied on registration. A recruiter verifies the profile before it goes to an employer.
+- *Employers and vacancies*: employers are verified; vacancies have requirements and a match list scored 0–100.
+- *Applications*: shortlisted → submitted → interview (with feedback) → offered → joined. Scheduling an interview notifies
+  the candidate's owner. Joining creates the placement with day 7/30/90 check-ins and the replacement guarantee.
+- *Overseas (FAJ)*: every required document verified (passport valid 6+ months) before the candidate is eligible; the visa
+  case records submission, biometrics, the decision and travel before joining.
+- *Candidate fees*: separate from employer fees, receipted, with the configurable legal note and acknowledgement; FAJ
+  fees are capped (₹30,000 a candidate by default).
+
+**Admissions** (SAC and IEC, feature flag `admissions`, `/admissions`): education students from leads, counselling
+sessions, a catalogue of institutions and programmes, applications through offer, acceptance, fee and confirmation
+(confirming one withdraws the others), student visas for study abroad and service fees with part payments.
+
+**Document checklists** (Settings → Document checklists): checklists per division and track, with validity rules.
+Documents are recorded, verified, rejected or waived; expiring documents warn their owner 30 days ahead.
+
 **Dashboards** (`/dashboard`): *My day* for employees and *Department* for department heads, plus the overview.
 
 ## Tests and checks
 
 ```bash
-cd backend && python manage.py test               # 244 tests: API, permission-leak, security, platform, CRM, academy, approvals, automation, IT delivery, sales, support
+cd backend && python manage.py test               # 260 tests: API, permission-leak, security, platform, CRM, academy, approvals, automation, IT delivery, sales, support, documents, recruitment, admissions
 cd frontend && pnpm typecheck && pnpm lint && pnpm build
 ```
 

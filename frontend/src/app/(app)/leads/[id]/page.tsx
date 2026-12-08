@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowsLeftRightIcon, BuildingsIcon, GraduationCapIcon, CalendarIcon, ChatCircleTextIcon, CircleHalfIcon, CurrencyInrIcon, DotsThreeIcon, EnvelopeIcon, FlagIcon, FunnelIcon, GlobeIcon, MapPinIcon, MegaphoneIcon, PhoneIcon, PlusIcon, SealCheckIcon, TagIcon, TrashIcon, TrophyIcon, UserIcon, UserSwitchIcon, WarningIcon, WhatsappLogoIcon, XCircleIcon,
+  ArrowsLeftRightIcon, BuildingsIcon, GraduationCapIcon, IdentificationBadgeIcon, StudentIcon, CalendarIcon, ChatCircleTextIcon, CircleHalfIcon, CurrencyInrIcon, DotsThreeIcon, EnvelopeIcon, FlagIcon, FunnelIcon, GlobeIcon, MapPinIcon, MegaphoneIcon, PhoneIcon, PlusIcon, SealCheckIcon, TagIcon, TrashIcon, TrophyIcon, UserIcon, UserSwitchIcon, WarningIcon, WhatsappLogoIcon, XCircleIcon,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api, errorMessage } from "@/lib/api";
@@ -24,6 +24,8 @@ import { Attachments } from "@/features/records/attachments";
 import { FollowUp, LeadStatusBadge, Money, PriorityBadge } from "@/features/crm/bits";
 import { AssignDialog, CompleteActivityDialog, LogActivityDialog, LostDialog, ScheduleDialog } from "@/features/crm/lead-actions";
 import { AdmitDialog } from "@/features/academy/dialogs";
+import { StudentDialog } from "@/features/admissions/dialogs";
+import { CandidateDialog } from "@/features/recruitment/dialogs";
 import { LeadQuotations } from "@/features/sales/related";
 import { hasPermission, useMe } from "@/lib/session";
 
@@ -46,6 +48,7 @@ function LeadDetail() {
   const [completing, setCompleting] = useState<Activity | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [admitting, setAdmitting] = useState(false);
+  const [registering, setRegistering] = useState<null | "candidate" | "student">(null);
   const me = useMe();
   const refresh = () => { qc.invalidateQueries({ queryKey: ["lead", lid] }); qc.invalidateQueries({ queryKey: ["lead-timeline", lid] }); qc.invalidateQueries({ queryKey: ["leads"] }); };
   const move = useMutation({
@@ -62,6 +65,10 @@ function LeadDetail() {
   const stages = pipeline?.stages ?? [];
   const open = l.status !== "WON" && l.status !== "LOST";
   const canAdmit = open && !!me.features?.academy && hasPermission(me, "academy.create");
+  // Job-consultancy leads become candidates; education-consultancy leads become students (assumption A3.6).
+  const dcode = l.department?.code ?? "";
+  const canCandidate = ["FJC", "FAJ"].includes(dcode) && !!me.features?.recruitment && hasPermission(me, "recruitment.create");
+  const canStudent = ["SAC", "IEC"].includes(dcode) && !!me.features?.admissions && hasPermission(me, "admissions.create");
   const can = l.permissions;
   const planned = (timeline.data ?? []).filter((i): i is Extract<TimelineItem, { type: "activity" }> => i.type === "activity" && i.activity.status === "PLANNED")
     .map((i) => i.activity).sort((a, b) => String(a.due_at).localeCompare(String(b.due_at)));
@@ -88,6 +95,8 @@ function LeadDetail() {
                   {can.edit && <MenuItem onSelect={() => setLogging("MEETING")}><CalendarIcon /> Log meeting</MenuItem>}
                   {can.edit && <MenuItem onSelect={() => setLogging("NOTE")}><ChatCircleTextIcon /> Add note</MenuItem>}
                   {canAdmit && <MenuItem onSelect={() => setAdmitting(true)}><GraduationCapIcon /> Admit to academy…</MenuItem>}
+                  {canCandidate && <MenuItem onSelect={() => setRegistering("candidate")}><IdentificationBadgeIcon /> Register as candidate…</MenuItem>}
+                  {canStudent && <MenuItem onSelect={() => setRegistering("student")}><StudentIcon /> Register as student…</MenuItem>}
                   <MenuSeparator />
                   {(can.assign || can.request_reassignment) && <MenuItem onSelect={() => setAssign("assign")}><UserSwitchIcon /> {can.assign ? "Reassign…" : "Request reassignment…"}</MenuItem>}
                   {(can.transfer || can.edit) && <MenuItem onSelect={() => setAssign("transfer")}><ArrowsLeftRightIcon /> {can.transfer ? "Transfer to department…" : "Request transfer…"}</MenuItem>}
@@ -174,6 +183,8 @@ function LeadDetail() {
       {assign && <AssignDialog lead={l} mode={assign} open={!!assign} onOpenChange={(o) => !o && setAssign(null)} />}
       <LostDialog lead={l} stage={lostStage} open={!!lostStage} onOpenChange={(o) => !o && setLostStage(null)} />
       {canAdmit && <AdmitDialog open={admitting} onOpenChange={setAdmitting} defaults={{ lead_id: l.id, interest: l.interest }} />}
+      {registering === "candidate" && <CandidateDialog open onOpenChange={() => setRegistering(null)} lead={{ id: l.id, name: l.name }} departmentId={l.department?.id} />}
+      {registering === "student" && <StudentDialog open onOpenChange={() => setRegistering(null)} lead={{ id: l.id, name: l.name }} departmentId={l.department?.id} />}
       <CompleteActivityDialog activity={completing} open={!!completing} onOpenChange={(o) => !o && setCompleting(null)} />
       <ConfirmDialog open={deleting} onOpenChange={setDeleting} title={`Delete ${l.code}?`} description="The lead is archived; its history stays in the audit log." confirmLabel="Delete" danger loading={del.isPending} onConfirm={() => del.mutate()} />
     </div>

@@ -17,6 +17,8 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
     ...(hasPermission(me, "settings.view") ? [{ value: "/settings/fields", label: "Custom fields" }, { value: "/settings/features", label: "Features" }] : []),
     ...(me.capabilities.manage_pipelines || hasPermission(me, "settings.edit") ? [{ value: "/settings/sales", label: "Sales" }] : []),
     ...(me.features?.["it-projects"] && me.capabilities.view_support ? [{ value: "/settings/support", label: "Support SLAs" }] : []),
+    ...((me.features?.recruitment && me.capabilities.view_recruitment) || (me.features?.admissions && me.capabilities.view_admissions)
+      ? [{ value: "/settings/documents", label: "Document checklists" }] : []),
     ...(hasPermission(me, "automation.view") ? [{ value: "/settings/automation", label: "Automation" }] : []),
     { value: "/settings/approvals", label: hasPermission(me, "approvals.view") ? "Approvals" : "Delegation" },
   ];

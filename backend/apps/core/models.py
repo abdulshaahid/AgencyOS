@@ -22,6 +22,8 @@ class Notification(models.Model):
         ACADEMY = "ACADEMY", "Academy"
         PAYMENT = "PAYMENT", "Payments"
         SUPPORT = "SUPPORT", "Support tickets"
+        RECRUITMENT = "RECRUITMENT", "Recruitment"
+        ADMISSIONS = "ADMISSIONS", "Education admissions"
         SYSTEM = "SYSTEM", "System"
 
     recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications")

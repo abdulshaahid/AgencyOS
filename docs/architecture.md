@@ -48,7 +48,9 @@ design decisions behind Stage 0, and where each concern lives in the code.
 | `projects` (extended) | IT delivery: billing terms, milestones, deliverables and client sign-off, bugs (`Issue`), the task QA gate, payment schedule, receipts, expenses, profitability and the portfolio view (`delivery.py`, `billing.py`) | 2 |
 | `sales` | Quotations with lines and payment plans (approval above the policy band, send, accept, decline, start project), contracts (development, maintenance, support) with approval and signature | 2 |
 | `support` | Support tickets with numbering, SLA policies (department default or per contract), business-hours response and resolve clocks, pause while waiting on the client, breach escalation, internal notes, CSAT, raise-bug into the project | 2 |
-| `recruitment` | Candidates, employers, vacancies, matching, interviews, visas, placements | 3 |
+| `documents` | Document types, checklists per division and track (`defaults.py` presets), person documents with validity and expiry, the abstract `VisaCaseBase`, and the expiry sweep registry | 3 |
+| `recruitment` | Candidates (on contacts), experience, qualifications, skills, employers, vacancies and requirements, matching (`matching.py`), applications, interviews and feedback, offers, placements and check-ins, candidate fees, overseas visa cases | 3 |
+| `admissions` | Institutions, programmes, education students (on contacts), counselling sessions, admission applications, service fees and payments, student visas | 3 |
 | `hr`, `finance`, `kpi`, `reports`, portal | Payroll, double-entry ledger, GST, KPI engine, dashboards, self-service portal | 4 |
 | `integrations`, `mobile/` | Provider framework and adapters, Expo app with offline sync | 5 |
 
@@ -146,6 +148,22 @@ grants. It also returns `permissions` (`code → scope`), `roles`, `features` an
 - **Approvals with several handlers.** One request kind can be shared: the expense kind serves both manual expense
   requests and project expenses. `register(kind, …, model=…)` keeps one handler per subject model and calls the one that matches the
   request's subject. Quotations and contracts have kinds of their own.
+
+## Stage 3 flow
+
+- **Lead to candidate or student.** An FJC/FAJ lead becomes a candidate, an SAC/IEC lead an education student; both
+  are profiles on the lead's contact. The division's checklists are applied on creation (`documents.apply_checklist`).
+- **Matching to joining.** A vacancy's requirements score candidates (`recruitment/matching.py`). Shortlisting creates an
+  application, which moves through submitted, interview (with feedback), offered and joined. Scheduling an interview emits
+  `recruitment.interview_scheduled` (SRS 5.12.10). Joining creates the placement and its check-ins and emits
+  `placement.joined`.
+- **Overseas.** FAJ candidates need every required document verified before they can be marked eligible; a visa case
+  follows the accepted offer and records the decision and travel. Study-abroad students get a student visa case before
+  confirmation. Both visa models extend `documents.VisaCaseBase`.
+- **Documents.** Each app registers its document model with `documents.services.register()`; the scheduled sweep marks
+  expired documents and emits `document.expiring` ahead of time (Part C.23).
+- **Fees.** Candidate fees copy the legal note, need an acknowledgement and respect per-division caps; student service
+  fees allow part payments. Both use per-FY receipt series and the `Idempotency-Key` header.
 
 ## Data rules (SRS §6.4)
 

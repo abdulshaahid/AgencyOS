@@ -413,6 +413,11 @@ class ReportsView(APIView):
 
 # --- Attachments ----------------------------------------------------------------------------------
 
+def _guard(entity, user, obj, writing=False):
+    if entity.guard is not None:
+        entity.guard(user, obj, writing=writing)
+
+
 def _attachment_target(att: Attachment):
     model = att.content_type.model_class()
     entity = entities.for_model(model)
@@ -433,7 +438,9 @@ class AttachmentViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, mixins.D
         key, object_id = p.get("entity"), p.get("object_id")
         if not key or not object_id:
             raise ValidationError({"entity": "entity and object_id are required."})
-        return key, entities.resolve(self.request.user, key, object_id, action_name)
+        obj = entities.resolve(self.request.user, key, object_id, action_name)
+        _guard(entities.get(key), self.request.user, obj, writing=action_name != "view")
+        return key, obj
 
     def get_queryset(self):
         from django.contrib.contenttypes.models import ContentType
@@ -447,7 +454,8 @@ class AttachmentViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, mixins.D
     def get_object(self):
         att = super().get_object()
         entity = _attachment_target(att)
-        entities.resolve(self.request.user, entity.key, att.object_id, "view")
+        obj = entities.resolve(self.request.user, entity.key, att.object_id, "view")
+        _guard(entity, self.request.user, obj)
         return att
 
     def create(self, request, *args, **kwargs):
@@ -477,6 +485,7 @@ class AttachmentViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, mixins.D
     def perform_destroy(self, att):
         entity = _attachment_target(att)
         obj = entities.resolve(self.request.user, entity.key, att.object_id, "view")
+        _guard(entity, self.request.user, obj, writing=True)
         if att.uploaded_by_id != self.request.user.pk and not access_for(self.request.user).can("edit", obj):
             raise PermissionDenied("Only the uploader or someone who can edit the record can remove this file.")
         name = att.name
@@ -501,7 +510,8 @@ class FileDownloadView(APIView):
         if att is None:
             raise Http404
         entity = _attachment_target(att)
-        entities.resolve(request.user, entity.key, att.object_id, "view")
+        obj = entities.resolve(request.user, entity.key, att.object_id, "view")
+        _guard(entity, request.user, obj)
         if not files.is_downloadable(att):
             raise PermissionDenied("This file is still being scanned or was blocked.")
         resp = FileResponse(default_storage.open(att.file.name, "rb"), as_attachment=True, filename=att.name,

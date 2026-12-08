@@ -1,5 +1,5 @@
-"""The twelve notification triggers of SRS Module 12, plus the Stage 2 delivery and support rules, seeded as
-editable rules."""
+"""The twelve notification triggers of SRS Module 12, plus the Stage 2 delivery and support rules and the Stage 3
+recruitment and education rules, seeded as editable rules."""
 
 SEED_RULES = (
     dict(name="New lead: tell the assigned employee", trigger="lead.created",
@@ -37,7 +37,9 @@ SEED_RULES = (
          actions=[{"type": "notify", "to": ["academy_team"],
                    "title": "New admission: {student.contact.name}", "body": "{course.name}"}]),
     dict(name="Interview scheduled: tell the candidate owner", trigger="recruitment.interview_scheduled",
-         actions=[{"type": "notify", "to": ["assignee"], "title": "Interview scheduled"}]),
+         actions=[{"type": "notify", "to": ["assignee"],
+                   "title": "Interview {interview.scheduled_at:%d %b %H:%M}: {candidate.contact.name}",
+                   "body": "{vacancy.title} · {vacancy.employer.name} · {interview.get_mode_display}"}]),
     dict(name="Project deadline approaching: tell the project manager", trigger="project.deadline_approaching",
          params={"days_before": 3},
          actions=[{"type": "notify", "to": ["assignee"], "title": "{project.name} is due {project.due_date:%d %b}"}]),
@@ -69,4 +71,21 @@ SEED_RULES = (
          actions=[{"type": "notify", "to": ["project_manager", "department_head"],
                    "title": "Milestone overdue: {milestone.name}",
                    "body": "{milestone.project.name} · was due {milestone.due_date:%d %b}"}]),
+    # ---- Stage 3: recruitment and education consultancies ----
+    dict(name="Document expiring: tell the record owner", trigger="document.expiring", params={"days_before": 30},
+         actions=[{"type": "notify", "to": ["assignee"],
+                   "title": "{document.document_type.name} for {person} expires {document.expires_on:%d %b %Y}",
+                   "body": "{days_left} day(s) left. Collect a renewed copy."}]),
+    dict(name="Visa decision: tell the owner and department head", trigger="visa.decided",
+         actions=[{"type": "notify", "to": ["assignee", "department_head"],
+                   "title": "Visa {visa.get_status_display}: {person}",
+                   "body": "{visa.country} · {visa.get_visa_type_display} · {visa.number}"}]),
+    dict(name="Candidate joined: tell accounts and the department head", trigger="placement.joined",
+         actions=[{"type": "notify", "to": ["accounts", "department_head"],
+                   "title": "Joined: {candidate.contact.name} at {employer.name}",
+                   "body": "{vacancy.title} · placement fee to invoice"}]),
+    dict(name="Admission confirmed: tell the counsellor and department head", trigger="admission.confirmed",
+         actions=[{"type": "notify", "to": ["assignee", "department_head"],
+                   "title": "Admission confirmed: {person}",
+                   "body": "{application.program.name} · {application.institution.name} · {application.intake}"}]),
 )

@@ -565,6 +565,527 @@ export interface paths {
         patch: operations["academy_students_partial_update"];
         trace?: never;
     };
+    "/api/admissions/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admissions_applications_list"];
+        put?: never;
+        post: operations["admissions_applications_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admissions/applications/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admissions_applications_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["admissions_applications_partial_update"];
+        trace?: never;
+    };
+    "/api/admissions/applications/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admissions_applications_status_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admissions/fees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admissions_fees_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admissions/fees/{id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admissions_fees_pay_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admissions/fees/{id}/waive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admissions_fees_waive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admissions/institutions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admissions_institutions_list"];
+        put?: never;
+        post: operations["admissions_institutions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admissions/institutions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admissions_institutions_retrieve"];
+        put: operations["admissions_institutions_update"];
+        post?: never;
+        delete: operations["admissions_institutions_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["admissions_institutions_partial_update"];
+        trace?: never;
+    };
+    "/api/admissions/programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Programmes of institutions the viewer can see; changing them needs edit access to the institution. */
+        get: operations["admissions_programs_list"];
+        put?: never;
+        /** @description Programmes of institutions the viewer can see; changing them needs edit access to the institution. */
+        post: operations["admissions_programs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admissions/programs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Programmes of institutions the viewer can see; changing them needs edit access to the institution. */
+        get: operations["admissions_programs_retrieve"];
+        /** @description Programmes of institutions the viewer can see; changing them needs edit access to the institution. */
+        put: operations["admissions_programs_update"];
+        post?: never;
+        /** @description Programmes of institutions the viewer can see; changing them needs edit access to the institution. */
+        delete: operations["admissions_programs_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Programmes of institutions the viewer can see; changing them needs edit access to the institution. */
+        patch: operations["admissions_programs_partial_update"];
+        trace?: never;
+    };
+    "/api/admissions/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        get: operations["admissions_students_list"];
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["admissions_students_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admissions/students/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        get: operations["admissions_students_retrieve"];
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        put: operations["admissions_students_update"];
+        post?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        delete: operations["admissions_students_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        patch: operations["admissions_students_partial_update"];
+        trace?: never;
+    };
+    "/api/admissions/students/{id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        get: operations["admissions_students_documents_retrieve"];
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["admissions_students_documents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admissions/students/{id}/documents/{doc_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        delete: operations["admissions_students_documents_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        patch: operations["admissions_students_documents_partial_update"];
+        trace?: never;
+    };
+    "/api/admissions/students/{id}/documents/{doc_id}/{verb}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["admissions_students_documents_create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admissions/students/{id}/documents/apply-checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["admissions_students_documents_apply_checklist_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admissions/students/{id}/fees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        get: operations["admissions_students_fees_retrieve"];
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["admissions_students_fees_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admissions/students/{id}/joined": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["admissions_students_joined_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admissions/students/{id}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        get: operations["admissions_students_sessions_retrieve"];
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["admissions_students_sessions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admissions/students/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["admissions_students_status_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admissions/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Education KPIs (SRS §8: Study Abroad and India Education Consultancy) for what the viewer can see. */
+        get: operations["admissions_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admissions/visas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Visa cases of one owning app. Subclasses set ``model``, ``owner_model``, ``owner_field``, ``module``,
+         *     ``serializer_class`` and implement ``missing_docs(owner)``, ``context(case)``, ``place(owner)`` → dict.
+         */
+        get: operations["admissions_visas_list"];
+        put?: never;
+        /**
+         * @description Visa cases of one owning app. Subclasses set ``model``, ``owner_model``, ``owner_field``, ``module``,
+         *     ``serializer_class`` and implement ``missing_docs(owner)``, ``context(case)``, ``place(owner)`` → dict.
+         */
+        post: operations["admissions_visas_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admissions/visas/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Visa cases of one owning app. Subclasses set ``model``, ``owner_model``, ``owner_field``, ``module``,
+         *     ``serializer_class`` and implement ``missing_docs(owner)``, ``context(case)``, ``place(owner)`` → dict.
+         */
+        get: operations["admissions_visas_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Visa cases of one owning app. Subclasses set ``model``, ``owner_model``, ``owner_field``, ``module``,
+         *     ``serializer_class`` and implement ``missing_docs(owner)``, ``context(case)``, ``place(owner)`` → dict.
+         */
+        patch: operations["admissions_visas_partial_update"];
+        trace?: never;
+    };
+    "/api/admissions/visas/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Visa cases of one owning app. Subclasses set ``model``, ``owner_model``, ``owner_field``, ``module``,
+         *     ``serializer_class`` and implement ``missing_docs(owner)``, ``context(case)``, ``place(owner)`` → dict.
+         */
+        post: operations["admissions_visas_status_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admissions/visas/{id}/travel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Visa cases of one owning app. Subclasses set ``model``, ``owner_model``, ``owner_field``, ``module``,
+         *     ``serializer_class`` and implement ``missing_docs(owner)``, ``context(case)``, ``place(owner)`` → dict.
+         */
+        post: operations["admissions_visas_travel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/approvals/delegations": {
         parameters: {
             query?: never;
@@ -2260,6 +2781,112 @@ export interface paths {
         patch: operations["departments_partial_update"];
         trace?: never;
     };
+    "/api/documents/checklists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Who may read: anyone in recruitment or admissions. Who may change a department's checklists: department-wide
+         *     editors of the matching module, or administrators.
+         */
+        get: operations["documents_checklists_list"];
+        put?: never;
+        /**
+         * @description Who may read: anyone in recruitment or admissions. Who may change a department's checklists: department-wide
+         *     editors of the matching module, or administrators.
+         */
+        post: operations["documents_checklists_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/checklists/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Who may read: anyone in recruitment or admissions. Who may change a department's checklists: department-wide
+         *     editors of the matching module, or administrators.
+         */
+        get: operations["documents_checklists_retrieve"];
+        /**
+         * @description Who may read: anyone in recruitment or admissions. Who may change a department's checklists: department-wide
+         *     editors of the matching module, or administrators.
+         */
+        put: operations["documents_checklists_update"];
+        post?: never;
+        /**
+         * @description Who may read: anyone in recruitment or admissions. Who may change a department's checklists: department-wide
+         *     editors of the matching module, or administrators.
+         */
+        delete: operations["documents_checklists_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Who may read: anyone in recruitment or admissions. Who may change a department's checklists: department-wide
+         *     editors of the matching module, or administrators.
+         */
+        patch: operations["documents_checklists_partial_update"];
+        trace?: never;
+    };
+    "/api/documents/checklists/recommended": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description GET: the recommended checklists. POST {department_id, preset}: add one to a department. */
+        get: operations["documents_checklists_recommended_retrieve"];
+        put?: never;
+        /** @description GET: the recommended checklists. POST {department_id, preset}: add one to a department. */
+        post: operations["documents_checklists_recommended_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["documents_types_list"];
+        put?: never;
+        post: operations["documents_types_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["documents_types_retrieve"];
+        put: operations["documents_types_update"];
+        post?: never;
+        delete: operations["documents_types_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["documents_types_partial_update"];
+        trace?: never;
+    };
     "/api/features": {
         parameters: {
             query?: never;
@@ -3022,6 +3649,1023 @@ export interface paths {
         get: operations["rbac_catalogue_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recruitment_applications_list"];
+        put?: never;
+        /** @description Shortlist a candidate for a vacancy. */
+        post: operations["recruitment_applications_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/applications/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recruitment_applications_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/applications/{id}/interviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recruitment_applications_interviews_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/applications/{id}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recruitment_applications_join_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/applications/{id}/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recruitment_applications_offer_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/applications/{id}/offer/respond": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recruitment_applications_offer_respond_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/applications/{id}/stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recruitment_applications_stage_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        get: operations["recruitment_candidates_list"];
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["recruitment_candidates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/candidates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        get: operations["recruitment_candidates_retrieve"];
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        put: operations["recruitment_candidates_update"];
+        post?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        delete: operations["recruitment_candidates_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        patch: operations["recruitment_candidates_partial_update"];
+        trace?: never;
+    };
+    "/api/recruitment/candidates/{id}/approve-resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["recruitment_candidates_approve_resume_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/candidates/{id}/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["recruitment_candidates_consent_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/candidates/{id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        get: operations["recruitment_candidates_documents_retrieve"];
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["recruitment_candidates_documents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/candidates/{id}/documents/{doc_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        delete: operations["recruitment_candidates_documents_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        patch: operations["recruitment_candidates_documents_partial_update"];
+        trace?: never;
+    };
+    "/api/recruitment/candidates/{id}/documents/{doc_id}/{verb}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["recruitment_candidates_documents_create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/candidates/{id}/documents/apply-checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["recruitment_candidates_documents_apply_checklist_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/candidates/{id}/eligibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["recruitment_candidates_eligibility_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/candidates/{id}/experiences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["recruitment_candidates_experiences_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/candidates/{id}/experiences/{rid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        delete: operations["recruitment_candidates_experiences_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        patch: operations["recruitment_candidates_experiences_partial_update"];
+        trace?: never;
+    };
+    "/api/recruitment/candidates/{id}/fees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        get: operations["recruitment_candidates_fees_retrieve"];
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["recruitment_candidates_fees_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/candidates/{id}/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        get: operations["recruitment_candidates_matches_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/candidates/{id}/qualifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["recruitment_candidates_qualifications_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/candidates/{id}/qualifications/{rid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        delete: operations["recruitment_candidates_qualifications_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        patch: operations["recruitment_candidates_qualifications_partial_update"];
+        trace?: never;
+    };
+    "/api/recruitment/candidates/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["recruitment_candidates_status_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/candidates/{id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        post: operations["recruitment_candidates_verify_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/candidates/fee-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Adds ``documents`` endpoints to a person viewset (candidate, applicant). The viewset sets ``doc_model``,
+         *     ``doc_owner_field``, ``identity_field`` (the sensitive-field key for ID numbers and scans) and implements
+         *     ``checklist_args(obj)`` → dict(department, applies_to, track, country).
+         */
+        get: operations["recruitment_candidates_fee_policy_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recruitment_categories_list"];
+        put?: never;
+        post: operations["recruitment_categories_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/employers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recruitment_employers_list"];
+        put?: never;
+        post: operations["recruitment_employers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/employers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recruitment_employers_retrieve"];
+        put: operations["recruitment_employers_update"];
+        post?: never;
+        delete: operations["recruitment_employers_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["recruitment_employers_partial_update"];
+        trace?: never;
+    };
+    "/api/recruitment/employers/{id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recruitment_employers_verify_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/fees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Register of candidate charges, kept apart from employer fees. */
+        get: operations["recruitment_fees_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/fees/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Register of candidate charges, kept apart from employer fees. */
+        post: operations["recruitment_fees_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/fees/{id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Register of candidate charges, kept apart from employer fees. */
+        post: operations["recruitment_fees_pay_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/interviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Interviews across visible applications (calendar and agenda). */
+        get: operations["recruitment_interviews_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/interviews/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Interviews across visible applications (calendar and agenda). */
+        get: operations["recruitment_interviews_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/interviews/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Interviews across visible applications (calendar and agenda). */
+        post: operations["recruitment_interviews_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/interviews/{id}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Interviews across visible applications (calendar and agenda). */
+        post: operations["recruitment_interviews_feedback_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/interviews/{id}/reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Interviews across visible applications (calendar and agenda). */
+        post: operations["recruitment_interviews_reschedule_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/placements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recruitment_placements_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/placements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recruitment_placements_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/placements/{id}/check-ins/{ci_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recruitment_placements_check_ins_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/placements/{id}/fee-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recruitment_placements_fee_status_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/placements/{id}/left": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recruitment_placements_left_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/skills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recruitment_skills_list"];
+        put?: never;
+        post: operations["recruitment_skills_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Recruitment KPIs (SRS §8: Job Consultancy and Abroad Job Consultancy) for what the viewer can see. */
+        get: operations["recruitment_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/vacancies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recruitment_vacancies_list"];
+        put?: never;
+        post: operations["recruitment_vacancies_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/vacancies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recruitment_vacancies_retrieve"];
+        put: operations["recruitment_vacancies_update"];
+        post?: never;
+        delete: operations["recruitment_vacancies_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["recruitment_vacancies_partial_update"];
+        trace?: never;
+    };
+    "/api/recruitment/vacancies/{id}/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recruitment_vacancies_matches_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/vacancies/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recruitment_vacancies_status_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/vacancies/{id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recruitment_vacancies_verify_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/visas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Visa cases of one owning app. Subclasses set ``model``, ``owner_model``, ``owner_field``, ``module``,
+         *     ``serializer_class`` and implement ``missing_docs(owner)``, ``context(case)``, ``place(owner)`` → dict.
+         */
+        get: operations["recruitment_visas_list"];
+        put?: never;
+        /**
+         * @description Visa cases of one owning app. Subclasses set ``model``, ``owner_model``, ``owner_field``, ``module``,
+         *     ``serializer_class`` and implement ``missing_docs(owner)``, ``context(case)``, ``place(owner)`` → dict.
+         */
+        post: operations["recruitment_visas_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/visas/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Visa cases of one owning app. Subclasses set ``model``, ``owner_model``, ``owner_field``, ``module``,
+         *     ``serializer_class`` and implement ``missing_docs(owner)``, ``context(case)``, ``place(owner)`` → dict.
+         */
+        get: operations["recruitment_visas_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Visa cases of one owning app. Subclasses set ``model``, ``owner_model``, ``owner_field``, ``module``,
+         *     ``serializer_class`` and implement ``missing_docs(owner)``, ``context(case)``, ``place(owner)`` → dict.
+         */
+        patch: operations["recruitment_visas_partial_update"];
+        trace?: never;
+    };
+    "/api/recruitment/visas/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Visa cases of one owning app. Subclasses set ``model``, ``owner_model``, ``owner_field``, ``module``,
+         *     ``serializer_class`` and implement ``missing_docs(owner)``, ``context(case)``, ``place(owner)`` → dict.
+         */
+        post: operations["recruitment_visas_status_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/visas/{id}/travel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Visa cases of one owning app. Subclasses set ``model``, ``owner_model``, ``owner_field``, ``module``,
+         *     ``serializer_class`` and implement ``missing_docs(owner)``, ``context(case)``, ``place(owner)`` → dict.
+         */
+        post: operations["recruitment_visas_travel_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4423,6 +6067,242 @@ export interface components {
          * @enum {string}
          */
         ActivityStatusEnum: "PLANNED" | "DONE" | "CANCELLED";
+        Admission: {
+            readonly id: number;
+            readonly applicant: string;
+            readonly program: string;
+            readonly institution: string;
+            intake: string;
+            status?: components["schemas"]["AdmissionStatusEnum"];
+            /** @description The institution's application number */
+            reference?: string;
+            /** Format: date */
+            submitted_on?: string | null;
+            /** Format: date */
+            offer_on?: string | null;
+            offer_conditions?: string;
+            /** Format: date */
+            offer_expires_on?: string | null;
+            /** Format: date */
+            accepted_on?: string | null;
+            /**
+             * Format: decimal
+             * @description Tuition deposit paid to the institution
+             */
+            fee_amount?: string | null;
+            fee_currency?: string;
+            /** Format: date */
+            fee_paid_on?: string | null;
+            /** Format: date */
+            confirmed_on?: string | null;
+            closed_reason?: string;
+            /** Format: date-time */
+            status_changed_at?: string | null;
+            readonly owner: components["schemas"]["UserMini"];
+            readonly visa: string;
+            readonly can_edit: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        AdmissionRequest: {
+            intake: string;
+            status?: components["schemas"]["AdmissionStatusEnum"];
+            /** @description The institution's application number */
+            reference?: string;
+            /** Format: date */
+            submitted_on?: string | null;
+            /** Format: date */
+            offer_on?: string | null;
+            offer_conditions?: string;
+            /** Format: date */
+            offer_expires_on?: string | null;
+            /** Format: date */
+            accepted_on?: string | null;
+            /**
+             * Format: decimal
+             * @description Tuition deposit paid to the institution
+             */
+            fee_amount?: string | null;
+            fee_currency?: string;
+            /** Format: date */
+            fee_paid_on?: string | null;
+            /** Format: date */
+            confirmed_on?: string | null;
+            closed_reason?: string;
+            /** Format: date-time */
+            status_changed_at?: string | null;
+        };
+        /**
+         * @description * `SHORTLISTED` - Shortlisted
+         *     * `SUBMITTED` - Application submitted
+         *     * `CONDITIONAL_OFFER` - Conditional offer
+         *     * `OFFER` - Unconditional offer
+         *     * `ACCEPTED` - Offer accepted
+         *     * `FEE_PAID` - Fee / deposit paid
+         *     * `CONFIRMED` - Admission confirmed
+         *     * `REJECTED` - Rejected
+         *     * `WITHDRAWN` - Withdrawn
+         *     * `DEFERRED` - Deferred
+         * @enum {string}
+         */
+        AdmissionStatusEnum: "SHORTLISTED" | "SUBMITTED" | "CONDITIONAL_OFFER" | "OFFER" | "ACCEPTED" | "FEE_PAID" | "CONFIRMED" | "REJECTED" | "WITHDRAWN" | "DEFERRED";
+        Applicant: {
+            readonly id: number;
+            readonly code: string;
+            readonly contact: string;
+            readonly lead: string;
+            readonly destination: components["schemas"]["DestinationEnum"];
+            readonly status: components["schemas"]["StatusC08Enum"];
+            preferred_countries?: unknown;
+            /** @description Courses / disciplines of interest */
+            preferred_fields?: unknown;
+            level_sought?: components["schemas"]["LevelSoughtEnum"];
+            /** @description e.g. Sep 2027 */
+            target_intake?: string;
+            /**
+             * Format: decimal
+             * @description Per year, INR, tuition and living
+             */
+            budget?: string | null;
+            highest_qualification?: components["schemas"]["ApplicantHighestQualificationEnum"];
+            /** @description e.g. 82% or CGPA 8.1 */
+            academic_score?: string;
+            graduation_year?: number | null;
+            /** @description IELTS, TOEFL, PTE, Duolingo */
+            english_test?: string;
+            english_score?: string;
+            /** @description NEET, JEE, CUET, CAT, GRE, GMAT… */
+            entrance_exam?: string;
+            entrance_score?: string;
+            guardian_name?: string;
+            guardian_phone?: string;
+            /** Format: date */
+            readonly registered_on: string;
+            /**
+             * Format: date
+             * @description Started the course / departed
+             */
+            readonly joined_on: string | null;
+            /** Format: date */
+            next_follow_up_on?: string | null;
+            notes?: string;
+            readonly owner: components["schemas"]["UserMini"];
+            readonly department: string;
+            readonly can_edit: string;
+            readonly version: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description * `CLASS_10` - Class 10
+         *     * `CLASS_12` - Class 12
+         *     * `DIPLOMA` - Diploma
+         *     * `GRADUATE` - Graduate
+         *     * `POSTGRADUATE` - Post-graduate
+         * @enum {string}
+         */
+        ApplicantHighestQualificationEnum: "CLASS_10" | "CLASS_12" | "DIPLOMA" | "GRADUATE" | "POSTGRADUATE";
+        ApplicantList: {
+            readonly id: number;
+            code: string;
+            readonly name: string;
+            readonly phone: string;
+            destination?: components["schemas"]["DestinationEnum"];
+            status?: components["schemas"]["StatusC08Enum"];
+            preferred_countries?: unknown;
+            /** @description Courses / disciplines of interest */
+            preferred_fields?: unknown;
+            level_sought?: components["schemas"]["LevelSoughtEnum"];
+            /** @description e.g. Sep 2027 */
+            target_intake?: string;
+            readonly owner: components["schemas"]["UserMini"];
+            readonly department: string;
+            /** Format: date */
+            registered_on: string;
+            /** Format: date */
+            next_follow_up_on?: string | null;
+            /** @default 0 */
+            readonly open_applications: number;
+            /** @default 0 */
+            readonly offers: number;
+            /** @default 0 */
+            readonly docs_outstanding: number;
+            readonly can_edit: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ApplicantRequest: {
+            preferred_countries?: unknown;
+            /** @description Courses / disciplines of interest */
+            preferred_fields?: unknown;
+            level_sought?: components["schemas"]["LevelSoughtEnum"];
+            /** @description e.g. Sep 2027 */
+            target_intake?: string;
+            /**
+             * Format: decimal
+             * @description Per year, INR, tuition and living
+             */
+            budget?: string | null;
+            highest_qualification?: components["schemas"]["ApplicantHighestQualificationEnum"];
+            /** @description e.g. 82% or CGPA 8.1 */
+            academic_score?: string;
+            graduation_year?: number | null;
+            /** @description IELTS, TOEFL, PTE, Duolingo */
+            english_test?: string;
+            english_score?: string;
+            /** @description NEET, JEE, CUET, CAT, GRE, GMAT… */
+            entrance_exam?: string;
+            entrance_score?: string;
+            guardian_name?: string;
+            guardian_phone?: string;
+            /** Format: date */
+            next_follow_up_on?: string | null;
+            notes?: string;
+        };
+        Application: {
+            readonly id: number;
+            readonly candidate: string;
+            readonly vacancy: string;
+            stage?: components["schemas"]["StageEnum"];
+            match_score?: number;
+            match_detail?: unknown;
+            /** @description Why the candidate was put forward without a mandatory requirement */
+            override_reason?: string;
+            /** Format: date-time */
+            submitted_at?: string | null;
+            /** Format: date-time */
+            stage_changed_at?: string | null;
+            closed_reason?: string;
+            closed_at_stage?: string;
+            readonly owner: components["schemas"]["UserMini"];
+            readonly offer: string;
+            readonly interviews: string;
+            readonly placement_id: string;
+            readonly can_edit: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ApplicationRequest: {
+            stage?: components["schemas"]["StageEnum"];
+            match_score?: number;
+            match_detail?: unknown;
+            /** @description Why the candidate was put forward without a mandatory requirement */
+            override_reason?: string;
+            /** Format: date-time */
+            submitted_at?: string | null;
+            /** Format: date-time */
+            stage_changed_at?: string | null;
+            closed_reason?: string;
+            closed_at_stage?: string;
+        };
+        /**
+         * @description * `CANDIDATE` - Job candidates
+         *     * `APPLICANT` - Education students
+         * @enum {string}
+         */
+        AppliesToEnum: "CANDIDATE" | "APPLICANT";
         /**
          * @description * `MANAGER` - Requester's manager
          *     * `TEAM_LEAD` - Requester's team leader
@@ -4676,6 +6556,130 @@ export interface components {
          * @enum {string}
          */
         CampaignStatusEnum: "PLANNED" | "ACTIVE" | "PAUSED" | "COMPLETED";
+        Candidate: {
+            readonly id: number;
+            readonly code: string;
+            readonly contact: string;
+            readonly lead: string;
+            readonly track: components["schemas"]["TrackEnum"];
+            readonly status: components["schemas"]["Status5a6Enum"];
+            /** @description e.g. Electrician · 6 years in the Gulf */
+            headline?: string;
+            current_title?: string;
+            current_employer?: string;
+            /** Format: decimal */
+            experience_years?: string;
+            highest_qualification?: components["schemas"]["QualificationMinEnum"];
+            readonly skills: components["schemas"]["Skill"][];
+            readonly categories: components["schemas"]["JobCategory"][];
+            languages?: unknown;
+            /** @description Cities or countries */
+            preferred_locations?: unknown;
+            willing_to_relocate?: boolean;
+            notice_period_days?: number;
+            /**
+             * Format: decimal
+             * @description Annual, INR
+             */
+            current_salary?: string | null;
+            /**
+             * Format: decimal
+             * @description Annual, INR
+             */
+            expected_salary?: string | null;
+            nationality?: string;
+            /** Format: date */
+            readonly registered_on: string;
+            /** Format: date-time */
+            readonly verified_at: string | null;
+            readonly verified_by: components["schemas"]["UserMini"];
+            /** Format: date-time */
+            readonly resume_approved_at: string | null;
+            readonly resume_approved_by: components["schemas"]["UserMini"];
+            readonly eligibility: components["schemas"]["EligibilityEnum"];
+            readonly eligibility_note: string;
+            /** Format: date-time */
+            readonly eligibility_checked_at: string | null;
+            readonly eligibility_checked_by: components["schemas"]["UserMini"];
+            /** @description Agreed to share the profile with employers */
+            readonly share_consent: boolean;
+            /** Format: date-time */
+            readonly share_consent_at: string | null;
+            /** Format: date */
+            next_follow_up_on?: string | null;
+            notes?: string;
+            readonly owner: components["schemas"]["UserMini"];
+            readonly department: string;
+            readonly business_unit: string;
+            readonly experiences: components["schemas"]["Experience"][];
+            readonly qualifications: components["schemas"]["Qualification"][];
+            readonly can_edit: string;
+            readonly version: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        CandidateList: {
+            readonly id: number;
+            code: string;
+            readonly name: string;
+            readonly phone: string;
+            track?: components["schemas"]["TrackEnum"];
+            status?: components["schemas"]["Status5a6Enum"];
+            /** @description e.g. Electrician · 6 years in the Gulf */
+            headline?: string;
+            /** Format: decimal */
+            experience_years?: string;
+            highest_qualification?: components["schemas"]["QualificationMinEnum"];
+            /** @description Cities or countries */
+            preferred_locations?: unknown;
+            eligibility?: components["schemas"]["EligibilityEnum"];
+            readonly owner: components["schemas"]["UserMini"];
+            readonly department: string;
+            readonly skills: components["schemas"]["Skill"][];
+            /** Format: date */
+            registered_on: string;
+            /** Format: date */
+            next_follow_up_on?: string | null;
+            /** @default 0 */
+            readonly open_applications: number;
+            /** @default 0 */
+            readonly docs_outstanding: number;
+            readonly can_edit: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        CandidateRequest: {
+            /** @description e.g. Electrician · 6 years in the Gulf */
+            headline?: string;
+            current_title?: string;
+            current_employer?: string;
+            /** Format: decimal */
+            experience_years?: string;
+            highest_qualification?: components["schemas"]["QualificationMinEnum"];
+            skill_ids?: number[];
+            category_ids?: number[];
+            languages?: unknown;
+            /** @description Cities or countries */
+            preferred_locations?: unknown;
+            willing_to_relocate?: boolean;
+            notice_period_days?: number;
+            /**
+             * Format: decimal
+             * @description Annual, INR
+             */
+            current_salary?: string | null;
+            /**
+             * Format: decimal
+             * @description Annual, INR
+             */
+            expected_salary?: string | null;
+            nationality?: string;
+            /** Format: date */
+            next_follow_up_on?: string | null;
+            notes?: string;
+        };
         ChecklistItem: {
             readonly id: number;
             title: string;
@@ -4686,6 +6690,32 @@ export interface components {
             title: string;
             is_done?: boolean;
             position?: number;
+        };
+        ChecklistTemplate: {
+            readonly id: number;
+            name: string;
+            department_id: number;
+            readonly department: string;
+            applies_to: components["schemas"]["AppliesToEnum"];
+            /** @description DOMESTIC / ABROAD / INDIA; empty: every track */
+            track?: string;
+            /** @description Only for this destination; empty: any */
+            country?: string;
+            description?: string;
+            is_active?: boolean;
+            items: components["schemas"]["ChecklistItem"][];
+        };
+        ChecklistTemplateRequest: {
+            name: string;
+            department_id: number;
+            applies_to: components["schemas"]["AppliesToEnum"];
+            /** @description DOMESTIC / ABROAD / INDIA; empty: every track */
+            track?: string;
+            /** @description Only for this destination; empty: any */
+            country?: string;
+            description?: string;
+            is_active?: boolean;
+            items: components["schemas"]["ChecklistItemRequest"][];
         };
         /**
          * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
@@ -5149,6 +7179,12 @@ export interface components {
             is_active?: boolean;
         };
         /**
+         * @description * `ABROAD` - Study abroad
+         *     * `INDIA` - India
+         * @enum {string}
+         */
+        DestinationEnum: "ABROAD" | "INDIA";
+        /**
          * @description * `OUT` - Outgoing
          *     * `IN` - Incoming
          * @enum {string}
@@ -5193,6 +7229,139 @@ export interface components {
             department_id?: number | null;
             business_unit_id?: number | null;
         };
+        DocumentType: {
+            readonly id: number;
+            code: string;
+            name: string;
+            category?: components["schemas"]["DocumentTypeCategoryEnum"];
+            description?: string;
+            /** @description Record a document number (passport no., PCC no.) */
+            has_number?: boolean;
+            /** @description Track the expiry date and alert before it lapses */
+            has_expiry?: boolean;
+            /** @description Number and scans are shown only to people allowed to see ID documents */
+            is_identity?: boolean;
+            is_active?: boolean;
+        };
+        /**
+         * @description * `IDENTITY` - Identity & travel
+         *     * `EDUCATION` - Education
+         *     * `EMPLOYMENT` - Employment
+         *     * `LANGUAGE` - Language test
+         *     * `FINANCIAL` - Financial
+         *     * `MEDICAL` - Medical
+         *     * `LEGAL` - Police & legal
+         *     * `APPLICATION` - Application
+         *     * `OTHER` - Other
+         * @enum {string}
+         */
+        DocumentTypeCategoryEnum: "IDENTITY" | "EDUCATION" | "EMPLOYMENT" | "LANGUAGE" | "FINANCIAL" | "MEDICAL" | "LEGAL" | "APPLICATION" | "OTHER";
+        DocumentTypeRequest: {
+            code: string;
+            name: string;
+            category?: components["schemas"]["DocumentTypeCategoryEnum"];
+            description?: string;
+            /** @description Record a document number (passport no., PCC no.) */
+            has_number?: boolean;
+            /** @description Track the expiry date and alert before it lapses */
+            has_expiry?: boolean;
+            /** @description Number and scans are shown only to people allowed to see ID documents */
+            is_identity?: boolean;
+            is_active?: boolean;
+        };
+        /**
+         * @description * `PENDING` - Not checked
+         *     * `ELIGIBLE` - Eligible
+         *     * `NOT_ELIGIBLE` - Not eligible
+         * @enum {string}
+         */
+        EligibilityEnum: "PENDING" | "ELIGIBLE" | "NOT_ELIGIBLE";
+        /**
+         * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
+         *
+         *     Fields the viewer can't see are dropped from output; writing a field without edit access is a 403.
+         *     ``subject_user_field`` names the attribute holding the person the record describes ("pk" for users),
+         *     so ``self_visible`` fields are shown to that person.
+         */
+        Employer: {
+            readonly id: number;
+            readonly code: string;
+            name: string;
+            industry?: string;
+            country?: string;
+            city?: string;
+            /** Format: uri */
+            website?: string;
+            contact_name?: string;
+            /** Format: email */
+            contact_email?: string;
+            contact_phone?: string;
+            status?: components["schemas"]["EmployerStatusEnum"];
+            /** @description Licence, demand letter or registration checked */
+            readonly is_verified: boolean;
+            /** Format: date-time */
+            readonly verified_at: string | null;
+            readonly verified_by: components["schemas"]["UserMini"];
+            readonly verification_note: string;
+            fee_basis?: components["schemas"]["FeeBasisEnum"];
+            /**
+             * Format: decimal
+             * @description Percent, or rupees per hire
+             */
+            fee_value?: string;
+            /** @description Free replacement if the hire leaves */
+            replacement_days?: number;
+            payment_terms_days?: number;
+            notes?: string;
+            readonly owner: components["schemas"]["UserMini"];
+            readonly department: string;
+            /** @default 0 */
+            readonly open_vacancies: number;
+            /** @default 0 */
+            readonly placements_count: number;
+            readonly can_edit: string;
+            readonly version: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
+         *
+         *     Fields the viewer can't see are dropped from output; writing a field without edit access is a 403.
+         *     ``subject_user_field`` names the attribute holding the person the record describes ("pk" for users),
+         *     so ``self_visible`` fields are shown to that person.
+         */
+        EmployerRequest: {
+            name: string;
+            industry?: string;
+            country?: string;
+            city?: string;
+            /** Format: uri */
+            website?: string;
+            contact_name?: string;
+            /** Format: email */
+            contact_email?: string;
+            contact_phone?: string;
+            status?: components["schemas"]["EmployerStatusEnum"];
+            fee_basis?: components["schemas"]["FeeBasisEnum"];
+            /**
+             * Format: decimal
+             * @description Percent, or rupees per hire
+             */
+            fee_value?: string;
+            /** @description Free replacement if the hire leaves */
+            replacement_days?: number;
+            payment_terms_days?: number;
+            notes?: string;
+            lead_id?: number | null;
+        };
+        /**
+         * @description * `PROSPECT` - Prospect
+         *     * `ACTIVE` - Active
+         *     * `INACTIVE` - Inactive
+         * @enum {string}
+         */
+        EmployerStatusEnum: "PROSPECT" | "ACTIVE" | "INACTIVE";
         /**
          * @description * `FULL_TIME` - Full-time
          *     * `PART_TIME` - Part-time
@@ -5200,7 +7369,7 @@ export interface components {
          *     * `INTERN` - Intern
          * @enum {string}
          */
-        EmploymentTypeEnum: "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERN";
+        EmploymentTypeA0bEnum: "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERN";
         /**
          * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
          *
@@ -5319,6 +7488,29 @@ export interface components {
             amount: string;
             description?: string;
         };
+        Experience: {
+            readonly id: number;
+            title: string;
+            employer?: string;
+            location?: string;
+            /** Format: date */
+            start_date?: string | null;
+            /** Format: date */
+            end_date?: string | null;
+            is_current?: boolean;
+            description?: string;
+        };
+        ExperienceRequest: {
+            title: string;
+            employer?: string;
+            location?: string;
+            /** Format: date */
+            start_date?: string | null;
+            /** Format: date */
+            end_date?: string | null;
+            is_current?: boolean;
+            description?: string;
+        };
         FeatureFlag: {
             readonly id: number;
             readonly key: string;
@@ -5341,6 +7533,129 @@ export interface components {
             business_unit_ids?: number[];
             user_ids?: number[];
         };
+        /**
+         * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
+         *
+         *     Fields the viewer can't see are dropped from output; writing a field without edit access is a 403.
+         *     ``subject_user_field`` names the attribute holding the person the record describes ("pk" for users),
+         *     so ``self_visible`` fields are shown to that person.
+         */
+        Fee: {
+            readonly id: number;
+            readonly candidate: string;
+            kind?: components["schemas"]["FeeKindEnum"];
+            description?: string;
+            /** Format: decimal */
+            amount: string;
+            status?: components["schemas"]["FeeStatusEnum"];
+            /** Format: date */
+            due_on?: string | null;
+            /** Format: date */
+            paid_on?: string | null;
+            mode?: components["schemas"]["FeeModeEnum"] | components["schemas"]["BlankEnum"];
+            reference?: string;
+            receipt_number?: string | null;
+            readonly received_by: components["schemas"]["UserMini"];
+            legal_note?: string;
+            /** @description The candidate accepted the written fee terms */
+            acknowledged?: boolean;
+            /** @description Why it was waived or refunded */
+            closed_reason?: string;
+            /** Format: date */
+            closed_on?: string | null;
+            readonly can_edit: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `PERCENT` - % of first-year salary
+         *     * `FIXED` - Fixed per hire
+         *     * `NONE` - No placement fee
+         * @enum {string}
+         */
+        FeeBasisEnum: "PERCENT" | "FIXED" | "NONE";
+        /**
+         * @description * `REGISTRATION` - Registration fee
+         *     * `DOCUMENTATION` - Documentation charges
+         *     * `SERVICE` - Service charge (overseas)
+         *     * `OTHER` - Other
+         * @enum {string}
+         */
+        FeeKindEnum: "REGISTRATION" | "DOCUMENTATION" | "SERVICE" | "OTHER";
+        /**
+         * @description * `UPI` - UPI
+         *     * `CASH` - Cash
+         *     * `CARD` - Card
+         *     * `BANK` - Bank transfer
+         *     * `CHEQUE` - Cheque
+         * @enum {string}
+         */
+        FeeModeEnum: "UPI" | "CASH" | "CARD" | "BANK" | "CHEQUE";
+        /**
+         * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
+         *
+         *     Fields the viewer can't see are dropped from output; writing a field without edit access is a 403.
+         *     ``subject_user_field`` names the attribute holding the person the record describes ("pk" for users),
+         *     so ``self_visible`` fields are shown to that person.
+         */
+        FeeRequest: {
+            kind?: components["schemas"]["FeeKindEnum"];
+            description?: string;
+            /** Format: decimal */
+            amount: string;
+            status?: components["schemas"]["FeeStatusEnum"];
+            /** Format: date */
+            due_on?: string | null;
+            /** Format: date */
+            paid_on?: string | null;
+            mode?: components["schemas"]["FeeModeEnum"] | components["schemas"]["BlankEnum"];
+            reference?: string;
+            receipt_number?: string | null;
+            legal_note?: string;
+            /** @description The candidate accepted the written fee terms */
+            acknowledged?: boolean;
+            /** @description Why it was waived or refunded */
+            closed_reason?: string;
+            /** Format: date */
+            closed_on?: string | null;
+        };
+        /**
+         * @description * `DUE` - Due
+         *     * `PAID` - Paid
+         *     * `WAIVED` - Waived
+         *     * `REFUNDED` - Refunded
+         * @enum {string}
+         */
+        FeeStatusEnum: "DUE" | "PAID" | "WAIVED" | "REFUNDED";
+        Feedback: {
+            readonly id: number;
+            source?: components["schemas"]["FeedbackSourceEnum"];
+            given_by?: string;
+            readonly author: components["schemas"]["UserMini"];
+            /** @description 1–5 */
+            rating?: number | null;
+            recommendation?: components["schemas"]["RecommendationEnum"] | components["schemas"]["BlankEnum"];
+            strengths?: string;
+            concerns?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        FeedbackRequest: {
+            source?: components["schemas"]["FeedbackSourceEnum"];
+            given_by?: string;
+            /** @description 1–5 */
+            rating?: number | null;
+            recommendation?: components["schemas"]["RecommendationEnum"] | components["schemas"]["BlankEnum"];
+            strengths?: string;
+            concerns?: string;
+        };
+        /**
+         * @description * `EMPLOYER` - Employer
+         *     * `CANDIDATE` - Candidate
+         *     * `CONSULTANT` - Our recruiter
+         * @enum {string}
+         */
+        FeedbackSourceEnum: "EMPLOYER" | "CANDIDATE" | "CONSULTANT";
         ImportJob: {
             readonly id: number;
             readonly entity: string;
@@ -5407,6 +7722,131 @@ export interface components {
          * @enum {string}
          */
         InstallmentStatusEnum: "PENDING" | "PARTIAL" | "PAID" | "OVERDUE" | "WAIVED";
+        /**
+         * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
+         *
+         *     Fields the viewer can't see are dropped from output; writing a field without edit access is a 403.
+         *     ``subject_user_field`` names the attribute holding the person the record describes ("pk" for users),
+         *     so ``self_visible`` fields are shown to that person.
+         */
+        Institution: {
+            readonly id: number;
+            name: string;
+            kind?: components["schemas"]["InstitutionKindEnum"];
+            country?: string;
+            city?: string;
+            /** Format: uri */
+            website?: string;
+            /** @description Has a representation agreement with us */
+            is_partner?: boolean;
+            /**
+             * Format: decimal
+             * @description Commission on first-year tuition, if a partner
+             */
+            commission_percent?: string;
+            contact_name?: string;
+            /** Format: email */
+            contact_email?: string;
+            contact_phone?: string;
+            notes?: string;
+            is_active?: boolean;
+            readonly department: string;
+            readonly owner: components["schemas"]["UserMini"];
+            /** @default 0 */
+            readonly program_count: number;
+            readonly can_edit: string;
+            readonly version: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `UNIVERSITY` - University
+         *     * `COLLEGE` - College
+         *     * `INSTITUTE` - Institute
+         *     * `SCHOOL` - School
+         * @enum {string}
+         */
+        InstitutionKindEnum: "UNIVERSITY" | "COLLEGE" | "INSTITUTE" | "SCHOOL";
+        /**
+         * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
+         *
+         *     Fields the viewer can't see are dropped from output; writing a field without edit access is a 403.
+         *     ``subject_user_field`` names the attribute holding the person the record describes ("pk" for users),
+         *     so ``self_visible`` fields are shown to that person.
+         */
+        InstitutionRequest: {
+            name: string;
+            kind?: components["schemas"]["InstitutionKindEnum"];
+            country?: string;
+            city?: string;
+            /** Format: uri */
+            website?: string;
+            /** @description Has a representation agreement with us */
+            is_partner?: boolean;
+            /**
+             * Format: decimal
+             * @description Commission on first-year tuition, if a partner
+             */
+            commission_percent?: string;
+            contact_name?: string;
+            /** Format: email */
+            contact_email?: string;
+            contact_phone?: string;
+            notes?: string;
+            is_active?: boolean;
+        };
+        Interview: {
+            readonly id: number;
+            readonly application_id: number;
+            round?: number;
+            title?: string;
+            /** Format: date-time */
+            scheduled_at: string;
+            duration_minutes?: number;
+            mode?: components["schemas"]["InterviewModeEnum"];
+            /** @description Address or meeting link */
+            location?: string;
+            /** @description Employer's interviewer or panel */
+            interviewer?: string;
+            status?: components["schemas"]["InterviewStatusEnum"];
+            result?: components["schemas"]["ResultEnum"] | components["schemas"]["BlankEnum"];
+            cancel_reason?: string;
+            readonly feedback: components["schemas"]["Feedback"][];
+            readonly candidate: string;
+            readonly vacancy: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `IN_PERSON` - In person
+         *     * `VIDEO` - Video call
+         *     * `PHONE` - Phone
+         * @enum {string}
+         */
+        InterviewModeEnum: "IN_PERSON" | "VIDEO" | "PHONE";
+        InterviewRequest: {
+            round?: number;
+            title?: string;
+            /** Format: date-time */
+            scheduled_at: string;
+            duration_minutes?: number;
+            mode?: components["schemas"]["InterviewModeEnum"];
+            /** @description Address or meeting link */
+            location?: string;
+            /** @description Employer's interviewer or panel */
+            interviewer?: string;
+            status?: components["schemas"]["InterviewStatusEnum"];
+            result?: components["schemas"]["ResultEnum"] | components["schemas"]["BlankEnum"];
+            cancel_reason?: string;
+        };
+        /**
+         * @description * `SCHEDULED` - Scheduled
+         *     * `COMPLETED` - Completed
+         *     * `NO_SHOW` - No-show
+         *     * `CANCELLED` - Cancelled
+         * @enum {string}
+         */
+        InterviewStatusEnum: "SCHEDULED" | "COMPLETED" | "NO_SHOW" | "CANCELLED";
         Issue: {
             readonly id: number;
             readonly code: string;
@@ -5418,7 +7858,7 @@ export interface components {
             steps?: string;
             severity?: components["schemas"]["SeverityEnum"];
             status?: components["schemas"]["IssueStatusEnum"];
-            source?: components["schemas"]["SourceEnum"];
+            source?: components["schemas"]["Source6f7Enum"];
             /** @description e.g. staging, production, iOS 18 */
             environment?: string;
             readonly reported_by: components["schemas"]["UserMini"];
@@ -5447,7 +7887,7 @@ export interface components {
             steps?: string;
             severity?: components["schemas"]["SeverityEnum"];
             status?: components["schemas"]["IssueStatusEnum"];
-            source?: components["schemas"]["SourceEnum"];
+            source?: components["schemas"]["Source6f7Enum"];
             /** @description e.g. staging, production, iOS 18 */
             environment?: string;
             /** Format: date-time */
@@ -5472,7 +7912,7 @@ export interface components {
             /** @description Steps to reproduce */
             steps?: string;
             severity?: components["schemas"]["SeverityEnum"];
-            source?: components["schemas"]["SourceEnum"];
+            source?: components["schemas"]["Source6f7Enum"];
             /** @description e.g. staging, production, iOS 18 */
             environment?: string;
             assignee_id?: number | null;
@@ -5486,12 +7926,21 @@ export interface components {
             /** @description Steps to reproduce */
             steps?: string;
             severity?: components["schemas"]["SeverityEnum"];
-            source?: components["schemas"]["SourceEnum"];
+            source?: components["schemas"]["Source6f7Enum"];
             /** @description e.g. staging, production, iOS 18 */
             environment?: string;
             assignee_id?: number | null;
             task_id?: number | null;
             milestone_id?: number | null;
+        };
+        JobCategory: {
+            readonly id: number;
+            name: string;
+            is_active?: boolean;
+        };
+        JobCategoryRequest: {
+            name: string;
+            is_active?: boolean;
         };
         /**
          * @description * `EXPENSE` - Expense
@@ -5741,7 +8190,27 @@ export interface components {
          *     * `70` - Employee / Executive
          * @enum {integer}
          */
-        LevelEnum: 10 | 20 | 30 | 40 | 50 | 60 | 70;
+        Level0afEnum: 10 | 20 | 30 | 40 | 50 | 60 | 70;
+        /**
+         * @description * `FOUNDATION` - Foundation / pathway
+         *     * `CERTIFICATE` - Certificate
+         *     * `DIPLOMA` - Diploma
+         *     * `UG` - Undergraduate
+         *     * `PG` - Postgraduate
+         *     * `DOCTORATE` - Doctorate
+         * @enum {string}
+         */
+        LevelE29Enum: "FOUNDATION" | "CERTIFICATE" | "DIPLOMA" | "UG" | "PG" | "DOCTORATE";
+        /**
+         * @description * `FOUNDATION` - Foundation / pathway
+         *     * `CERTIFICATE` - Certificate
+         *     * `DIPLOMA` - Diploma
+         *     * `UG` - Undergraduate
+         *     * `PG` - Postgraduate
+         *     * `DOCTORATE` - Doctorate
+         * @enum {string}
+         */
+        LevelSoughtEnum: "FOUNDATION" | "CERTIFICATE" | "DIPLOMA" | "UG" | "PG" | "DOCTORATE";
         LostReason: {
             readonly id: number;
             name: string;
@@ -5907,10 +8376,12 @@ export interface components {
          *     * `ACADEMY` - Academy
          *     * `PAYMENT` - Payments
          *     * `SUPPORT` - Support tickets
+         *     * `RECRUITMENT` - Recruitment
+         *     * `ADMISSIONS` - Education admissions
          *     * `SYSTEM` - System
          * @enum {string}
          */
-        NotificationKindEnum: "TASK" | "REVIEW" | "COMMENT" | "TIMESHEET" | "LEAVE" | "ATTENDANCE" | "PROJECT" | "SECURITY" | "SHARE" | "LEAD" | "FOLLOW_UP" | "APPROVAL" | "ACADEMY" | "PAYMENT" | "SUPPORT" | "SYSTEM";
+        NotificationKindEnum: "TASK" | "REVIEW" | "COMMENT" | "TIMESHEET" | "LEAVE" | "ATTENDANCE" | "PROJECT" | "SECURITY" | "SHARE" | "LEAD" | "FOLLOW_UP" | "APPROVAL" | "ACADEMY" | "PAYMENT" | "SUPPORT" | "RECRUITMENT" | "ADMISSIONS" | "SYSTEM";
         NotificationRequest: {
             kind?: components["schemas"]["NotificationKindEnum"];
             title: string;
@@ -5932,31 +8403,44 @@ export interface components {
         OutcomeEnum: "CONNECTED" | "NO_ANSWER" | "BUSY" | "CALLBACK" | "WRONG_NUMBER" | "INTERESTED" | "NOT_INTERESTED";
         PaginatedActivityList: components["schemas"]["Activity"][];
         PaginatedActivityLogList: components["schemas"]["ActivityLog"][];
+        PaginatedAdmissionList: components["schemas"]["Admission"][];
+        PaginatedApplicantListList: components["schemas"]["ApplicantList"][];
+        PaginatedApplicationList: components["schemas"]["Application"][];
         PaginatedAttachmentList: components["schemas"]["Attachment"][];
         PaginatedAttendanceList: components["schemas"]["Attendance"][];
         PaginatedBatchList: components["schemas"]["Batch"][];
         PaginatedCampaignList: components["schemas"]["Campaign"][];
+        PaginatedCandidateListList: components["schemas"]["CandidateList"][];
         PaginatedClientList: components["schemas"]["Client"][];
         PaginatedContactList: components["schemas"]["Contact"][];
         PaginatedContractList: components["schemas"]["Contract"][];
         PaginatedCourseList: components["schemas"]["Course"][];
+        PaginatedEmployerList: components["schemas"]["Employer"][];
         PaginatedExpenseList: components["schemas"]["Expense"][];
+        PaginatedFeeList: components["schemas"]["Fee"][];
         PaginatedImportJobList: components["schemas"]["ImportJob"][];
+        PaginatedInstitutionList: components["schemas"]["Institution"][];
+        PaginatedInterviewList: components["schemas"]["Interview"][];
         PaginatedIssueList: components["schemas"]["Issue"][];
         PaginatedLeadListList: components["schemas"]["LeadList"][];
         PaginatedLeaveRequestList: components["schemas"]["LeaveRequest"][];
         PaginatedNotificationList: components["schemas"]["Notification"][];
         PaginatedPlacementList: components["schemas"]["Placement"][];
+        PaginatedProgramList: components["schemas"]["Program"][];
         PaginatedProjectList: components["schemas"]["Project"][];
         PaginatedQuotationListList: components["schemas"]["QuotationList"][];
         PaginatedRequestList: components["schemas"]["Request"][];
         PaginatedSalesTargetList: components["schemas"]["SalesTarget"][];
+        PaginatedServiceFeeList: components["schemas"]["ServiceFee"][];
         PaginatedStudentListList: components["schemas"]["StudentList"][];
+        PaginatedStudentVisaList: components["schemas"]["StudentVisa"][];
         PaginatedTaskListList: components["schemas"]["TaskList"][];
         PaginatedTicketList: components["schemas"]["Ticket"][];
         PaginatedTimeEntryList: components["schemas"]["TimeEntry"][];
         PaginatedTimesheetList: components["schemas"]["Timesheet"][];
         PaginatedUserList: components["schemas"]["User"][];
+        PaginatedVacancyList: components["schemas"]["Vacancy"][];
+        PaginatedVisaList: components["schemas"]["Visa"][];
         PatchedAcademyRequest: {
             name?: string;
             description?: string;
@@ -5981,6 +8465,62 @@ export interface components {
             owner_id?: number | null;
             lead_id?: number | null;
             contact_id?: number | null;
+        };
+        PatchedAdmissionRequest: {
+            intake?: string;
+            status?: components["schemas"]["AdmissionStatusEnum"];
+            /** @description The institution's application number */
+            reference?: string;
+            /** Format: date */
+            submitted_on?: string | null;
+            /** Format: date */
+            offer_on?: string | null;
+            offer_conditions?: string;
+            /** Format: date */
+            offer_expires_on?: string | null;
+            /** Format: date */
+            accepted_on?: string | null;
+            /**
+             * Format: decimal
+             * @description Tuition deposit paid to the institution
+             */
+            fee_amount?: string | null;
+            fee_currency?: string;
+            /** Format: date */
+            fee_paid_on?: string | null;
+            /** Format: date */
+            confirmed_on?: string | null;
+            closed_reason?: string;
+            /** Format: date-time */
+            status_changed_at?: string | null;
+        };
+        PatchedApplicantRequest: {
+            preferred_countries?: unknown;
+            /** @description Courses / disciplines of interest */
+            preferred_fields?: unknown;
+            level_sought?: components["schemas"]["LevelSoughtEnum"];
+            /** @description e.g. Sep 2027 */
+            target_intake?: string;
+            /**
+             * Format: decimal
+             * @description Per year, INR, tuition and living
+             */
+            budget?: string | null;
+            highest_qualification?: components["schemas"]["ApplicantHighestQualificationEnum"];
+            /** @description e.g. 82% or CGPA 8.1 */
+            academic_score?: string;
+            graduation_year?: number | null;
+            /** @description IELTS, TOEFL, PTE, Duolingo */
+            english_test?: string;
+            english_score?: string;
+            /** @description NEET, JEE, CUET, CAT, GRE, GMAT… */
+            entrance_exam?: string;
+            entrance_score?: string;
+            guardian_name?: string;
+            guardian_phone?: string;
+            /** Format: date */
+            next_follow_up_on?: string | null;
+            notes?: string;
         };
         PatchedAttendanceRequest: {
             /** Format: date-time */
@@ -6044,10 +8584,52 @@ export interface components {
             utm_medium?: string;
             description?: string;
         };
+        PatchedCandidateRequest: {
+            /** @description e.g. Electrician · 6 years in the Gulf */
+            headline?: string;
+            current_title?: string;
+            current_employer?: string;
+            /** Format: decimal */
+            experience_years?: string;
+            highest_qualification?: components["schemas"]["QualificationMinEnum"];
+            skill_ids?: number[];
+            category_ids?: number[];
+            languages?: unknown;
+            /** @description Cities or countries */
+            preferred_locations?: unknown;
+            willing_to_relocate?: boolean;
+            notice_period_days?: number;
+            /**
+             * Format: decimal
+             * @description Annual, INR
+             */
+            current_salary?: string | null;
+            /**
+             * Format: decimal
+             * @description Annual, INR
+             */
+            expected_salary?: string | null;
+            nationality?: string;
+            /** Format: date */
+            next_follow_up_on?: string | null;
+            notes?: string;
+        };
         PatchedChecklistItemRequest: {
             title?: string;
             is_done?: boolean;
             position?: number;
+        };
+        PatchedChecklistTemplateRequest: {
+            name?: string;
+            department_id?: number;
+            applies_to?: components["schemas"]["AppliesToEnum"];
+            /** @description DOMESTIC / ABROAD / INDIA; empty: every track */
+            track?: string;
+            /** @description Only for this destination; empty: any */
+            country?: string;
+            description?: string;
+            is_active?: boolean;
+            items?: components["schemas"]["ChecklistItemRequest"][];
         };
         /**
          * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
@@ -6198,6 +8780,50 @@ export interface components {
             department_id?: number | null;
             business_unit_id?: number | null;
         };
+        PatchedDocumentTypeRequest: {
+            code?: string;
+            name?: string;
+            category?: components["schemas"]["DocumentTypeCategoryEnum"];
+            description?: string;
+            /** @description Record a document number (passport no., PCC no.) */
+            has_number?: boolean;
+            /** @description Track the expiry date and alert before it lapses */
+            has_expiry?: boolean;
+            /** @description Number and scans are shown only to people allowed to see ID documents */
+            is_identity?: boolean;
+            is_active?: boolean;
+        };
+        /**
+         * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
+         *
+         *     Fields the viewer can't see are dropped from output; writing a field without edit access is a 403.
+         *     ``subject_user_field`` names the attribute holding the person the record describes ("pk" for users),
+         *     so ``self_visible`` fields are shown to that person.
+         */
+        PatchedEmployerRequest: {
+            name?: string;
+            industry?: string;
+            country?: string;
+            city?: string;
+            /** Format: uri */
+            website?: string;
+            contact_name?: string;
+            /** Format: email */
+            contact_email?: string;
+            contact_phone?: string;
+            status?: components["schemas"]["EmployerStatusEnum"];
+            fee_basis?: components["schemas"]["FeeBasisEnum"];
+            /**
+             * Format: decimal
+             * @description Percent, or rupees per hire
+             */
+            fee_value?: string;
+            /** @description Free replacement if the hire leaves */
+            replacement_days?: number;
+            payment_terms_days?: number;
+            notes?: string;
+            lead_id?: number | null;
+        };
         PatchedExpenseRequest: {
             academy_id?: number;
             batch_id?: number | null;
@@ -6217,6 +8843,34 @@ export interface components {
             business_unit_ids?: number[];
             user_ids?: number[];
         };
+        /**
+         * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
+         *
+         *     Fields the viewer can't see are dropped from output; writing a field without edit access is a 403.
+         *     ``subject_user_field`` names the attribute holding the person the record describes ("pk" for users),
+         *     so ``self_visible`` fields are shown to that person.
+         */
+        PatchedInstitutionRequest: {
+            name?: string;
+            kind?: components["schemas"]["InstitutionKindEnum"];
+            country?: string;
+            city?: string;
+            /** Format: uri */
+            website?: string;
+            /** @description Has a representation agreement with us */
+            is_partner?: boolean;
+            /**
+             * Format: decimal
+             * @description Commission on first-year tuition, if a partner
+             */
+            commission_percent?: string;
+            contact_name?: string;
+            /** Format: email */
+            contact_email?: string;
+            contact_phone?: string;
+            notes?: string;
+            is_active?: boolean;
+        };
         PatchedIssueWriteRequest: {
             project_id?: number;
             title?: string;
@@ -6224,7 +8878,7 @@ export interface components {
             /** @description Steps to reproduce */
             steps?: string;
             severity?: components["schemas"]["SeverityEnum"];
-            source?: components["schemas"]["SourceEnum"];
+            source?: components["schemas"]["Source6f7Enum"];
             /** @description e.g. staging, production, iOS 18 */
             environment?: string;
             assignee_id?: number | null;
@@ -6352,6 +9006,28 @@ export interface components {
             position?: number;
             steps?: components["schemas"]["StepRequest"][];
         };
+        PatchedProgramRequest: {
+            institution_id?: number;
+            name?: string;
+            level?: components["schemas"]["LevelE29Enum"];
+            /** @description e.g. Computer Science */
+            discipline?: string;
+            duration_months?: number;
+            /** @description e.g. ["Sep 2027", "Jan 2028"] */
+            intakes?: unknown;
+            /**
+             * Format: decimal
+             * @description Per year
+             */
+            tuition_fee?: string | null;
+            currency?: string;
+            /** Format: decimal */
+            application_fee?: string | null;
+            entry_requirements?: string;
+            /** @description e.g. IELTS 6.5 (no band < 6) */
+            english_requirement?: string;
+            is_active?: boolean;
+        };
         /**
          * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
          *
@@ -6429,7 +9105,7 @@ export interface components {
             code?: string;
             name?: string;
             description?: string;
-            level?: components["schemas"]["LevelEnum"];
+            level?: components["schemas"]["Level0afEnum"];
             /** @description Holders must use multi-factor authentication */
             is_privileged?: boolean;
             is_active?: boolean;
@@ -6503,6 +9179,21 @@ export interface components {
             placement_opt_in?: boolean;
             notes?: string;
             owner_id?: number;
+        };
+        /** @description Subclass with ``class Meta(VisaSerializerBase.Meta): model = …`` and add the owner field. */
+        PatchedStudentVisaRequest: {
+            country?: string;
+            visa_type?: components["schemas"]["VisaTypeEnum"];
+            /** @description Sub-class or category, e.g. Subclass 500 */
+            category?: string;
+            /** @description Embassy / VFS application number */
+            reference_number?: string;
+            /** Format: date-time */
+            appointment_at?: string | null;
+            /** @description Flight, PNR, pickup */
+            travel_details?: string;
+            notes?: string;
+            application_id?: number | null;
         };
         PatchedSystemSettingRequest: {
             value?: unknown;
@@ -6598,7 +9289,7 @@ export interface components {
             business_unit_id?: number | null;
             team_id?: number | null;
             manager_id?: number | null;
-            employment_type?: components["schemas"]["EmploymentTypeEnum"];
+            employment_type?: components["schemas"]["EmploymentTypeA0bEnum"];
             /** Format: decimal */
             hourly_cost?: string;
             weekly_capacity_hours?: number;
@@ -6607,6 +9298,49 @@ export interface components {
             is_active?: boolean;
             password?: string;
             custom_fields?: unknown;
+        };
+        PatchedVacancyRequest: {
+            employer_id?: number;
+            title?: string;
+            category_id?: number | null;
+            description?: string;
+            /** @description City */
+            location?: string;
+            country?: string;
+            openings?: number;
+            employment_type?: components["schemas"]["VacancyEmploymentTypeEnum"];
+            /** Format: decimal */
+            experience_min?: string;
+            /** Format: decimal */
+            experience_max?: string | null;
+            qualification_min?: components["schemas"]["QualificationMinEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: decimal */
+            salary_min?: string | null;
+            /** Format: decimal */
+            salary_max?: string | null;
+            salary_currency?: string;
+            salary_period?: components["schemas"]["SalaryPeriodEnum"];
+            /** @description Accommodation, food, air ticket, insurance */
+            benefits?: string;
+            /** Format: date */
+            closes_on?: string | null;
+            requirements?: components["schemas"]["RequirementRequest"][];
+            recruiter_ids?: number[];
+        };
+        /** @description Subclass with ``class Meta(VisaSerializerBase.Meta): model = …`` and add the owner field. */
+        PatchedVisaRequest: {
+            country?: string;
+            visa_type?: components["schemas"]["VisaTypeEnum"];
+            /** @description Sub-class or category, e.g. Subclass 500 */
+            category?: string;
+            /** @description Embassy / VFS application number */
+            reference_number?: string;
+            /** Format: date-time */
+            appointment_at?: string | null;
+            /** @description Flight, PNR, pickup */
+            travel_details?: string;
+            notes?: string;
+            application_id?: number | null;
         };
         Payment: {
             readonly id: number;
@@ -6763,6 +9497,52 @@ export interface components {
          * @enum {string}
          */
         Priority1baEnum: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+        Program: {
+            readonly id: number;
+            institution_id: number;
+            readonly institution: string;
+            name: string;
+            level?: components["schemas"]["LevelE29Enum"];
+            /** @description e.g. Computer Science */
+            discipline?: string;
+            duration_months?: number;
+            /** @description e.g. ["Sep 2027", "Jan 2028"] */
+            intakes?: unknown;
+            /**
+             * Format: decimal
+             * @description Per year
+             */
+            tuition_fee?: string | null;
+            currency?: string;
+            /** Format: decimal */
+            application_fee?: string | null;
+            entry_requirements?: string;
+            /** @description e.g. IELTS 6.5 (no band < 6) */
+            english_requirement?: string;
+            is_active?: boolean;
+        };
+        ProgramRequest: {
+            institution_id: number;
+            name: string;
+            level?: components["schemas"]["LevelE29Enum"];
+            /** @description e.g. Computer Science */
+            discipline?: string;
+            duration_months?: number;
+            /** @description e.g. ["Sep 2027", "Jan 2028"] */
+            intakes?: unknown;
+            /**
+             * Format: decimal
+             * @description Per year
+             */
+            tuition_fee?: string | null;
+            currency?: string;
+            /** Format: decimal */
+            application_fee?: string | null;
+            entry_requirements?: string;
+            /** @description e.g. IELTS 6.5 (no band < 6) */
+            english_requirement?: string;
+            is_active?: boolean;
+        };
         /**
          * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
          *
@@ -6908,6 +9688,35 @@ export interface components {
          * @enum {string}
          */
         QaStatusEnum: "NOT_TESTED" | "PASSED" | "FAILED";
+        Qualification: {
+            readonly id: number;
+            level: components["schemas"]["QualificationMinEnum"];
+            /** @description e.g. B.Tech Mechanical, ITI Electrician */
+            title: string;
+            institution?: string;
+            year?: number | null;
+            score?: string;
+        };
+        /**
+         * @description * `BELOW_10` - Below Class 10
+         *     * `CLASS_10` - Class 10
+         *     * `CLASS_12` - Class 12
+         *     * `ITI` - ITI / trade certificate
+         *     * `DIPLOMA` - Diploma
+         *     * `GRADUATE` - Graduate
+         *     * `POSTGRADUATE` - Post-graduate
+         *     * `DOCTORATE` - Doctorate
+         * @enum {string}
+         */
+        QualificationMinEnum: "BELOW_10" | "CLASS_10" | "CLASS_12" | "ITI" | "DIPLOMA" | "GRADUATE" | "POSTGRADUATE" | "DOCTORATE";
+        QualificationRequest: {
+            level: components["schemas"]["QualificationMinEnum"];
+            /** @description e.g. B.Tech Mechanical, ITI Electrician */
+            title: string;
+            institution?: string;
+            year?: number | null;
+            score?: string;
+        };
         Quotation: {
             readonly id: number;
             readonly number: string;
@@ -7094,6 +9903,14 @@ export interface components {
             mode?: components["schemas"]["ReceiptModeEnum"];
             reference?: string;
         };
+        /**
+         * @description * `STRONG_YES` - Strong yes
+         *     * `YES` - Yes
+         *     * `MAYBE` - Maybe
+         *     * `NO` - No
+         * @enum {string}
+         */
+        RecommendationEnum: "STRONG_YES" | "YES" | "MAYBE" | "NO";
         Refund: {
             readonly id: number;
             /** Format: decimal */
@@ -7151,12 +9968,47 @@ export interface components {
             readonly can_decide: string;
             readonly entity: string;
         };
+        Requirement: {
+            readonly id: number;
+            kind?: components["schemas"]["RequirementKindEnum"];
+            skill_id?: number | null;
+            /** @description Language or certificate name */
+            value?: string;
+            readonly label: string;
+            is_mandatory?: boolean;
+            /** @description 1 (nice to have) – 5 (critical) */
+            weight?: number;
+        };
+        /**
+         * @description * `SKILL` - Skill
+         *     * `LANGUAGE` - Language
+         *     * `CERTIFICATE` - Certificate / licence
+         * @enum {string}
+         */
+        RequirementKindEnum: "SKILL" | "LANGUAGE" | "CERTIFICATE";
+        RequirementRequest: {
+            kind?: components["schemas"]["RequirementKindEnum"];
+            skill_id?: number | null;
+            /** @description Language or certificate name */
+            value?: string;
+            is_mandatory?: boolean;
+            /** @description 1 (nice to have) – 5 (critical) */
+            weight?: number;
+        };
+        /**
+         * @description * `` - Awaiting result
+         *     * `PASSED` - Cleared
+         *     * `FAILED` - Not cleared
+         *     * `ON_HOLD` - On hold
+         * @enum {string}
+         */
+        ResultEnum: "PASSED" | "FAILED" | "ON_HOLD";
         Role: {
             readonly id: number;
             code: string;
             name: string;
             description?: string;
-            level?: components["schemas"]["LevelEnum"];
+            level?: components["schemas"]["Level0afEnum"];
             readonly level_label: string;
             /** @description Seeded role; can be edited but not deleted */
             readonly is_system: boolean;
@@ -7173,7 +10025,7 @@ export interface components {
             code: string;
             name: string;
             description?: string;
-            level?: components["schemas"]["LevelEnum"];
+            level?: components["schemas"]["Level0afEnum"];
             readonly level_label: string;
             /** @description Seeded role; can be edited but not deleted */
             readonly is_system: boolean;
@@ -7191,7 +10043,7 @@ export interface components {
             code: string;
             name: string;
             description?: string;
-            level?: components["schemas"]["LevelEnum"];
+            level?: components["schemas"]["Level0afEnum"];
             /** @description Holders must use multi-factor authentication */
             is_privileged?: boolean;
             is_active?: boolean;
@@ -7224,6 +10076,12 @@ export interface components {
             is_active?: boolean;
             position?: number;
         };
+        /**
+         * @description * `MONTH` - per month
+         *     * `YEAR` - per year
+         * @enum {string}
+         */
+        SalaryPeriodEnum: "MONTH" | "YEAR";
         SalesTarget: {
             readonly id: number;
             period?: components["schemas"]["PeriodEnum"];
@@ -7293,6 +10151,58 @@ export interface components {
          */
         ScanStatusEnum: "PENDING" | "CLEAN" | "INFECTED" | "SKIPPED" | "ERROR";
         /**
+         * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
+         *
+         *     Fields the viewer can't see are dropped from output; writing a field without edit access is a 403.
+         *     ``subject_user_field`` names the attribute holding the person the record describes ("pk" for users),
+         *     so ``self_visible`` fields are shown to that person.
+         */
+        ServiceFee: {
+            readonly id: number;
+            readonly applicant: string;
+            description: string;
+            /** Format: decimal */
+            amount: string;
+            /** Format: decimal */
+            paid_amount?: string;
+            /** Format: decimal */
+            readonly balance: string;
+            /** Format: date */
+            due_on?: string | null;
+            status?: components["schemas"]["ServiceFeeStatusEnum"];
+            waived_reason?: string;
+            readonly payments: components["schemas"]["Payment"][];
+            readonly can_edit: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
+         *
+         *     Fields the viewer can't see are dropped from output; writing a field without edit access is a 403.
+         *     ``subject_user_field`` names the attribute holding the person the record describes ("pk" for users),
+         *     so ``self_visible`` fields are shown to that person.
+         */
+        ServiceFeeRequest: {
+            description: string;
+            /** Format: decimal */
+            amount: string;
+            /** Format: decimal */
+            paid_amount?: string;
+            /** Format: date */
+            due_on?: string | null;
+            status?: components["schemas"]["ServiceFeeStatusEnum"];
+            waived_reason?: string;
+        };
+        /**
+         * @description * `DUE` - Due
+         *     * `PARTIAL` - Part paid
+         *     * `PAID` - Paid
+         *     * `WAIVED` - Waived
+         * @enum {string}
+         */
+        ServiceFeeStatusEnum: "DUE" | "PARTIAL" | "PAID" | "WAIVED";
+        /**
          * @description * `CRITICAL` - Critical
          *     * `MAJOR` - Major
          *     * `MINOR` - Minor
@@ -7300,6 +10210,13 @@ export interface components {
          * @enum {string}
          */
         SeverityEnum: "CRITICAL" | "MAJOR" | "MINOR" | "TRIVIAL";
+        Skill: {
+            readonly id: number;
+            name: string;
+        };
+        SkillRequest: {
+            name: string;
+        };
         SlaPolicy: {
             readonly id: number;
             name: string;
@@ -7335,7 +10252,7 @@ export interface components {
          *     * `INTERNAL` - Internal
          * @enum {string}
          */
-        SourceEnum: "QA" | "CLIENT" | "PRODUCTION" | "INTERNAL";
+        Source6f7Enum: "QA" | "CLIENT" | "PRODUCTION" | "INTERNAL";
         Stage: {
             readonly id: number;
             readonly pipeline: number;
@@ -7350,6 +10267,18 @@ export interface components {
             is_archived?: boolean;
             readonly lead_count: number;
         };
+        /**
+         * @description * `SHORTLISTED` - Shortlisted
+         *     * `SUBMITTED` - Submitted to employer
+         *     * `INTERVIEW` - Interviewing
+         *     * `SELECTED` - Selected
+         *     * `OFFERED` - Offer made
+         *     * `JOINED` - Joined
+         *     * `REJECTED` - Rejected
+         *     * `WITHDRAWN` - Withdrawn
+         * @enum {string}
+         */
+        StageEnum: "SHORTLISTED" | "SUBMITTED" | "INTERVIEW" | "SELECTED" | "OFFERED" | "JOINED" | "REJECTED" | "WITHDRAWN";
         /**
          * @description * `OPEN` - Open
          *     * `WON` - Won
@@ -7368,6 +10297,26 @@ export interface components {
             required_fields?: unknown;
             is_archived?: boolean;
         };
+        /**
+         * @description * `REGISTERED` - Registered
+         *     * `VERIFIED` - Profile verified
+         *     * `PLACED` - Placed
+         *     * `ON_HOLD` - On hold
+         *     * `INACTIVE` - Inactive
+         * @enum {string}
+         */
+        Status5a6Enum: "REGISTERED" | "VERIFIED" | "PLACED" | "ON_HOLD" | "INACTIVE";
+        /**
+         * @description * `PREPARING` - Preparing file
+         *     * `SUBMITTED` - Submitted
+         *     * `BIOMETRICS` - Biometrics / interview
+         *     * `UNDER_REVIEW` - Under review
+         *     * `APPROVED` - Approved
+         *     * `REFUSED` - Refused
+         *     * `WITHDRAWN` - Withdrawn
+         * @enum {string}
+         */
+        Status848Enum: "PREPARING" | "SUBMITTED" | "BIOMETRICS" | "UNDER_REVIEW" | "APPROVED" | "REFUSED" | "WITHDRAWN";
         /**
          * @description * `DRAFT` - Draft
          *     * `PENDING_APPROVAL` - Waiting for approval
@@ -7396,6 +10345,16 @@ export interface components {
          * @enum {string}
          */
         Status8dfEnum: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+        /**
+         * @description * `COUNSELLING` - In counselling
+         *     * `APPLYING` - Applying
+         *     * `ADMITTED` - Admission confirmed
+         *     * `ENROLLED` - Joined course
+         *     * `ON_HOLD` - On hold
+         *     * `CLOSED` - Closed
+         * @enum {string}
+         */
+        StatusC08Enum: "COUNSELLING" | "APPLYING" | "ADMITTED" | "ENROLLED" | "ON_HOLD" | "CLOSED";
         /**
          * @description * `BACKLOG` - Backlog
          *     * `TODO` - To do
@@ -7479,6 +10438,63 @@ export interface components {
             placement_opt_in?: boolean;
             notes?: string;
             owner_id?: number;
+        };
+        /** @description Subclass with ``class Meta(VisaSerializerBase.Meta): model = …`` and add the owner field. */
+        StudentVisa: {
+            readonly id: number;
+            readonly number: string;
+            country: string;
+            visa_type?: components["schemas"]["VisaTypeEnum"];
+            /** @description Sub-class or category, e.g. Subclass 500 */
+            category?: string;
+            readonly status: components["schemas"]["Status848Enum"];
+            /** @description Embassy / VFS application number */
+            reference_number?: string;
+            /** Format: date */
+            readonly submitted_on: string | null;
+            /** Format: date-time */
+            appointment_at?: string | null;
+            /** Format: date */
+            readonly decision_on: string | null;
+            /** Format: date */
+            readonly valid_from: string | null;
+            /** Format: date */
+            readonly valid_until: string | null;
+            readonly refusal_reason: string;
+            /** Format: date */
+            readonly travel_date: string | null;
+            /** @description Flight, PNR, pickup */
+            travel_details?: string;
+            /** Format: date */
+            readonly arrived_on: string | null;
+            notes?: string;
+            readonly owner: components["schemas"]["UserMini"];
+            readonly department: string;
+            readonly can_edit: string;
+            readonly is_open: boolean;
+            readonly days_to_expiry: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+            readonly version: number;
+            readonly applicant: string;
+            application_id?: number | null;
+        };
+        /** @description Subclass with ``class Meta(VisaSerializerBase.Meta): model = …`` and add the owner field. */
+        StudentVisaRequest: {
+            country: string;
+            visa_type?: components["schemas"]["VisaTypeEnum"];
+            /** @description Sub-class or category, e.g. Subclass 500 */
+            category?: string;
+            /** @description Embassy / VFS application number */
+            reference_number?: string;
+            /** Format: date-time */
+            appointment_at?: string | null;
+            /** @description Flight, PNR, pickup */
+            travel_details?: string;
+            notes?: string;
+            application_id?: number | null;
         };
         SystemSetting: {
             readonly key: string;
@@ -7852,6 +10868,12 @@ export interface components {
          */
         TimesheetStatusEnum: "DRAFT" | "SUBMITTED" | "APPROVED" | "REJECTED";
         /**
+         * @description * `DOMESTIC` - Domestic
+         *     * `ABROAD` - Overseas
+         * @enum {string}
+         */
+        TrackEnum: "DOMESTIC" | "ABROAD";
+        /**
          * @description * `lead.created` - New lead created
          *     * `lead.assigned` - Lead assigned or reassigned
          *     * `lead.sla_breached` - No contact within the first-contact SLA
@@ -7869,9 +10891,13 @@ export interface components {
          *     * `ticket.sla_breached` - Support ticket missed its SLA
          *     * `deliverable.client_decision` - Client approved a deliverable or asked for changes
          *     * `milestone.overdue` - Project milestone overdue
+         *     * `document.expiring` - Candidate or student document expiring
+         *     * `visa.decided` - Visa approved or refused
+         *     * `placement.joined` - Candidate joined (placement)
+         *     * `admission.confirmed` - Student's admission confirmed
          * @enum {string}
          */
-        TriggerEnum: "lead.created" | "lead.assigned" | "lead.sla_breached" | "followup.due" | "followup.overdue" | "lead.stage_changed" | "lead.won" | "lead.lost" | "payment.overdue" | "academy.admission" | "recruitment.interview_scheduled" | "project.deadline_approaching" | "leave.requested" | "ticket.created" | "ticket.sla_breached" | "deliverable.client_decision" | "milestone.overdue";
+        TriggerEnum: "lead.created" | "lead.assigned" | "lead.sla_breached" | "followup.due" | "followup.overdue" | "lead.stage_changed" | "lead.won" | "lead.lost" | "payment.overdue" | "academy.admission" | "recruitment.interview_scheduled" | "project.deadline_approaching" | "leave.requested" | "ticket.created" | "ticket.sla_breached" | "deliverable.client_decision" | "milestone.overdue" | "document.expiring" | "visa.decided" | "placement.joined" | "admission.confirmed";
         /**
          * @description * `TEXT` - Text
          *     * `LONG_TEXT` - Long text
@@ -7912,7 +10938,7 @@ export interface components {
             readonly business_unit: components["schemas"]["BusinessUnitMini"];
             readonly team: components["schemas"]["TeamMini"];
             readonly manager: components["schemas"]["UserMini"];
-            employment_type?: components["schemas"]["EmploymentTypeEnum"];
+            employment_type?: components["schemas"]["EmploymentTypeA0bEnum"];
             /** Format: decimal */
             hourly_cost?: string;
             weekly_capacity_hours?: number;
@@ -7953,7 +10979,7 @@ export interface components {
             employee_code?: string | null;
             job_title?: string;
             phone?: string;
-            employment_type?: components["schemas"]["EmploymentTypeEnum"];
+            employment_type?: components["schemas"]["EmploymentTypeA0bEnum"];
             /** Format: decimal */
             hourly_cost?: string;
             weekly_capacity_hours?: number;
@@ -8013,7 +11039,7 @@ export interface components {
             business_unit_id?: number | null;
             team_id?: number | null;
             manager_id?: number | null;
-            employment_type?: components["schemas"]["EmploymentTypeEnum"];
+            employment_type?: components["schemas"]["EmploymentTypeA0bEnum"];
             /** Format: decimal */
             hourly_cost?: string;
             weekly_capacity_hours?: number;
@@ -8043,7 +11069,7 @@ export interface components {
             business_unit_id?: number | null;
             team_id?: number | null;
             manager_id?: number | null;
-            employment_type?: components["schemas"]["EmploymentTypeEnum"];
+            employment_type?: components["schemas"]["EmploymentTypeA0bEnum"];
             /** Format: decimal */
             hourly_cost?: string;
             weekly_capacity_hours?: number;
@@ -8053,6 +11079,163 @@ export interface components {
             password?: string;
             custom_fields?: unknown;
         };
+        Vacancy: {
+            readonly id: number;
+            readonly code: string;
+            employer_id: number;
+            readonly employer: string;
+            title: string;
+            category_id?: number | null;
+            readonly category: components["schemas"]["JobCategory"];
+            description?: string;
+            /** @description City */
+            location?: string;
+            country?: string;
+            openings?: number;
+            employment_type?: components["schemas"]["VacancyEmploymentTypeEnum"];
+            /** Format: decimal */
+            experience_min?: string;
+            /** Format: decimal */
+            experience_max?: string | null;
+            qualification_min?: components["schemas"]["QualificationMinEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: decimal */
+            salary_min?: string | null;
+            /** Format: decimal */
+            salary_max?: string | null;
+            salary_currency?: string;
+            salary_period?: components["schemas"]["SalaryPeriodEnum"];
+            /** @description Accommodation, food, air ticket, insurance */
+            benefits?: string;
+            readonly status: components["schemas"]["VacancyStatusEnum"];
+            /** @description Demand letter / job order checked */
+            readonly is_verified: boolean;
+            /** Format: date */
+            readonly opened_on: string | null;
+            /** Format: date */
+            closes_on?: string | null;
+            requirements?: components["schemas"]["Requirement"][];
+            readonly owner: components["schemas"]["UserMini"];
+            readonly recruiters: components["schemas"]["UserMini"][];
+            readonly department: string;
+            readonly pipeline: string;
+            /** @default 0 */
+            readonly joined: number;
+            readonly can_edit: string;
+            readonly version: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `FULL_TIME` - Full-time
+         *     * `CONTRACT` - Contract
+         *     * `PART_TIME` - Part-time
+         *     * `TEMPORARY` - Temporary
+         * @enum {string}
+         */
+        VacancyEmploymentTypeEnum: "FULL_TIME" | "CONTRACT" | "PART_TIME" | "TEMPORARY";
+        VacancyRequest: {
+            employer_id: number;
+            title: string;
+            category_id?: number | null;
+            description?: string;
+            /** @description City */
+            location?: string;
+            country?: string;
+            openings?: number;
+            employment_type?: components["schemas"]["VacancyEmploymentTypeEnum"];
+            /** Format: decimal */
+            experience_min?: string;
+            /** Format: decimal */
+            experience_max?: string | null;
+            qualification_min?: components["schemas"]["QualificationMinEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: decimal */
+            salary_min?: string | null;
+            /** Format: decimal */
+            salary_max?: string | null;
+            salary_currency?: string;
+            salary_period?: components["schemas"]["SalaryPeriodEnum"];
+            /** @description Accommodation, food, air ticket, insurance */
+            benefits?: string;
+            /** Format: date */
+            closes_on?: string | null;
+            requirements?: components["schemas"]["RequirementRequest"][];
+            recruiter_ids?: number[];
+        };
+        /**
+         * @description * `DRAFT` - Draft
+         *     * `OPEN` - Open
+         *     * `ON_HOLD` - On hold
+         *     * `FILLED` - Filled
+         *     * `CLOSED` - Closed
+         * @enum {string}
+         */
+        VacancyStatusEnum: "DRAFT" | "OPEN" | "ON_HOLD" | "FILLED" | "CLOSED";
+        /** @description Subclass with ``class Meta(VisaSerializerBase.Meta): model = …`` and add the owner field. */
+        Visa: {
+            readonly id: number;
+            readonly number: string;
+            country: string;
+            visa_type?: components["schemas"]["VisaTypeEnum"];
+            /** @description Sub-class or category, e.g. Subclass 500 */
+            category?: string;
+            readonly status: components["schemas"]["Status848Enum"];
+            /** @description Embassy / VFS application number */
+            reference_number?: string;
+            /** Format: date */
+            readonly submitted_on: string | null;
+            /** Format: date-time */
+            appointment_at?: string | null;
+            /** Format: date */
+            readonly decision_on: string | null;
+            /** Format: date */
+            readonly valid_from: string | null;
+            /** Format: date */
+            readonly valid_until: string | null;
+            readonly refusal_reason: string;
+            /** Format: date */
+            readonly travel_date: string | null;
+            /** @description Flight, PNR, pickup */
+            travel_details?: string;
+            /** Format: date */
+            readonly arrived_on: string | null;
+            notes?: string;
+            readonly owner: components["schemas"]["UserMini"];
+            readonly department: string;
+            readonly can_edit: string;
+            readonly is_open: boolean;
+            readonly days_to_expiry: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+            readonly version: number;
+            readonly candidate: string;
+            application_id?: number | null;
+        };
+        /** @description Subclass with ``class Meta(VisaSerializerBase.Meta): model = …`` and add the owner field. */
+        VisaRequest: {
+            country: string;
+            visa_type?: components["schemas"]["VisaTypeEnum"];
+            /** @description Sub-class or category, e.g. Subclass 500 */
+            category?: string;
+            /** @description Embassy / VFS application number */
+            reference_number?: string;
+            /** Format: date-time */
+            appointment_at?: string | null;
+            /** @description Flight, PNR, pickup */
+            travel_details?: string;
+            notes?: string;
+            application_id?: number | null;
+        };
+        /**
+         * @description * `EMPLOYMENT` - Employment / work
+         *     * `STUDENT` - Student
+         *     * `VISIT` - Visit / business
+         *     * `DEPENDENT` - Dependent
+         *     * `OTHER` - Other
+         * @enum {string}
+         */
+        VisaTypeEnum: "EMPLOYMENT" | "STUDENT" | "VISIT" | "DEPENDENT" | "OTHER";
         _Head: {
             readonly id: number;
             readonly full_name: string;
@@ -9563,6 +12746,1169 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Student"];
+                };
+            };
+        };
+    };
+    admissions_applications_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAdmissionList"];
+                };
+            };
+        };
+    };
+    admissions_applications_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdmissionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdmissionRequest"];
+                "multipart/form-data": components["schemas"]["AdmissionRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Admission"];
+                };
+            };
+        };
+    };
+    admissions_applications_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this admission application. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Admission"];
+                };
+            };
+        };
+    };
+    admissions_applications_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this admission application. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAdmissionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAdmissionRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAdmissionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Admission"];
+                };
+            };
+        };
+    };
+    admissions_applications_status_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this admission application. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdmissionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdmissionRequest"];
+                "multipart/form-data": components["schemas"]["AdmissionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Admission"];
+                };
+            };
+        };
+    };
+    admissions_fees_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedServiceFeeList"];
+                };
+            };
+        };
+    };
+    admissions_fees_pay_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this service fee. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceFeeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ServiceFeeRequest"];
+                "multipart/form-data": components["schemas"]["ServiceFeeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceFee"];
+                };
+            };
+        };
+    };
+    admissions_fees_waive_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this service fee. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceFeeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ServiceFeeRequest"];
+                "multipart/form-data": components["schemas"]["ServiceFeeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceFee"];
+                };
+            };
+        };
+    };
+    admissions_institutions_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedInstitutionList"];
+                };
+            };
+        };
+    };
+    admissions_institutions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstitutionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InstitutionRequest"];
+                "multipart/form-data": components["schemas"]["InstitutionRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Institution"];
+                };
+            };
+        };
+    };
+    admissions_institutions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this institution. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Institution"];
+                };
+            };
+        };
+    };
+    admissions_institutions_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this institution. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstitutionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InstitutionRequest"];
+                "multipart/form-data": components["schemas"]["InstitutionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Institution"];
+                };
+            };
+        };
+    };
+    admissions_institutions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this institution. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admissions_institutions_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this institution. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedInstitutionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedInstitutionRequest"];
+                "multipart/form-data": components["schemas"]["PatchedInstitutionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Institution"];
+                };
+            };
+        };
+    };
+    admissions_programs_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedProgramList"];
+                };
+            };
+        };
+    };
+    admissions_programs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgramRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProgramRequest"];
+                "multipart/form-data": components["schemas"]["ProgramRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Program"];
+                };
+            };
+        };
+    };
+    admissions_programs_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this program. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Program"];
+                };
+            };
+        };
+    };
+    admissions_programs_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this program. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgramRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProgramRequest"];
+                "multipart/form-data": components["schemas"]["ProgramRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Program"];
+                };
+            };
+        };
+    };
+    admissions_programs_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this program. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admissions_programs_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this program. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedProgramRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedProgramRequest"];
+                "multipart/form-data": components["schemas"]["PatchedProgramRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Program"];
+                };
+            };
+        };
+    };
+    admissions_students_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedApplicantListList"];
+                };
+            };
+        };
+    };
+    admissions_students_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApplicantRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApplicantRequest"];
+                "multipart/form-data": components["schemas"]["ApplicantRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Applicant"];
+                };
+            };
+        };
+    };
+    admissions_students_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this applicant. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Applicant"];
+                };
+            };
+        };
+    };
+    admissions_students_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this applicant. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApplicantRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApplicantRequest"];
+                "multipart/form-data": components["schemas"]["ApplicantRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Applicant"];
+                };
+            };
+        };
+    };
+    admissions_students_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this applicant. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admissions_students_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this applicant. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedApplicantRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedApplicantRequest"];
+                "multipart/form-data": components["schemas"]["PatchedApplicantRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Applicant"];
+                };
+            };
+        };
+    };
+    admissions_students_documents_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this applicant. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Applicant"];
+                };
+            };
+        };
+    };
+    admissions_students_documents_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this applicant. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApplicantRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApplicantRequest"];
+                "multipart/form-data": components["schemas"]["ApplicantRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Applicant"];
+                };
+            };
+        };
+    };
+    admissions_students_documents_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc_id: string;
+                /** @description A unique integer value identifying this applicant. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admissions_students_documents_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc_id: string;
+                /** @description A unique integer value identifying this applicant. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedApplicantRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedApplicantRequest"];
+                "multipart/form-data": components["schemas"]["PatchedApplicantRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Applicant"];
+                };
+            };
+        };
+    };
+    admissions_students_documents_create_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc_id: string;
+                /** @description A unique integer value identifying this applicant. */
+                id: number;
+                verb: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApplicantRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApplicantRequest"];
+                "multipart/form-data": components["schemas"]["ApplicantRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Applicant"];
+                };
+            };
+        };
+    };
+    admissions_students_documents_apply_checklist_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this applicant. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApplicantRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApplicantRequest"];
+                "multipart/form-data": components["schemas"]["ApplicantRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Applicant"];
+                };
+            };
+        };
+    };
+    admissions_students_fees_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this applicant. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Applicant"];
+                };
+            };
+        };
+    };
+    admissions_students_fees_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this applicant. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApplicantRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApplicantRequest"];
+                "multipart/form-data": components["schemas"]["ApplicantRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Applicant"];
+                };
+            };
+        };
+    };
+    admissions_students_joined_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this applicant. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApplicantRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApplicantRequest"];
+                "multipart/form-data": components["schemas"]["ApplicantRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Applicant"];
+                };
+            };
+        };
+    };
+    admissions_students_sessions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this applicant. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Applicant"];
+                };
+            };
+        };
+    };
+    admissions_students_sessions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this applicant. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApplicantRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApplicantRequest"];
+                "multipart/form-data": components["schemas"]["ApplicantRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Applicant"];
+                };
+            };
+        };
+    };
+    admissions_students_status_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this applicant. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApplicantRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApplicantRequest"];
+                "multipart/form-data": components["schemas"]["ApplicantRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Applicant"];
+                };
+            };
+        };
+    };
+    admissions_summary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admissions_visas_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedStudentVisaList"];
+                };
+            };
+        };
+    };
+    admissions_visas_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentVisaRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StudentVisaRequest"];
+                "multipart/form-data": components["schemas"]["StudentVisaRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentVisa"];
+                };
+            };
+        };
+    };
+    admissions_visas_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this student visa. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentVisa"];
+                };
+            };
+        };
+    };
+    admissions_visas_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this student visa. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedStudentVisaRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedStudentVisaRequest"];
+                "multipart/form-data": components["schemas"]["PatchedStudentVisaRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentVisa"];
+                };
+            };
+        };
+    };
+    admissions_visas_status_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this student visa. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentVisaRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StudentVisaRequest"];
+                "multipart/form-data": components["schemas"]["StudentVisaRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentVisa"];
+                };
+            };
+        };
+    };
+    admissions_visas_travel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this student visa. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentVisaRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StudentVisaRequest"];
+                "multipart/form-data": components["schemas"]["StudentVisaRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentVisa"];
                 };
             };
         };
@@ -13612,6 +17958,346 @@ export interface operations {
             };
         };
     };
+    documents_checklists_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistTemplate"][];
+                };
+            };
+        };
+    };
+    documents_checklists_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistTemplateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChecklistTemplateRequest"];
+                "multipart/form-data": components["schemas"]["ChecklistTemplateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistTemplate"];
+                };
+            };
+        };
+    };
+    documents_checklists_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this checklist template. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistTemplate"];
+                };
+            };
+        };
+    };
+    documents_checklists_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this checklist template. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistTemplateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChecklistTemplateRequest"];
+                "multipart/form-data": components["schemas"]["ChecklistTemplateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistTemplate"];
+                };
+            };
+        };
+    };
+    documents_checklists_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this checklist template. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    documents_checklists_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this checklist template. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedChecklistTemplateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedChecklistTemplateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedChecklistTemplateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistTemplate"];
+                };
+            };
+        };
+    };
+    documents_checklists_recommended_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistTemplate"];
+                };
+            };
+        };
+    };
+    documents_checklists_recommended_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistTemplateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChecklistTemplateRequest"];
+                "multipart/form-data": components["schemas"]["ChecklistTemplateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistTemplate"];
+                };
+            };
+        };
+    };
+    documents_types_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentType"][];
+                };
+            };
+        };
+    };
+    documents_types_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentTypeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DocumentTypeRequest"];
+                "multipart/form-data": components["schemas"]["DocumentTypeRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentType"];
+                };
+            };
+        };
+    };
+    documents_types_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this document type. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentType"];
+                };
+            };
+        };
+    };
+    documents_types_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this document type. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentTypeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DocumentTypeRequest"];
+                "multipart/form-data": components["schemas"]["DocumentTypeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentType"];
+                };
+            };
+        };
+    };
+    documents_types_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this document type. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    documents_types_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this document type. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedDocumentTypeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedDocumentTypeRequest"];
+                "multipart/form-data": components["schemas"]["PatchedDocumentTypeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentType"];
+                };
+            };
+        };
+    };
     features_retrieve: {
         parameters: {
             query?: never;
@@ -15395,6 +20081,1959 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    recruitment_applications_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedApplicationList"];
+                };
+            };
+        };
+    };
+    recruitment_applications_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApplicationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApplicationRequest"];
+                "multipart/form-data": components["schemas"]["ApplicationRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+        };
+    };
+    recruitment_applications_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this application. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+        };
+    };
+    recruitment_applications_interviews_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this application. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApplicationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApplicationRequest"];
+                "multipart/form-data": components["schemas"]["ApplicationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+        };
+    };
+    recruitment_applications_join_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this application. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApplicationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApplicationRequest"];
+                "multipart/form-data": components["schemas"]["ApplicationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+        };
+    };
+    recruitment_applications_offer_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this application. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApplicationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApplicationRequest"];
+                "multipart/form-data": components["schemas"]["ApplicationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+        };
+    };
+    recruitment_applications_offer_respond_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this application. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApplicationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApplicationRequest"];
+                "multipart/form-data": components["schemas"]["ApplicationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+        };
+    };
+    recruitment_applications_stage_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this application. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApplicationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApplicationRequest"];
+                "multipart/form-data": components["schemas"]["ApplicationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCandidateListList"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CandidateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CandidateRequest"];
+                "multipart/form-data": components["schemas"]["CandidateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CandidateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CandidateRequest"];
+                "multipart/form-data": components["schemas"]["CandidateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    recruitment_candidates_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCandidateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCandidateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCandidateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_approve_resume_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CandidateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CandidateRequest"];
+                "multipart/form-data": components["schemas"]["CandidateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_consent_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CandidateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CandidateRequest"];
+                "multipart/form-data": components["schemas"]["CandidateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_documents_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_documents_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CandidateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CandidateRequest"];
+                "multipart/form-data": components["schemas"]["CandidateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_documents_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc_id: string;
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    recruitment_candidates_documents_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc_id: string;
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCandidateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCandidateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCandidateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_documents_create_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc_id: string;
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+                verb: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CandidateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CandidateRequest"];
+                "multipart/form-data": components["schemas"]["CandidateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_documents_apply_checklist_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CandidateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CandidateRequest"];
+                "multipart/form-data": components["schemas"]["CandidateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_eligibility_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CandidateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CandidateRequest"];
+                "multipart/form-data": components["schemas"]["CandidateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_experiences_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CandidateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CandidateRequest"];
+                "multipart/form-data": components["schemas"]["CandidateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_experiences_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+                rid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    recruitment_candidates_experiences_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+                rid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCandidateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCandidateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCandidateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_fees_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_fees_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CandidateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CandidateRequest"];
+                "multipart/form-data": components["schemas"]["CandidateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_matches_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_qualifications_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CandidateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CandidateRequest"];
+                "multipart/form-data": components["schemas"]["CandidateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_qualifications_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+                rid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    recruitment_candidates_qualifications_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+                rid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCandidateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCandidateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCandidateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_status_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CandidateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CandidateRequest"];
+                "multipart/form-data": components["schemas"]["CandidateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_verify_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this candidate. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CandidateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CandidateRequest"];
+                "multipart/form-data": components["schemas"]["CandidateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_candidates_fee_policy_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"];
+                };
+            };
+        };
+    };
+    recruitment_categories_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCategory"][];
+                };
+            };
+        };
+    };
+    recruitment_categories_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobCategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["JobCategoryRequest"];
+                "multipart/form-data": components["schemas"]["JobCategoryRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCategory"];
+                };
+            };
+        };
+    };
+    recruitment_employers_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedEmployerList"];
+                };
+            };
+        };
+    };
+    recruitment_employers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployerRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EmployerRequest"];
+                "multipart/form-data": components["schemas"]["EmployerRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Employer"];
+                };
+            };
+        };
+    };
+    recruitment_employers_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this employer. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Employer"];
+                };
+            };
+        };
+    };
+    recruitment_employers_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this employer. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployerRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EmployerRequest"];
+                "multipart/form-data": components["schemas"]["EmployerRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Employer"];
+                };
+            };
+        };
+    };
+    recruitment_employers_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this employer. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    recruitment_employers_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this employer. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEmployerRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEmployerRequest"];
+                "multipart/form-data": components["schemas"]["PatchedEmployerRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Employer"];
+                };
+            };
+        };
+    };
+    recruitment_employers_verify_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this employer. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployerRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EmployerRequest"];
+                "multipart/form-data": components["schemas"]["EmployerRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Employer"];
+                };
+            };
+        };
+    };
+    recruitment_fees_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedFeeList"];
+                };
+            };
+        };
+    };
+    recruitment_fees_close_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this registration fee. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FeeRequest"];
+                "multipart/form-data": components["schemas"]["FeeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Fee"];
+                };
+            };
+        };
+    };
+    recruitment_fees_pay_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this registration fee. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FeeRequest"];
+                "multipart/form-data": components["schemas"]["FeeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Fee"];
+                };
+            };
+        };
+    };
+    recruitment_interviews_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedInterviewList"];
+                };
+            };
+        };
+    };
+    recruitment_interviews_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this interview. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Interview"];
+                };
+            };
+        };
+    };
+    recruitment_interviews_close_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this interview. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterviewRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InterviewRequest"];
+                "multipart/form-data": components["schemas"]["InterviewRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Interview"];
+                };
+            };
+        };
+    };
+    recruitment_interviews_feedback_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this interview. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterviewRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InterviewRequest"];
+                "multipart/form-data": components["schemas"]["InterviewRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Interview"];
+                };
+            };
+        };
+    };
+    recruitment_interviews_reschedule_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this interview. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterviewRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InterviewRequest"];
+                "multipart/form-data": components["schemas"]["InterviewRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Interview"];
+                };
+            };
+        };
+    };
+    recruitment_placements_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPlacementList"];
+                };
+            };
+        };
+    };
+    recruitment_placements_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this placement. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Placement"];
+                };
+            };
+        };
+    };
+    recruitment_placements_check_ins_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ci_id: string;
+                /** @description A unique integer value identifying this placement. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlacementRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PlacementRequest"];
+                "multipart/form-data": components["schemas"]["PlacementRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Placement"];
+                };
+            };
+        };
+    };
+    recruitment_placements_fee_status_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this placement. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlacementRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PlacementRequest"];
+                "multipart/form-data": components["schemas"]["PlacementRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Placement"];
+                };
+            };
+        };
+    };
+    recruitment_placements_left_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this placement. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlacementRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PlacementRequest"];
+                "multipart/form-data": components["schemas"]["PlacementRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Placement"];
+                };
+            };
+        };
+    };
+    recruitment_skills_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Skill"][];
+                };
+            };
+        };
+    };
+    recruitment_skills_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkillRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SkillRequest"];
+                "multipart/form-data": components["schemas"]["SkillRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Skill"];
+                };
+            };
+        };
+    };
+    recruitment_summary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    recruitment_vacancies_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedVacancyList"];
+                };
+            };
+        };
+    };
+    recruitment_vacancies_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VacancyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VacancyRequest"];
+                "multipart/form-data": components["schemas"]["VacancyRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vacancy"];
+                };
+            };
+        };
+    };
+    recruitment_vacancies_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this vacancy. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vacancy"];
+                };
+            };
+        };
+    };
+    recruitment_vacancies_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this vacancy. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VacancyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VacancyRequest"];
+                "multipart/form-data": components["schemas"]["VacancyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vacancy"];
+                };
+            };
+        };
+    };
+    recruitment_vacancies_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this vacancy. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    recruitment_vacancies_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this vacancy. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedVacancyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedVacancyRequest"];
+                "multipart/form-data": components["schemas"]["PatchedVacancyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vacancy"];
+                };
+            };
+        };
+    };
+    recruitment_vacancies_matches_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this vacancy. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vacancy"];
+                };
+            };
+        };
+    };
+    recruitment_vacancies_status_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this vacancy. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VacancyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VacancyRequest"];
+                "multipart/form-data": components["schemas"]["VacancyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vacancy"];
+                };
+            };
+        };
+    };
+    recruitment_vacancies_verify_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this vacancy. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VacancyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VacancyRequest"];
+                "multipart/form-data": components["schemas"]["VacancyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vacancy"];
+                };
+            };
+        };
+    };
+    recruitment_visas_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedVisaList"];
+                };
+            };
+        };
+    };
+    recruitment_visas_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisaRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VisaRequest"];
+                "multipart/form-data": components["schemas"]["VisaRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Visa"];
+                };
+            };
+        };
+    };
+    recruitment_visas_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this visa case. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Visa"];
+                };
+            };
+        };
+    };
+    recruitment_visas_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this visa case. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedVisaRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedVisaRequest"];
+                "multipart/form-data": components["schemas"]["PatchedVisaRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Visa"];
+                };
+            };
+        };
+    };
+    recruitment_visas_status_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this visa case. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisaRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VisaRequest"];
+                "multipart/form-data": components["schemas"]["VisaRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Visa"];
+                };
+            };
+        };
+    };
+    recruitment_visas_travel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this visa case. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisaRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VisaRequest"];
+                "multipart/form-data": components["schemas"]["VisaRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Visa"];
+                };
             };
         };
     };

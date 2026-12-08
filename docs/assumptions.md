@@ -165,3 +165,56 @@ Default matrix (A1.20):
 |---|---|---|
 | A2.21 | Money-recording endpoints (fee payments, project receipts) accept an **`Idempotency-Key`** header; a repeat within 48 hours replays the first response instead of recording twice. Keys are pruned every 6 hours. | `core/idempotency.py`. |
 | A2.22 | The approvals engine now allows **several handlers per request kind**, chosen by the subject's model (EXPENSE serves both general and project expenses). Withdrawing a request runs the rejection handlers so the subject returns to draft. | — |
+
+## Stage 3 — Job Consultancy, Abroad Jobs, Study Abroad, India Education
+
+### Divisions and access
+
+| # | Assumption | How to change |
+|---|---|---|
+| A3.1 | **Recruitment** serves FJC (domestic) and FAJ (overseas); **admissions** serves SAC (study abroad) and IEC (India). The track follows the department: `recruitment.abroad_departments` (default `FAJ`) and `admissions.abroad_departments` (default `SAC`). | System settings. |
+| A3.2 | Records are scoped to their division like leads: recruiters and counsellors see their own and shared records, heads see the division, the COO sees all. Engineers, academy staff and other divisions get 404 on recruitment and admissions records. | Roles & permissions. |
+| A3.3 | The **catalogue** (employers, vacancies, institutions, programmes, job categories, skills) is visible to everyone in the division, not just its owner, so any recruiter can shortlist against any open vacancy. | Roles & permissions. |
+| A3.4 | The screens sit behind the `recruitment` and `admissions` feature flags and the `view_recruitment` / `view_admissions` capabilities; the demo seed switches both flags on. | Settings → Features. |
+
+### Candidates, vacancies and placements
+
+| # | Assumption | How to change |
+|---|---|---|
+| A3.5 | A candidate or student is a **profile on a `crm.Contact`**, so one person is never duplicated across divisions. Candidate consent (to share the CV with employers) is recorded with time and user. | — |
+| A3.6 | A lead converts by **department**: FJC/FAJ leads become candidates, SAC/IEC leads become education students. The lead stays as it is; the new profile links back to it. | — |
+| A3.7 | **Matching** scores 0–100 from weighted fits: experience 4, qualification 3, location 2, category 2, salary 1, plus each vacancy requirement's own weight. Near misses earn part credit (one qualification level short, willing to relocate, salary up to 15% over). Missing a mandatory criterion makes the candidate ineligible, and ineligible candidates rank below eligible ones. | `recruitment.match_weights`; per requirement. |
+| A3.8 | Application stages run Shortlisted → Submitted → Interview → Offered → Joined, with Rejected/Withdrawn from any open stage. A vacancy is **filled** when its openings are all joined; the candidate's other open applications stay open. | — |
+| A3.9 | Each joining creates **check-ins on days 7, 30 and 90** and, if the employer gives one, a replacement-guarantee date. A candidate leaving inside the guarantee is flagged for replacement. | `recruitment.check_in_days`; employer's replacement days. |
+| A3.10 | Interview feedback takes written strengths, a recommendation (Strong yes … Strong no) and an optional 1–5 rating, from the panel or the employer. | — |
+
+### Fees
+
+| # | Assumption | How to change |
+|---|---|---|
+| A3.11 | **Candidate fees are recorded separately** from employer fees, each with a receipt (`{DEPT}/RF/{FY}/0001`). The legal note (Emigration Act, 1983 for overseas) is copied onto each fee, and the candidate must acknowledge it first. **Not legal advice:** confirm the limits with counsel. | `recruitment.fee_policy` (`legal_note`, `require_acknowledgement`). |
+| A3.12 | FAJ may charge one candidate **at most ₹30,000 in total** across all fees; FJC has no cap. Waived and refunded fees don't count. | `recruitment.fee_policy.caps`. |
+| A3.13 | Student service fees allow part payments with receipts `{DEPT}/SF/{FY}/0001`. Payment endpoints honour `Idempotency-Key`. Fees post to the ledger in Stage 4. | — |
+
+### Documents and visas (Part C.23)
+
+| # | Assumption | How to change |
+|---|---|---|
+| A3.14 | Four **recommended checklists** are loaded by the seed (domestic candidate, overseas candidate, study abroad, India admission). A checklist applies to every new candidate or student of its division and track; a country checklist adds its documents when a student applies to that country. | Settings → Document checklists. |
+| A3.15 | A document is Pending → Received → Verified (or Rejected / Waived); it can't be verified if it expires before its required validity (passport: 6 months for overseas). The **expiry sweep** marks expired documents and warns the owner 30 days ahead. | Checklist item; automation rule `days_before`. |
+| A3.16 | An overseas candidate is **eligible** only when every required document is verified; marking them not eligible needs a reason. A profile goes to an employer only once it is verified and the candidate has consented; overseas, it also needs the eligibility check and a verified demand letter on the vacancy. An overseas candidate can't join until the destination visa is approved and travel is recorded. | — |
+| A3.17 | Visa cases run Preparing → Submitted → Biometrics / interview → Under review → Approved or Refused (or Withdrawn). Travel is recorded on an approved case. A refusal doesn't close the application, so a new case can be opened. | — |
+
+### Admissions
+
+| # | Assumption | How to change |
+|---|---|---|
+| A3.18 | Admission applications run Shortlisted → Submitted → Conditional / unconditional offer → Accepted → Fee paid → Confirmed (or Rejected, Withdrawn, Deferred). **Confirming one admission withdraws the student's other open applications.** Abroad confirmation needs the approved student visa; marking an abroad student joined needs the recorded travel. | — |
+| A3.19 | Partner institutions carry a commission %, visible only with the `admissions.fees` field permission. Commission invoicing is Stage 4. | Roles & permissions → field access. |
+
+### Automation
+
+| # | Assumption | How to change |
+|---|---|---|
+| A3.20 | Seeded rules: interview scheduled → candidate owner; document expiring → record owner; visa decided → owner and department head; candidate joined → accounts and department head; admission confirmed → owner and department head. As before, **the person who acted isn't notified**. | Settings → Automation. |
+| A3.21 | The per-candidate application list includes each application's interviews (the vacancy-wide list doesn't, to stay fast). | — |

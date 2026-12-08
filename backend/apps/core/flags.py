@@ -9,6 +9,7 @@ DEFAULT_FLAGS = [
     ("central-sales", "Central sales & marketing", "Campaigns and lead distribution."),
     ("it-projects", "IT project extensions", "Quotations, milestones, issues, tickets."),
     ("recruitment", "Recruitment", "Candidates, employers, vacancies, visas."),
+    ("admissions", "Education admissions", "Study abroad and India education: students, applications, visas."),
     ("finance", "Finance & accounts", "Ledger, invoices, receipts, GST."),
     ("payroll", "Payroll", "Salary structures and payroll runs."),
     ("client-portal", "Self-service portal", "Client, student and candidate portal."),

@@ -16,6 +16,9 @@ class Entity:
     label: str
     href: str = ""
     department_field: str | None = "department_id"
+    # Optional extra check for files on this record type: ``guard(user, obj, writing=False)`` raises
+    # PermissionDenied (e.g. scans of ID documents need the ID-documents field permission).
+    guard: object = None
 
     def link(self, obj) -> str:
         """``href`` with ``{field}`` placeholders filled from the record (``/projects/{project_id}?task={id}``)."""
@@ -30,8 +33,9 @@ class Entity:
 _REGISTRY: dict[str, Entity] = {}
 
 
-def register(key: str, model, *, label: str, href: str = "", department_field: str | None = "department_id"):
-    _REGISTRY[key] = Entity(key, model, label, href, department_field)
+def register(key: str, model, *, label: str, href: str = "", department_field: str | None = "department_id",
+             guard=None):
+    _REGISTRY[key] = Entity(key, model, label, href, department_field, guard)
 
 
 def get(key: str) -> Entity:

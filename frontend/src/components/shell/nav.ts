@@ -1,5 +1,5 @@
 import {
-  AddressBookIcon, AirplaneTiltIcon, FileTextIcon, HeadsetIcon, BellIcon, BriefcaseIcon, BuildingsIcon, CalendarCheckIcon, ChartBarIcon, ClockIcon, FolderSimpleIcon, FunnelIcon, GearIcon, GraduationCapIcon, HouseIcon, type Icon as PhosphorIcon, KanbanIcon, ListChecksIcon, MegaphoneIcon, PhoneCallIcon, ShieldCheckIcon, StampIcon, UsersIcon,
+  AddressBookIcon, AirplaneTiltIcon, FileTextIcon, HeadsetIcon, BellIcon, BriefcaseIcon, BuildingsIcon, CalendarCheckIcon, ChartBarIcon, ClockIcon, FolderSimpleIcon, FunnelIcon, GearIcon, GlobeHemisphereWestIcon, GraduationCapIcon, HouseIcon, IdentificationBadgeIcon, type Icon as PhosphorIcon, KanbanIcon, ListChecksIcon, MegaphoneIcon, PhoneCallIcon, ShieldCheckIcon, StampIcon, UsersIcon,
 } from "@phosphor-icons/react";
 import type { Me } from "@/lib/types";
 
@@ -21,6 +21,8 @@ const ITEMS: Record<string, Omit<NavItem, "href">> = {
   "/follow-ups": { label: "Follow-ups", icon: PhoneCallIcon },
   "/contacts": { label: "Contacts", icon: AddressBookIcon },
   "/academy": { label: "Academy", icon: GraduationCapIcon },
+  "/recruitment": { label: "Recruitment", icon: IdentificationBadgeIcon },
+  "/admissions": { label: "Admissions", icon: GlobeHemisphereWestIcon },
   "/central-sales": { label: "Central Sales", icon: MegaphoneIcon },
   "/projects": { label: "Projects", icon: FolderSimpleIcon },
   "/support": { label: "Support", icon: HeadsetIcon },
@@ -75,7 +77,11 @@ export function navFor(me: Me): { section: string; items: NavItem[] }[] {
     },
     {
       section: "Divisions",
-      items: [...(f.academy && c.view_academy ? [item("/academy")] : [])],
+      items: [
+        ...(f.academy && c.view_academy ? [item("/academy")] : []),
+        ...(f.recruitment && c.view_recruitment ? [item("/recruitment")] : []),
+        ...(f.admissions && c.view_admissions ? [item("/admissions")] : []),
+      ],
     },
     {
       section: "People",

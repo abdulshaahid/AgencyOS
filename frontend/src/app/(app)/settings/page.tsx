@@ -27,6 +27,7 @@ const CAP_LABELS: Record<Capability, string> = {
   view_marketing: "Campaigns & routing", view_targets: "Targets", view_approvals: "Oversee approvals",
   manage_approval_policies: "Set approval rules", manage_automation: "Automation rules", view_department_dashboard: "Department dashboard",
   view_sales: "Quotations & contracts", view_support: "Support tickets",
+  view_recruitment: "Recruitment", view_admissions: "Education admissions",
 };
 
 export default function SettingsPage() {

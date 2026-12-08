@@ -18,6 +18,9 @@ from apps.projects import delivery_views as delivery
 from apps.projects import views as projects
 from apps.sales import views as sales
 from apps.support import views as support
+from apps.documents import views as documents
+from apps.recruitment import views as recruitment
+from apps.admissions import views as admissions
 from apps.rbac import views as rbac
 from apps.timesheets import views as timesheets
 
@@ -83,6 +86,25 @@ router.register("sales/quotations", sales.QuotationViewSet, basename="quotation"
 router.register("sales/contracts", sales.ContractViewSet, basename="contract")
 router.register("support/tickets", support.TicketViewSet, basename="ticket")
 router.register("support/sla-policies", support.SlaPolicyViewSet, basename="sla-policy")
+# Stage 3: recruitment, education admissions, document checklists and visas
+router.register("documents/types", documents.DocumentTypeViewSet, basename="document-type")
+router.register("documents/checklists", documents.ChecklistTemplateViewSet, basename="document-checklist")
+router.register("recruitment/categories", recruitment.JobCategoryViewSet, basename="job-category")
+router.register("recruitment/skills", recruitment.SkillViewSet, basename="skill")
+router.register("recruitment/candidates", recruitment.CandidateViewSet, basename="candidate")
+router.register("recruitment/employers", recruitment.EmployerViewSet, basename="employer")
+router.register("recruitment/vacancies", recruitment.VacancyViewSet, basename="vacancy")
+router.register("recruitment/applications", recruitment.ApplicationViewSet, basename="application")
+router.register("recruitment/interviews", recruitment.InterviewViewSet, basename="interview")
+router.register("recruitment/placements", recruitment.PlacementViewSet, basename="recruitment-placement")
+router.register("recruitment/fees", recruitment.FeeViewSet, basename="candidate-fee")
+router.register("recruitment/visas", recruitment.VisaViewSet, basename="visa")
+router.register("admissions/institutions", admissions.InstitutionViewSet, basename="institution")
+router.register("admissions/programs", admissions.ProgramViewSet, basename="program")
+router.register("admissions/students", admissions.ApplicantViewSet, basename="edu-student")
+router.register("admissions/applications", admissions.AdmissionViewSet, basename="admission")
+router.register("admissions/fees", admissions.ServiceFeeViewSet, basename="service-fee")
+router.register("admissions/visas", admissions.StudentVisaViewSet, basename="student-visa")
 
 auth = [
     path("csrf", accounts.CsrfView.as_view()),
@@ -115,6 +137,8 @@ api = [
     path("dashboard", core.DashboardView.as_view()),
     path("dashboards/me", crm_dash.EmployeeDashboardView.as_view()),
     path("dashboards/department", crm_dash.DepartmentDashboardView.as_view()),
+    path("recruitment/summary", recruitment.SummaryView.as_view()),
+    path("admissions/summary", admissions.SummaryView.as_view()),
     path("crm/meta", crm.CrmMetaView.as_view()),
     path("crm/planner", crm.PlannerView.as_view()),
     path("crm/reports/follow-ups", crm.FollowUpReportView.as_view()),

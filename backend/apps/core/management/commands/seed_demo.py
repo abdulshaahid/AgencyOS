@@ -20,6 +20,14 @@ Demo logins (password ``Agency@2026``):
     sanjay@agencyos.dev   Sales Executive        — Fynd Tech IT: quotations and contracts
     sneha@agencyos.dev    Developer (QA)         — tests Fynd Tech work, verifies bugs
     deepak@agencyos.dev   Accounts Executive     — project payment schedules and receipts
+    imran@agencyos.dev    Department Head        — FyndBiz Job Consultancy (domestic placements)
+    lakshmi@agencyos.dev  Recruitment Executive  — own domestic candidates, interviews, placements
+    rashid@agencyos.dev   Department Head        — Abroad Job Consultancy (demand letters, visas)
+    joseph@agencyos.dev   Recruitment Executive  — own overseas candidates, eligibility, visas, fees
+    nandini@agencyos.dev  Department Head        — Study Abroad Consultancy
+    reena@agencyos.dev    Counsellor             — own study-abroad students, offers, student visas
+    suresh@agencyos.dev   Department Head        — India Education Consultancy
+    fathima@agencyos.dev  Counsellor             — own India-admission students
 
 Privileged roles must enrol in two-factor authentication on first sign-in (set
 MFA_REQUIRED_FOR_PRIVILEGED=false to skip this in a local demo).
@@ -43,7 +51,7 @@ from apps.rbac.models import RecordShare, Role as AccessRole, UserDepartmentAcce
 from apps.projects.models import ChecklistItem, Comment, Project, Task
 from apps.timesheets.models import TimeEntry, Timesheet, week_start_for
 
-from apps.core import demo_stage1, demo_stage2
+from apps.core import demo_stage1, demo_stage2, demo_stage3
 
 PASSWORD = "Agency@2026"
 HISTORY_DAYS = 42  # six weeks of attendance and time
@@ -65,7 +73,8 @@ DEPARTMENTS = [
 # The legacy Agency OS department codes the projects and people below use → (department, business unit).
 PLACEMENT = {"ENG": ("FT", "FTIT"), "DES": ("FAD", "FADAG"), "MKT": ("FAD", "FADAG"), "CS": ("FAD", "FADAG"),
              "HR": ("HRA", None), "EXEC": (None, None), "FIN": ("FIN", None), "CSM": ("CSM", None),
-             "FADAC": ("FAD", "FADAC"), "FTAC": ("FT", "FTAC"), "FJC": ("FJC", None), "FTIT": ("FT", "FTIT")}
+             "FADAC": ("FAD", "FADAC"), "FTAC": ("FT", "FTAC"), "FJC": ("FJC", None), "FTIT": ("FT", "FTIT"),
+             "FAJ": ("FAJ", None), "SAC": ("SAC", None), "IEC": ("IEC", None)}
 TEAMS = [
     # department, business unit, name, lead, members' legacy dept
     ("FT", "FTIT", "Product Engineering", "arjun", "ENG"),
@@ -100,6 +109,12 @@ ROLES = {
     "farhan": [("counsellor", "FT", "FTAC")],
     "divya": [("business_unit_head", "FAD", "FADAC")],
     "tanvi": [("business_unit_head", "FT", "FTAC")],
+    "rashid": [("department_head", "FAJ", None)],
+    "joseph": [("recruitment_executive", None, None)],
+    "nandini": [("department_head", "SAC", None)],
+    "reena": [("counsellor", "SAC", None)],
+    "suresh": [("department_head", "IEC", None)],
+    "fathima": [("counsellor", "IEC", None)],
 }
 DEVELOPERS = {"rahul", "neha", "kiran", "aditya", "sneha", "zoya"}
 
@@ -149,6 +164,13 @@ PEOPLE = [
     ("divya", "Divya", "Menon", None, "FADAC", "Head, FyndAds Academy", "sara", "FT"),
     # Stage 2: Fynd Tech Academy gets its own head, separate from the IT business
     ("tanvi", "Tanvi", "Shah", None, "FTAC", "Head, Fynd Tech Academy", "arjun", "FT"),
+    # Stage 3: the abroad-jobs and education consultancies get their own heads and staff
+    ("rashid", "Rashid", "Khan", None, "FAJ", "Head of Abroad Job Consultancy", "coo", "FT"),
+    ("joseph", "Joseph", "Mathew", None, "FAJ", "Overseas Recruitment Executive", "rashid", "FT"),
+    ("nandini", "Nandini", "Das", None, "SAC", "Head of Study Abroad", "coo", "FT"),
+    ("reena", "Reena", "Thomas", None, "SAC", "Study Abroad Counsellor", "nandini", "FT"),
+    ("suresh", "Suresh", "Rao", None, "IEC", "Head of India Education", "coo", "FT"),
+    ("fathima", "Fathima", "Beevi", None, "IEC", "Admissions Counsellor", "suresh", "FT"),
 ]
 EMPLOYMENT = {"FT": EmploymentType.FULL_TIME, "PT": EmploymentType.PART_TIME,
               "CONTRACT": EmploymentType.CONTRACT, "INTERN": EmploymentType.INTERN}
@@ -248,7 +270,7 @@ class Command(BaseCommand):
 
     def _handle(self, rnd, reset):
         if reset:
-            for m in demo_stage2.reset_models() + demo_stage1.reset_models():
+            for m in demo_stage3.reset_models() + demo_stage2.reset_models() + demo_stage1.reset_models():
                 m._base_manager.all().delete()
             for m in (Notification, ActivityLog, Attachment, RecordShare, UserDepartmentAccess, TimeEntry, Timesheet,
                       AttendanceRecord, LeaveRequest, Comment, ChecklistItem, Task, Project, Client,
@@ -308,7 +330,7 @@ class Command(BaseCommand):
             manager=users["arjun"], joined_on=today - timedelta(days=900), is_active=False,
         )
         for code, head in (("FT", "arjun"), ("FAD", "sara"), ("HRA", "hr"), ("CSM", "kabir"), ("FIN", "anita"),
-                           ("FJC", "imran")):
+                           ("FJC", "imran"), ("FAJ", "rashid"), ("SAC", "nandini"), ("IEC", "suresh")):
             depts[code].head = users[head]
             depts[code].save()
         for code, head in (("FADAG", "sara"), ("FADAC", "divya"), ("FTIT", "arjun"), ("FTAC", "tanvi")):
@@ -404,13 +426,18 @@ class Command(BaseCommand):
         # ---------- Stage 2: Fynd Tech IT delivery, quotations, contracts, support ----------
         stage2 = demo_stage2.seed(self, users, depts, bus)
 
+        # ---------- Stage 3: recruitment (domestic and overseas), study abroad and India admissions ----------
+        stage3 = demo_stage3.seed(self, users, depts, bus)
+
         self.stdout.write(self.style.SUCCESS(
             f"Seeded {User.objects.count()} people, {Client.objects.count()} clients, {Project.objects.count()} projects, "
             f"{Task.objects.count()} tasks, {TimeEntry.objects.count()} time entries, "
             f"{AttendanceRecord.objects.count()} attendance records, {LeaveRequest.objects.count()} leave requests, "
             f"{Notification.objects.count()} notifications, {stage1['leads']} leads, {stage1['students']} students in "
             f"{stage1['batches']} batches, {stage2['milestones']} milestones, {stage2['quotations']} quotations, "
-            f"{stage2['contracts']} contracts, {stage2['tickets']} support tickets, {stage2['bugs']} bugs. Password for all accounts: {PASSWORD}"))
+            f"{stage2['contracts']} contracts, {stage2['tickets']} support tickets, {stage2['bugs']} bugs, {stage3['candidates']} candidates, "
+            f"{stage3['vacancies']} vacancies, {stage3['placements']} placements, {stage3['applicants']} education "
+            f"students, {stage3['admissions']} admission applications. Password for all accounts: {PASSWORD}"))
 
     # ------------------------------------------------------------------ helpers
 

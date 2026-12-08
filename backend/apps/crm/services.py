@@ -477,3 +477,48 @@ def merge(primary: Lead, other: Lead, by) -> Lead:
     other.soft_delete(by)
     log_activity(by, "lead.merged", primary, label=f"{primary.code} {primary.name}", merged=other.code)
     return primary
+
+
+# ------------------------------------------------------------------ registering a person in a division
+def person_from(user, data: dict, *, department, business_unit=None, what: str = "person"):
+    """Who is being registered (as a candidate, student…): a lead, an existing contact, or new details.
+    Returns ``(contact, lead)``. Leads and contacts must be visible to ``user``; new details are de-duplicated
+    on phone and email against every contact."""
+    acc = access_for(user)
+
+    def _pk(v):
+        try:
+            return int(v)
+        except (TypeError, ValueError):
+            return None
+
+    if data.get("lead_id"):
+        lead = acc.filter(Lead.objects.all(), "view").filter(pk=_pk(data["lead_id"])).select_related("contact").first()
+        if lead is None:
+            raise ValidationError({"lead_id": "Lead not found."})
+        contact = lead.contact
+        if contact is None:
+            contact = match_contact(lead.phone, lead.email) or Contact.objects.create(
+                name=lead.name, phone=lead.phone, phone_normalized=lead.phone_normalized, email=lead.email,
+                email_normalized=lead.email_normalized, city=lead.city, owner=lead.owner or user,
+                department=lead.department, business_unit=lead.business_unit, created_by=user, updated_by=user)
+            Lead.objects.filter(pk=lead.pk).update(contact=contact)
+        return contact, lead
+    if data.get("contact_id"):
+        contact = acc.filter(Contact.objects.all(), "view").filter(pk=_pk(data["contact_id"])).first()
+        if contact is None:
+            raise ValidationError({"contact_id": "Contact not found."})
+        return contact, None
+    name = (data.get("name") or "").strip()
+    if not name:
+        raise ValidationError({"name": f"Enter the {what}'s name."})
+    if not normalize.phone(data.get("phone")) and not normalize.email(data.get("email")):
+        raise ValidationError({"phone": "Enter a phone number or an email address."})
+    contact = match_contact(data.get("phone", ""), data.get("email", ""))
+    if contact is None:
+        contact = Contact.objects.create(
+            name=name, phone=data.get("phone", ""), phone_normalized=normalize.phone(data.get("phone")),
+            email=data.get("email", ""), email_normalized=normalize.email(data.get("email")),
+            city=data.get("city", ""), owner=user, department=department, business_unit=business_unit,
+            created_by=user, updated_by=user)
+    return contact, None

@@ -95,7 +95,9 @@ export type Capability =
   | "manage_automation"
   | "view_department_dashboard"
   | "view_sales"
-  | "view_support";
+  | "view_support"
+  | "view_recruitment"
+  | "view_admissions";
 
 export interface Me extends User {
   capabilities: Record<Capability, boolean>;
