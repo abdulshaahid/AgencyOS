@@ -58,20 +58,14 @@ export function Field({
   );
 }
 
-/** Notion to-do checkbox: 16px square, blue when checked. */
+/** Round checkbox: 16px circle, blue with a white tick when checked. */
 export function Checkbox({ checked, onChange, className, ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
   return (
     <input
       type="checkbox"
       checked={checked}
       onChange={onChange}
-      className={cn(
-        "relative size-4 shrink-0 cursor-pointer appearance-none rounded-md shadow-[inset_0_0_0_1.5px_var(--foreground)] transition-colors duration-[20ms] hover:bg-hover",
-        "checked:bg-primary checked:shadow-none checked:hover:bg-primary-hover",
-        "checked:bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5 6.8 11 12 5.5'/%3E%3C/svg%3E\")]",
-        "bg-center bg-no-repeat disabled:cursor-not-allowed disabled:opacity-50",
-        className,
-      )}
+      className={cn("ui-checkbox", className)}
       {...props}
     />
   );
