@@ -51,7 +51,7 @@ from apps.rbac.models import RecordShare, Role as AccessRole, UserDepartmentAcce
 from apps.projects.models import ChecklistItem, Comment, Project, Task
 from apps.timesheets.models import TimeEntry, Timesheet, week_start_for
 
-from apps.core import demo_stage1, demo_stage2, demo_stage3, demo_stage4
+from apps.core import demo_stage1, demo_stage2, demo_stage3, demo_stage4, demo_stage6
 
 PASSWORD = "Agency@2026"
 HISTORY_DAYS = 42  # six weeks of attendance and time
@@ -270,6 +270,7 @@ class Command(BaseCommand):
 
     def _handle(self, rnd, reset):
         if reset:
+            demo_stage6.purge()
             demo_stage4.purge()
             for m in demo_stage3.reset_models() + demo_stage2.reset_models() + demo_stage1.reset_models():
                 m._base_manager.all().delete()
@@ -436,6 +437,19 @@ class Command(BaseCommand):
         kpis = demo_stage4.seed_kpis(self, users, depts, bus)
         growth = demo_stage4.seed_growth(self, users, depts, bus)
 
+        # ---------- Stage 6: privacy, MFA, remaining records, and every status/option ----------
+        privacy = demo_stage6.seed_privacy(self, users)
+        mfa = demo_stage6.seed_mfa(users)
+        records = demo_stage6.seed_records(self, users, depts)
+        fin6 = demo_stage6.seed_finance_options(users, depts)
+        appr6 = demo_stage6.seed_approval_options(users, depts)
+        rest6 = demo_stage6.seed_remaining_options(users, depts)
+        options = demo_stage6.fill_options()
+        period = demo_stage6.close_first_period(users)
+        rest6_failed = {k: v for k, v in rest6.items() if v not in ("ok",) and k != "policy"}
+        for name, why in {**fin6["skipped"], **options["failed"], **rest6_failed}.items():
+            self.stdout.write(self.style.WARNING(f"  not seeded: {name}: {why}"))
+
         self.stdout.write(self.style.SUCCESS(
             f"Seeded {User.objects.count()} people, {Client.objects.count()} clients, {Project.objects.count()} projects, "
             f"{Task.objects.count()} tasks, {TimeEntry.objects.count()} time entries, "
@@ -448,7 +462,10 @@ class Command(BaseCommand):
             f"supplier bills, {stage4['budgets']} budget lines, {stage4['backfilled']} division collections posted to "
             f"the ledger, {hr['structures']} salary structures, {hr['payslips']} payslips, {kpis['kpis']} KPIs with "
             f"{kpis['targets']} targets, {growth['links']} payment links, {growth['commissions']} commissions, "
-            f"{growth['referrals']} referrals. Password for all accounts: {PASSWORD}"))
+            f"{growth['referrals']} referrals, {privacy['requests']} privacy requests, {privacy['breaches']} breaches, "
+            f"{privacy['consents']} consent records, {records['files']} files, {options['filled']} extra records so "
+            f"every status and option appears; {period}; approvals {appr6}. Password for all accounts: {PASSWORD}. "
+            f"{mfa} privileged accounts have an authenticator: in development the code is 000000."))
 
     # ------------------------------------------------------------------ helpers
 
@@ -633,7 +650,7 @@ class Command(BaseCommand):
     def make_time(self, people, tasks, on_leave):
         rnd, today, u = self.rnd, self.today, self.users
         this_week = week_start_for(today)
-        role_of = lambda p: self.persona.get(p.pk)  # noqa: E731
+        role_of = lambda p: self.persona.get(p.pk)
         loggers = [p for p in people if role_of(p) in (Role.EMPLOYEE, Role.MANAGER, Role.ADMIN)]
         for person in loggers:
             projects = list(Project.objects.filter(members=person)) + list(Project.objects.filter(manager=person))

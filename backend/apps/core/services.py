@@ -1,5 +1,6 @@
 """Cross-cutting helpers: audit logging and notifications."""
 
+import logging
 from collections.abc import Iterable
 from datetime import date, datetime
 from decimal import Decimal
@@ -91,5 +92,13 @@ def notify(recipients, *, kind: str, title: str, body: str = "", link: str = "",
     if emails:
         from .tasks import send_notification_email
 
-        transaction.on_commit(lambda: [send_notification_email.delay(pk, title[:200], body, link) for pk in emails])
+        def queue():
+            # The in-app notification is already saved; a broker outage must not fail the request that caused it.
+            try:
+                for pk in emails:
+                    send_notification_email.delay(pk, title[:200], body, link)
+            except Exception as e:  # noqa: BLE001 - any broker failure is logged, never raised
+                logging.getLogger(__name__).warning("Couldn't queue %d notification email(s): %s", len(emails), e)
+
+        transaction.on_commit(queue)
     return len(rows)

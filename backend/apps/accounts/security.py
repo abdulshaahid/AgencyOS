@@ -113,6 +113,12 @@ def _totp(device: MFADevice) -> pyotp.TOTP:
     return pyotp.TOTP(device.secret, issuer=SEC["MFA_ISSUER"])
 
 
+def _test_code(code: str) -> bool:
+    """The development-only fixed code (settings.SECURITY["MFA_TEST_CODE"]); never set outside development."""
+    fixed = SEC.get("MFA_TEST_CODE") or ""
+    return bool(fixed) and settings.APP_ENV == "development" and secrets.compare_digest(code, fixed)
+
+
 def _hash_code(user, code: str) -> str:
     return hashlib.sha256(f"{user.pk}:{code.replace('-', '').lower()}".encode()).hexdigest()
 
@@ -124,6 +130,8 @@ def verify_second_factor(user, code: str) -> bool:
     device = MFADevice.objects.select_for_update().filter(user=user, confirmed_at__isnull=False).first()
     if device is None or not code:
         return False
+    if _test_code(code):
+        return True
     if code.isdigit() and len(code) == 6:
         totp = _totp(device)
         now = timezone.now()
@@ -158,7 +166,8 @@ def start_enrolment(user) -> dict:
 @transaction.atomic
 def confirm_enrolment(user, code: str) -> list[str] | None:
     device = MFADevice.objects.select_for_update().filter(user=user).first()
-    if device is None or not _totp(device).verify((code or "").strip(), valid_window=1):
+    code = (code or "").strip()
+    if device is None or not (_test_code(code) or _totp(device).verify(code, valid_window=1)):
         return None
     device.confirmed_at = timezone.now()
     device.last_used_step = _totp(device).timecode(timezone.now())

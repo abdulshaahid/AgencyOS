@@ -9,7 +9,12 @@ from apps.core.models import ActivityLog, Attachment, Notification
 from apps.crm.models import Activity, Contact, Lead
 from apps.crm.tests.fixtures import Stage1Fixture
 from apps.privacy import retention
-from apps.privacy.models import ConsentRecord, DataRequest, PrivacyNotice, RetentionPolicy
+from apps.privacy.models import (
+    ConsentRecord,
+    DataRequest,
+    PrivacyNotice,
+    RetentionPolicy,
+)
 from apps.privacy.services import access_export, anonymise_contact
 
 

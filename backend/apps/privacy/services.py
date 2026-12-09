@@ -10,8 +10,8 @@ from django.db import transaction
 from django.db.models import F, Model
 from django.utils import timezone
 
-from apps.core.numbering import financial_year
 from apps.core.models import Attachment, NumberSequence
+from apps.core.numbering import financial_year
 from apps.core.services import log_activity
 
 from .models import ConsentRecord, PrivacyNotice, Purpose

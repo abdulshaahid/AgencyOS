@@ -1,0 +1,4 @@
+name,phone,email,city,source
+Anu Thomas,9847012345,anu@example.com,Kochi,Website
+Rahul K,9847000001,,Thrissur,Instagram
+Bad row,,,,

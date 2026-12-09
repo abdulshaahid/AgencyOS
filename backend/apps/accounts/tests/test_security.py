@@ -96,6 +96,25 @@ class MfaTests(Base):
         self.assertEqual(ok.status_code, 200, ok.data)
         self.assertEqual(c.get("/api/auth/me").status_code, 200)
 
+    def test_development_test_code_signs_in_only_in_development(self):
+        from unittest import mock
+
+        from django.conf import settings
+        from django.test import override_settings
+
+        self.enrol(self.emp)
+        with mock.patch.dict(settings.SECURITY, {"MFA_TEST_CODE": "000000"}):
+            for env, expected in (("production", 400), ("staging", 400), ("development", 200)):
+                with override_settings(APP_ENV=env):
+                    c = APIClient()
+                    t = login(c, "emp@x.dev").data["mfa_token"]
+                    r = c.post("/api/auth/login/mfa", {"mfa_token": t, "code": "000000"}, format="json")
+                    self.assertEqual(r.status_code, expected, env)
+        c = APIClient()  # and not at all once the setting is empty, as in every automated test run
+        t = login(c, "emp@x.dev").data["mfa_token"]
+        self.assertEqual(c.post("/api/auth/login/mfa", {"mfa_token": t, "code": "000000"}, format="json").status_code,
+                         400)
+
     def test_totp_code_cannot_be_replayed(self):
         self.enrol(self.emp)
         code = totp_now(self.emp)

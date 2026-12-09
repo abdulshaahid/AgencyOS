@@ -9,7 +9,12 @@ from django.utils import timezone
 from rest_framework import mixins, serializers, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
-from rest_framework.permissions import AllowAny, BasePermission, IsAuthenticated, SAFE_METHODS
+from rest_framework.permissions import (
+    SAFE_METHODS,
+    AllowAny,
+    BasePermission,
+    IsAuthenticated,
+)
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -18,7 +23,13 @@ from apps.crm.models import Contact
 from apps.rbac.engine import access_for
 
 from . import retention, services
-from .models import Breach, ConsentRecord, DataRequest, PrivacyNotice, Purpose, RetentionPolicy
+from .models import (
+    Breach,
+    ConsentRecord,
+    DataRequest,
+    PrivacyNotice,
+    Purpose,
+)
 
 
 class PrivacyAccess(BasePermission):

@@ -5,9 +5,9 @@ period and on/off switch are stored in ``RetentionPolicy`` so an administrator c
 itself is code, so nothing outside these rules can ever be purged.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
-from typing import Callable
 
 from django.db.models import Exists, Max, OuterRef, Q
 from django.utils import timezone
