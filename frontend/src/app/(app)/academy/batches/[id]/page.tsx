@@ -48,7 +48,7 @@ function BatchView({ id }: { id: number }) {
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
           <p className="font-mono text-[13px] text-muted">{b.code}</p>
-          <h1 className="mt-1 text-[32px] leading-[1.2] font-bold sm:text-[40px]">{b.course.name}{b.name && <span className="text-muted"> · {b.name}</span>}</h1>
+          <h1 className="mt-1 text-[32px] leading-[1.2] font-bold sm:text-[40px]">{b.name && b.name.toLowerCase().includes(b.course.name.toLowerCase()) ? b.name : <>{b.course.name}{b.name && <span className="text-muted"> · {b.name}</span>}</>}</h1>
         </div>
         {b.can_edit && <Button size="sm" variant="ghost" onClick={() => setEditing(true)}><PencilSimpleIcon /> Edit</Button>}
       </header>
@@ -62,7 +62,7 @@ function BatchView({ id }: { id: number }) {
       </div>
       <Tabs className="mt-6 mb-4" value={tab} onValueChange={setTab} items={[{ value: "students", label: "Students", count: active.length }, { value: "sessions", label: "Classes & attendance" }, { value: "assessments", label: "Assessments" }]} />
       {tab === "students" && (!students.data ? <Skeleton className="h-48" /> : !students.data.length ? <EmptyState icon={<UsersIcon />} title="No students allocated" /> : (
-        <Table hide={{ sm: [1, 4] }}>
+        <Table hide={{ sm: [2, 5] }}>
           <thead><tr><Th>Student</Th><Th>Phone</Th><Th>Status</Th><Th align="right">Attendance</Th><Th align="right">Score</Th>{students.data[0].balance !== undefined && <Th align="right">Balance</Th>}</tr></thead>
           <tbody>
             {students.data.map((s) => (
@@ -100,7 +100,7 @@ function Sessions({ batch, students }: { batch: Batch; students: BatchStudent[] 
     <div>
       {batch.can_edit && <div className="mb-3 flex justify-end"><Button size="sm" variant="ghost" loading={gen.isPending} onClick={() => gen.mutate()}><PlusIcon /> {list.data.length ? "Add missing classes" : "Generate timetable"}</Button></div>}
       {!list.data.length ? <EmptyState icon={<CalendarIcon />} title="No classes scheduled" description="Generate the timetable from the batch's days and dates." /> : (
-        <Table hide={{ sm: [2] }}>
+        <Table hide={{ sm: [3] }}>
           <thead><tr><Th>Date</Th><Th>Topic</Th><Th>Trainer</Th><Th>Attendance</Th></tr></thead>
           <tbody>
             {list.data.map((s) => (

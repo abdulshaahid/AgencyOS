@@ -184,6 +184,7 @@ class Contact(OrgOwnedModel, SoftDeleteModel):
     notes = models.TextField(blank=True)
     marketing_consent = models.BooleanField(default=False)
     consent_at = models.DateTimeField(null=True, blank=True)
+    anonymised_at = models.DateTimeField(null=True, blank=True, help_text="Personal details erased (DPDP)")
 
     objects = AliveManager()
     all_objects = SoftDeleteQuerySet.as_manager()

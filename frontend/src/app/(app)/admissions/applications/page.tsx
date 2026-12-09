@@ -46,7 +46,7 @@ function Applications() {
       {q.isError ? <EmptyState title="Couldn't load applications" description={errorMessage(q.error)} /> : !q.data ? <Skeleton className="h-64" /> : q.data.results.length === 0 ? (
         <EmptyState icon={<FileTextIcon />} title="No applications" />
       ) : (
-        <Table hide={{ sm: [2, 4] }}>
+        <Table hide={{ sm: [2, 5] }}>
           <thead><tr><Th>Student</Th><Th>Institution</Th><Th>Programme</Th><Th>Status</Th><Th>Updated</Th></tr></thead>
           <tbody>
             {q.data.results.map((a) => (

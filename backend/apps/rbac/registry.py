@@ -87,6 +87,8 @@ MODULES: tuple[Module, ...] = (
     Module("dashboards", "Management dashboards", (V,), stage=1, group="Platform",
            description="CEO, COO and department dashboards. Scope decides how much is consolidated."),
     Module("integrations", "Integrations", (V, E), stage=5, group="Platform"),
+    Module("privacy", "Privacy & data protection", (V, E), stage=6, group="Platform",
+           description="DPDP: data-principal requests, erasure, retention schedules, breach log and privacy notice."),
 )
 MODULE_KEYS = {m.key for m in MODULES}
 
@@ -167,6 +169,9 @@ CAPABILITIES: dict[str, tuple[str, int]] = {
     "view_kpi": ("kpi.view", OWN),
     "manage_kpi": ("kpi.edit", DEPARTMENT),
     "view_company_dashboard": ("dashboards.view", ALL),
+    # Stage 6
+    "view_privacy": ("privacy.view", OWN),
+    "manage_privacy": ("privacy.edit", OWN),
 }
 
 
@@ -213,8 +218,8 @@ ROLE_SEEDS: tuple[RoleSeed, ...] = (
              "System administrator. Full access to every module, including roles and settings.",
              grants={f"{m.key}.*": "all" for m in MODULES}, fields={"category:*": "edit"}, privileged=True),
     RoleSeed("ceo", "CEO", Level.EXECUTIVE, "Full company-wide management.",
-             grants={**{f"{m.key}.*": "all" for m in MODULES if m.key not in ("rbac", "settings", "integrations")},
-                     "rbac.view": "all", "settings.view": "all"},
+             grants={**{f"{m.key}.*": "all" for m in MODULES if m.key not in ("rbac", "settings", "integrations", "privacy")},
+                     "rbac.view": "all", "settings.view": "all", "privacy.view": "all"},
              fields={"category:*": "view"}, privileged=True),
     RoleSeed("coo", "COO", Level.COO, "All operational departments.",
              grants={**_all(*OPERATIONAL), **_all("org", "people", "reports", "dashboards", "kpi", "hr"),

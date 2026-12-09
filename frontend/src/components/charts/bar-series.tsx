@@ -35,7 +35,7 @@ export function BarSeries({
       )}
       <div style={{ height }} className="w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 6, right: 0, left: -22, bottom: 0 }} barCategoryGap="30%">
+          <BarChart data={data} margin={{ top: 6, right: 0, left: -10, bottom: 0 }} barCategoryGap="30%">
             <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 4" />
             <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "var(--subtle)", fontSize: 11 }} tickMargin={8} interval="preserveStartEnd" minTickGap={10} />
             <YAxis tickLine={false} axisLine={false} tick={{ fill: "var(--subtle)", fontSize: 11 }} allowDecimals={false} width={44} tickCount={4} />

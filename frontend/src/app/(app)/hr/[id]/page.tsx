@@ -127,7 +127,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   return (
     <section>
       <h2 className="mb-3 text-[16px] font-semibold">{title}</h2>
-      <div className="grid grid-cols-2 gap-3 text-[14px]">{children}</div>
+      <div className="grid gap-1 text-[14px]">{children}</div>
     </section>
   );
 }
@@ -159,7 +159,7 @@ function Salary({ userId, self }: { userId: number; self: boolean }) {
         {canSet && <Button variant="primary" onClick={() => setAdding(true)}><PlusIcon /> New structure</Button>}
       </div>
       {q.data.results.length > 0 && (
-        <Table hide={{ sm: [2, 3, 4] }}>
+        <Table hide={{ sm: [3, 4, 5] }}>
           <thead><tr><Th>Effective</Th><Th align="right">Gross</Th><Th align="right">Basic</Th><Th align="right">HRA</Th><Th align="right">Special</Th><Th>Status</Th><Th /></tr></thead>
           <tbody>
             {q.data.results.map((s) => (
@@ -192,7 +192,7 @@ function Reviews({ userId, self }: { userId: number; self: boolean }) {
     <div>
       {!self && <div className="mb-3 flex justify-end"><Button onClick={() => setWriting(true)}><PlusIcon /> Write review</Button></div>}
       {!q.data ? <Skeleton className="h-32" /> : rows.length === 0 ? <EmptyState title="No reviews yet" /> : (
-        <Table hide={{ sm: [2] }}>
+        <Table hide={{ sm: [3] }}>
           <thead><tr><Th>Period</Th><Th>Rating</Th><Th>Reviewer</Th><Th>Status</Th></tr></thead>
           <tbody>{rows.map((r) => (
             <Tr key={r.id}>

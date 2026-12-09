@@ -22,7 +22,7 @@ export function Badge({
         className,
       )}
     >
-      <span className="truncate">{children}</span>
+      <span className="truncate [&>svg]:mr-1 [&>svg]:inline-block [&>svg]:size-3 [&>svg]:align-[-0.15em]">{children}</span>
     </span>
   );
 }

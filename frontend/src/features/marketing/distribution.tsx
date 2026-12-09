@@ -54,7 +54,7 @@ export function Distribution() {
       {!list.data ? <Skeleton className="h-64" /> : !rows.length ? (
         <EmptyState icon={<ShuffleIcon />} title="No distribution rules" description="Without rules, new leads stay unassigned until someone picks them up." />
       ) : (
-        <Table hide={{ sm: [0, 3, 5] }}>
+        <Table hide={{ sm: [1, 4, 5] }}>
           <thead><tr><Th>#</Th><Th>Rule</Th><Th>Routes to</Th><Th>Method</Th><Th>Members</Th><Th align="right">Assigned</Th><Th align="center">Active</Th></tr></thead>
           <tbody>
             {rows.map((r) => (

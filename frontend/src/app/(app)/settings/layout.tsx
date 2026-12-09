@@ -1,9 +1,9 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { GearIcon } from "@phosphor-icons/react";
+import { GearIcon, LockSimpleIcon } from "@phosphor-icons/react";
 import { hasPermission, useMe } from "@/lib/session";
-import { PageHeader, Tabs } from "@/components/ui/misc";
+import { EmptyState, PageHeader, Tabs } from "@/components/ui/misc";
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
   const me = useMe();
@@ -22,13 +22,16 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
     ...(hasPermission(me, "automation.view") ? [{ value: "/settings/automation", label: "Automation" }] : []),
     { value: "/settings/approvals", label: hasPermission(me, "approvals.view") ? "Approvals" : "Delegation" },
   ];
-  const active = [...tabs].reverse().find((t) => pathname === t.value || pathname.startsWith(`${t.value}/`))?.value ?? "/settings";
+  const owner = [...tabs].reverse().find((t) => pathname === t.value || pathname.startsWith(`${t.value}/`))?.value;
+  const active = owner ?? "/settings";
+  // "/settings" matches only itself; any other path needs a tab this person has.
+  const allowed = owner !== undefined && (owner !== "/settings" || pathname === "/settings");
   return (
     <div className="max-w-5xl">
       <PageHeader icon={<GearIcon />} title="Settings" description="Your account, and how FyndBiz 360 is set up for everyone.">
         <Tabs value={active} onValueChange={(v) => router.push(v)} items={tabs} />
       </PageHeader>
-      {children}
+      {allowed ? children : <EmptyState icon={<LockSimpleIcon />} title="Not available to you" description="This part of settings isn't open to your role. Ask an administrator if you need it." />}
     </div>
   );
 }

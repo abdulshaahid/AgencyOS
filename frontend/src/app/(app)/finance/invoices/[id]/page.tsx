@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { ConfirmDialog, EmptyState, PageHeader, Prop, Skeleton } from "@/components/ui/misc";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
-import { InvoiceDialog, ReceiptDialog } from "@/features/finance/dialogs";
+import { InvoiceDialog, ReceiptDialog, STATES } from "@/features/finance/dialogs";
 import { Money } from "@/features/finance/ui";
 
 export default function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
@@ -135,7 +135,7 @@ function InvoiceDetail({ id }: { id: number }) {
           {inv.bill_to_gstin && <Prop label="GSTIN"><span className="font-mono">{inv.bill_to_gstin}</span></Prop>}
           <Prop label="Date">{fmtDate(inv.date)}</Prop>
           {inv.due_date && <Prop label="Due">{fmtDate(inv.due_date)}{inv.overdue_days > 0 && <span className="text-danger-fg"> · {inv.overdue_days} days late</span>}</Prop>}
-          <Prop label="Place of supply">{inv.place_of_supply}</Prop>
+          <Prop label="Place of supply">{inv.place_of_supply ? `${STATES[inv.place_of_supply] ?? "State"} (${inv.place_of_supply})` : "—"}</Prop>
           <Prop label="Department">{inv.department?.name ?? "—"}{inv.business_unit && ` · ${inv.business_unit.name}`}</Prop>
           {inv.journal && <Prop label="Ledger entry"><Link className="hover:underline" href={`/finance/journals?open=${inv.journal.id}`}>{inv.journal.number}</Link></Prop>}
           {inv.reminders_sent > 0 && <Prop label="Reminders">{inv.reminders_sent} sent{inv.last_reminder_on && `, last ${fmtDate(inv.last_reminder_on, "d MMM")}`}</Prop>}

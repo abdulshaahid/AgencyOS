@@ -69,7 +69,7 @@ export function DocumentsPanel({ base, entity, canEdit, onChange }: { base: stri
             const expiring = d.expires_on && d.status !== "EXPIRED" && d.expires_on >= today && d.expires_on <= soon;
             return (
               <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-[1_1_14rem]">
                   <p className="truncate text-[14px]">
                     {d.document_type.name}
                     {d.is_required ? <span className="ml-1 text-danger-fg" title="Required">*</span> : <span className="ml-1.5 text-[12px] text-subtle">optional</span>}

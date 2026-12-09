@@ -10,10 +10,14 @@ BLOCKS = (
      True),
     ("meetings_held", "Meetings held", "COUNT", "activities", "count", "", "completed_at", {"kind": "MEETING"}, ["done"],
      False),
-    ("follow_ups_completed", "Follow-ups completed", "COUNT", "activities", "count", "", "completed_at",
-     {"kind": "FOLLOW_UP"}, ["done"], False),
-    ("follow_ups_due", "Follow-ups due", "COUNT", "activities", "count", "", "due_at", {"kind": "FOLLOW_UP"},
-     ["due_by_now"], False),
+    # A follow-up is any scheduled activity (call, WhatsApp, meeting, …): completion is measured on the follow-ups
+    # that fell due in the period, so the rate can't pass 100 %.
+    ("follow_ups_completed", "Follow-ups completed", "COUNT", "activities", "count", "", "due_at", {},
+     ["due_by_now", "done"], False),
+    ("follow_ups_due", "Follow-ups due", "COUNT", "activities", "count", "", "due_at", {}, ["due_by_now"], False),
+    # Leads created in the period that were won: the numerator of the conversion rate (same group as qualified).
+    ("leads_won_cohort", "Leads won (of those created)", "COUNT", "leads", "distinct", "contact", "created_at",
+     {"status": "WON"}, [], False),
     ("proposals_sent", "Proposals sent", "COUNT", "quotations", "count", "", "sent_at", {}, ["sent"], False),
     ("income_credits", "Income booked", "MONEY", "income", "sum", "credit", "entry__date", {}, ["income"], False),
     ("income_debits", "Income reversed", "MONEY", "income", "sum", "debit", "entry__date", {}, ["income"], False),
@@ -79,7 +83,7 @@ BLOCKS = (
 FORMULAS = (
     ("revenue", "Revenue", "income_credits - income_debits", "MONEY", True, True),
     ("expenses", "Expenses", "expense_debits - expense_credits", "MONEY", False, True),
-    ("lead_conversion_rate", "Lead conversion rate", "leads_converted / leads_qualified * 100", "PERCENT", True, True),
+    ("lead_conversion_rate", "Lead conversion rate", "leads_won_cohort / leads_qualified * 100", "PERCENT", True, True),
     ("follow_up_completion", "Follow-up completion", "follow_ups_completed / follow_ups_due * 100", "PERCENT", True,
      True),
     ("collection_efficiency", "Collection efficiency", "collections / amount_due * 100", "PERCENT", True, True),

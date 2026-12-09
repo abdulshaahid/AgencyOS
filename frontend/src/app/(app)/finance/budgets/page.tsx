@@ -44,7 +44,7 @@ function Budgets() {
       {q.isError ? <EmptyState title="Couldn't load budgets" description={errorMessage(q.error)} /> : !q.data ? <Skeleton className="h-64" /> : rows.length === 0 ? (
         <EmptyState icon={<ChartPieSliceIcon />} title={`No budget for FY ${fy}`} />
       ) : (
-        <Table hide={{ sm: [1] }}>
+        <Table hide={{ sm: [4] }}>
           <thead><tr><Th>Account</Th><Th>Department</Th><Th align="right">Annual</Th><Th align="right">Per month</Th><Th /></tr></thead>
           <tbody>
             {rows.map((b) => (

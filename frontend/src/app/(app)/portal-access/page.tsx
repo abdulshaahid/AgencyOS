@@ -47,7 +47,7 @@ function PortalAccess() {
         <FilterSelect label="Status" value={status} onChange={setStatus}><option value="">Any status</option><option value="INVITED">Invited</option><option value="ACTIVE">Active</option><option value="DISABLED">Switched off</option></FilterSelect>
       </ViewBar>
       {q.isError ? <EmptyState title="Couldn't load portal accounts" description={errorMessage(q.error)} /> : !q.data ? <Skeleton className="h-48" /> : rows.length === 0 ? <EmptyState icon={<UserCircleGearIcon />} title="No one has portal access yet" /> : (
-        <Table hide={{ sm: [1, 3] }}>
+        <Table hide={{ sm: [2, 4] }}>
           <thead><tr><Th>Person</Th><Th>Client</Th><Th>Status</Th><Th>Last sign-in</Th><Th /></tr></thead>
           <tbody>{rows.map((a) => {
             const expired = a.status === "INVITED" && a.invite_expires_at && new Date(a.invite_expires_at).getTime() < now;

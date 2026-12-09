@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { BankIcon, CaretDownIcon, CaretRightIcon, PlusIcon } from "@phosphor-icons/react";
 import { api, errorMessage } from "@/lib/api";
@@ -25,7 +26,7 @@ function Institutions() {
   const [search, setSearch] = useState("");
   const [partner, setPartner] = useState("");
   const [editing, setEditing] = useState<Institution | "new" | null>(null);
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useState<number | null>(Number(useSearchParams().get("open")) || null);
   const s = useDebounced(search);
   const q = useQuery({
     queryKey: ["institutions", s, partner],

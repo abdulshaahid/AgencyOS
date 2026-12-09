@@ -116,3 +116,16 @@ export function navFor(me: Me): { section: string; items: NavItem[] }[] {
     },
   ].filter((s) => s.items.length > 0);
 }
+
+/** Pages everyone can open, whatever modules or capabilities they have. */
+const OPEN = new Set(["/dashboard", "/approvals", "/notifications", "/settings", "/people"]);
+/** Pages reached through another module's nav item. */
+const VIA: Record<string, string> = { "/contracts": "/quotations" };
+
+/** Whether this person can open a page: a nav item they have owns it. Pages outside the nav are left to the page. */
+export function canOpen(me: Me, pathname: string): boolean {
+  const owner = itemForPath(pathname)?.href;
+  if (!owner || OPEN.has(owner)) return true;
+  const path = VIA[owner] ? pathname.replace(owner, VIA[owner]) : pathname;
+  return navFor(me).some((s) => s.items.some((i) => path === i.href || path.startsWith(i.href + "/")));
+}

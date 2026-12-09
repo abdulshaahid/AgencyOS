@@ -101,7 +101,7 @@ function Students({ academyId }: { academyId: number }) {
       </ViewBar>
       {!list.data ? <Skeleton className="h-80" /> : !rows.length ? <EmptyState icon={<GraduationCapIcon />} title="No students match" /> : (
         <>
-          <Table hide={{ sm: [1, 3, 4] }}>
+          <Table hide={{ sm: [3, 4, 5] }}>
             <thead><tr><Th>Student</Th><Th>Phone</Th><Th>Courses</Th><Th>Counsellor</Th><Th>Joined</Th></tr></thead>
             <tbody>
               {rows.map((s) => (
@@ -142,7 +142,7 @@ function Batches({ academyId }: { academyId: number }) {
         {hasPermission(me, "academy.edit", "business_unit") && <Button size="sm" variant="primary" className="ml-auto" onClick={() => setCreating(true)}><PlusIcon /> New batch</Button>}
       </ViewBar>
       {!list.data ? <Skeleton className="h-64" /> : !rows.length ? <EmptyState icon={<GraduationCapIcon />} title="No batches" /> : (
-        <Table hide={{ sm: [2, 3] }}>
+        <Table hide={{ sm: [3, 4] }}>
           <thead><tr><Th>Batch</Th><Th>Status</Th><Th>Trainer</Th><Th>Schedule</Th><Th>Seats</Th></tr></thead>
           <tbody>
             {rows.map((b) => (
@@ -173,7 +173,7 @@ function Courses({ academyId }: { academyId: number }) {
     <div>
       {canEdit && <div className="mb-3 flex justify-end"><Button size="sm" variant="primary" onClick={() => setEditing("new")}><PlusIcon /> New course</Button></div>}
       {!list.data ? <Skeleton className="h-64" /> : !rows.length ? <EmptyState icon={<GraduationCapIcon />} title="No courses yet" /> : (
-        <Table hide={{ sm: [1, 3] }}>
+        <Table hide={{ sm: [2, 4] }}>
           <thead><tr><Th>Course</Th><Th>Duration</Th>{seeFees && <Th align="right">Fee</Th>}<Th align="right">Batches</Th><Th align="right">Students</Th></tr></thead>
           <tbody>
             {rows.map((c) => (

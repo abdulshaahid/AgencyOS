@@ -7,6 +7,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
+
 from rest_framework.exceptions import ValidationError
 
 from apps.automation.engine import emit
@@ -15,6 +16,7 @@ from apps.core.models import SystemSetting
 from apps.core.numbering import financial_year, next_code
 from apps.core.services import log_activity
 from apps.documents import services as docs
+from apps.privacy.services import log_consent
 
 from . import matching
 from .models import (Application, Candidate, CandidateDocument, Employer, Interview, Offer, Placement,
@@ -82,6 +84,8 @@ def register(by, *, contact, lead=None, department, business_unit=None, owner=No
     if c.share_consent:
         c.share_consent_at = timezone.now()
     c.save()
+    if c.share_consent:
+        log_consent(contact, "PROFILE_SHARING", True, by=by, evidence=f"Given at registration ({c.code})")
     crm.ensure_relationship(contact, department, business_unit, ContactRelationship.Kind.CANDIDATE, owner)
     docs.apply_checklist(c, doc_model=CandidateDocument, owner_field="candidate", **_checklist_args(c))
     log_activity(by, "candidate.registered", c, label=f"{c.code} {contact.name}", track=c.track)
@@ -135,6 +139,7 @@ def check_eligibility(c: Candidate, by, *, eligible: bool, note: str = "") -> Ca
 def set_consent(c: Candidate, by, given: bool) -> Candidate:
     c.share_consent, c.share_consent_at, c.updated_by = given, timezone.now() if given else None, by
     c.save()
+    log_consent(c.contact, "PROFILE_SHARING", given, by=by, evidence=f"Changed on candidate {c.code}")
     log_activity(by, "candidate.consent", c, label=c.code, given=given)
     return c
 

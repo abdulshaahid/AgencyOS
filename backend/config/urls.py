@@ -28,6 +28,7 @@ from apps.portal import views as portal
 from apps.finance import views as finance
 from apps.hr import views as hr
 from apps.kpi import views as kpi
+from apps.privacy import views as privacy
 from apps.reports import views as reports
 from apps.rbac import views as rbac
 from apps.timesheets import views as timesheets
@@ -133,6 +134,9 @@ router.register("finance/payment-links", finance_pay.PaymentLinkViewSet, basenam
 router.register("analytics/jobs", reports.ReportJobViewSet, basename="report-job")
 router.register("kpi/definitions", kpi.KPIDefinitionViewSet, basename="kpi-definition")
 router.register("kpi/entries", kpi.KPIEntryViewSet, basename="kpi-entry")
+router.register("privacy/requests", privacy.DataRequestViewSet, basename="privacy-request")
+router.register("privacy/breaches", privacy.BreachViewSet, basename="privacy-breach")
+router.register("privacy/notices", privacy.NoticeViewSet, basename="privacy-notice")
 router.register("hr/shifts", hr.ShiftViewSet, basename="hr-shift")
 router.register("hr/employees", hr.EmployeeViewSet, basename="hr-employee")
 router.register("hr/salaries", hr.SalaryStructureViewSet, basename="hr-salary")
@@ -193,6 +197,11 @@ api = [
     path("pay/<str:token>", finance_pay.PublicPayView.as_view()),
     path("pay/<str:token>/test-payment", finance_pay.PublicTestPayView.as_view()),
     path("kpi/scorecard", kpi.ScorecardView.as_view()),
+    path("privacy/consents", privacy.ConsentView.as_view()),
+    path("privacy/retention", privacy.RetentionView.as_view()),
+    path("privacy/summary", privacy.SummaryView.as_view()),
+    path("privacy/people", privacy.PeopleLookupView.as_view()),
+    path("privacy/notice", privacy.PublicNoticeView.as_view()),
     path("analytics/reports", reports.ReportCatalogueView.as_view()),
     path("analytics/reports/<str:key>", reports.ReportRunView.as_view()),
     path("dashboards/company", reports.CompanyDashboardView.as_view()),

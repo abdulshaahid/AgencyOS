@@ -42,6 +42,8 @@ export interface User extends UserMini {
   role: Role | null;
   role_name: string;
   roles: RoleSummary[];
+  /** Only on a single person: what the viewer may open about them. */
+  viewer_can?: { time: boolean; leave: boolean };
   business_unit: (OrgUnitMini & { kind: string; department_id: number }) | null;
   team: OrgUnitMini | null;
   is_locked: boolean;
@@ -107,7 +109,9 @@ export type Capability =
   | "run_payroll"
   | "view_kpi"
   | "manage_kpi"
-  | "view_company_dashboard";
+  | "view_company_dashboard"
+  | "view_privacy"
+  | "manage_privacy";
 
 export interface Me extends User {
   capabilities: Record<Capability, boolean>;

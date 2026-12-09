@@ -36,7 +36,7 @@ function Interviews() {
       {q.isError ? <EmptyState title="Couldn't load interviews" description={errorMessage(q.error)} /> : !q.data ? <Skeleton className="h-64" /> : rows.length === 0 ? (
         <EmptyState icon={<CalendarIcon />} title={view === "upcoming" ? "Nothing scheduled" : "No interviews in the last 30 days"} />
       ) : (
-        <Table hide={{ sm: [2, 3] }}>
+        <Table hide={{ sm: [3, 4] }}>
           <thead><tr><Th>When</Th><Th>Candidate</Th><Th>Vacancy</Th><Th>Round</Th><Th>Status</Th></tr></thead>
           <tbody>
             {rows.map((i) => (

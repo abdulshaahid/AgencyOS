@@ -9,9 +9,12 @@ import { cn } from "@/lib/cn";
 import { CheckInPill } from "./check-in";
 import { CommandPalette } from "./command";
 import { Crumb, useCrumb } from "./crumb";
-import { itemForPath } from "./nav";
+import { canOpen, itemForPath } from "./nav";
 import { Sidebar } from "./sidebar";
 import { TaskPeek } from "@/features/tasks/task-peek";
+import { EmptyState } from "@/components/ui/misc";
+import { useMe } from "@/lib/session";
+import { LockSimpleIcon } from "@phosphor-icons/react";
 
 export { Crumb };
 
@@ -72,7 +75,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin">
           <Suspense>
-            <div className="mx-auto w-full max-w-[1400px] px-4 pt-6 pb-24 sm:px-12 sm:pt-12 xl:px-24 [@media(max-height:520px)]:pt-5 [@media(max-height:520px)]:pb-12">{children}</div>
+            <div className="mx-auto w-full max-w-[1400px] px-4 pt-6 pb-24 sm:px-12 sm:pt-12 xl:px-24 [@media(max-height:520px)]:pt-5 [@media(max-height:520px)]:pb-12"><Guard>{children}</Guard></div>
           </Suspense>
         </div>
       </main>
@@ -118,5 +121,17 @@ export function ShellSkeleton() {
         <div className="size-5 animate-spin rounded-full border-2 border-[var(--border-strong)] border-t-muted" />
       </div>
     </div>
+  );
+}
+
+/** A page outside this person's modules or access shows a plain explanation instead of failed requests. */
+function Guard({ children }: { children: React.ReactNode }) {
+  const me = useMe();
+  const pathname = usePathname();
+  if (canOpen(me, pathname)) return children;
+  return (
+    <EmptyState icon={<LockSimpleIcon />} title="Not available to you"
+      description="This page belongs to a module that isn't switched on for your department, or that your role can't open. Ask an administrator if you need it."
+      action={<Link href="/dashboard" className="text-[14px] text-primary hover:underline">Go to Home</Link>} />
   );
 }

@@ -58,7 +58,7 @@ export function Td({ children, className, align = "left", ...rest }: React.TdHTM
         "h-11 bg-background px-3 py-2 align-middle transition-colors duration-[20ms]",
         "[tr:first-child>&:first-child]:rounded-tl-lg [tr:first-child>&:last-child]:rounded-tr-lg [tr:last-child>&:first-child]:rounded-bl-lg [tr:last-child>&:last-child]:rounded-br-lg",
         rowLine,
-        align === "right" && "text-right tabular", align === "center" && "text-center",
+        align === "right" && "text-right tabular whitespace-nowrap", align === "center" && "text-center",
         className,
       )}
       {...rest}

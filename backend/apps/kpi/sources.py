@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 
 from django.apps import apps
 from django.db.models import F, Q
+from django.db.models.functions import Now
 
 
 @dataclass(frozen=True)
@@ -47,7 +48,7 @@ SOURCES: dict[str, Source] = {s.key: s for s in (
            filters={"kind": "Kind", "status": "Status", "outcome": "Outcome", "direction": "Direction"},
            numbers={"rating": "Rating (feedback)", "duration_minutes": "Duration (minutes)"},
            flags={"done": ("Done", Q(status="DONE")),
-                  "due_by_now": ("Due (not cancelled)", ~Q(status="CANCELLED"))}),
+                  "due_by_now": ("Due by now (not cancelled)", ~Q(status="CANCELLED") & Q(due_at__lte=Now()))}),
     Source("quotations", "Quotations & proposals", "sales.Quotation",
            {"sent_at": "Sent", "issue_date": "Issued", "decided_at": "Decided", "created_at": "Created"}, _org(),
            filters={"status": "Status"}, numbers={"total": "Total"},

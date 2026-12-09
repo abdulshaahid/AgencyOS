@@ -129,7 +129,7 @@ function Completion() {
             <StatCard label="Completion" value={r.completion === null ? "—" : `${r.completion}%`} tone={r.completion !== null && r.completion < 70 ? "warn" : "good"} hint="Completed ÷ due" />
           </div>
           {!r.people.length ? <EmptyState icon={<ListChecksIcon />} title="No follow-ups in this period" /> : (
-            <Table hide={{ sm: [1, 3, 4] }}>
+            <Table hide={{ sm: [3, 4] }}>
               <thead><tr><Th>Person</Th><Th align="right">Due</Th><Th align="right">Completed</Th><Th align="right">On time</Th><Th align="right">Overdue now</Th><Th>Completion</Th></tr></thead>
               <tbody>
                 {r.people.map((p) => (

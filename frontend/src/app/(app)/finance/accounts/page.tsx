@@ -48,7 +48,7 @@ function Accounts() {
             return (
               <section key={t}>
                 <h2 className="mb-2 text-[18px] font-semibold">{ACCOUNT_TYPE[t]}</h2>
-                <Table hide={{ sm: [2] }}>
+                <Table hide={{ sm: [3] }}>
                   <thead><tr><Th className="w-[90px]">Code</Th><Th>Account</Th><Th>Group</Th><Th align="right">Balance</Th></tr></thead>
                   <tbody>
                     {list.map((a) => (

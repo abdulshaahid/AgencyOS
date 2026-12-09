@@ -4,19 +4,22 @@ export function toDate(v: string | Date): Date {
   return typeof v === "string" ? (v.length === 10 ? parseISO(v + "T00:00:00") : parseISO(v)) : v;
 }
 
+/** Dates and times never break across lines: the spaces inside them are non-breaking. */
+const keep = (s: string) => s.replace(/ /g, "\u00a0");
+
 export function fmtDate(v?: string | null, pattern = "d MMM yyyy") {
-  return v ? format(toDate(v), pattern) : "—";
+  return v ? keep(format(toDate(v), pattern)) : "—";
 }
 
 export function fmtShortDate(v?: string | null) {
   if (!v) return "—";
   const d = toDate(v);
   const sameYear = d.getFullYear() === new Date().getFullYear();
-  return format(d, sameYear ? "d MMM" : "d MMM yy");
+  return keep(format(d, sameYear ? "d MMM" : "d MMM yy"));
 }
 
 export function fmtTime(v?: string | null) {
-  return v ? format(toDate(v), "h:mm a") : "—";
+  return v ? keep(format(toDate(v), "h:mm a")) : "—";
 }
 
 export function fmtRelative(v: string) {

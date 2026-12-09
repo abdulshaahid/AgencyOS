@@ -4,8 +4,8 @@ export function Section({ title, description, action, children }: {
 }) {
   return (
     <section>
-      <div className="mb-4 flex items-end justify-between gap-3 pb-3 shadow-[inset_0_-1px_0_var(--border)]">
-        <div className="min-w-0">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3 pb-3 shadow-[inset_0_-1px_0_var(--border)]">
+        <div className="min-w-0 flex-[1_1_16rem]">
           <h2 className="text-[16px] font-medium">{title}</h2>
           {description && <p className="mt-0.5 text-[13px] text-muted">{description}</p>}
         </div>

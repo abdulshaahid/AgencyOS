@@ -129,7 +129,7 @@ function Applications({ student, onChange }: { student: Student; onChange: () =>
       {q.data.results.map((a) => (
         <div key={a.id} className="rounded-lg px-4 py-3 shadow-[inset_0_0_0_1px_var(--border)]">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-[1_1_14rem]">
               <p className="truncate"><span className="font-medium">{a.institution.name}</span> <span className="text-[13px] text-muted">· {a.program.name} · {a.intake}</span></p>
               <p className="text-[12px] text-muted">
                 {[a.institution.city, a.institution.country].filter(Boolean).join(", ")}

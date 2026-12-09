@@ -46,7 +46,7 @@ export function PayslipSheet({ id, onClose }: { id: number | null; onClose: () =
           <h2 className="text-[24px] font-bold">{fmtDate(p.month, "MMMM yyyy")}</h2>
           <p className="mt-1 text-muted">{p.person.name} · {p.number}</p>
           <div className="mt-4"><a href={downloadUrl(`/payroll/payslips/${p.id}/pdf`)}><Button><DownloadSimpleIcon /> Download PDF</Button></a></div>
-          <div className="mt-5 grid grid-cols-2 gap-3 text-[14px]">
+          <div className="mt-5 grid gap-1 text-[14px]">
             <Prop label="Days in month">{p.days_in_month}</Prop><Prop label="Paid days">{Number(p.paid_days)}</Prop>
             <Prop label="Loss of pay">{Number(p.lop_days)} days</Prop><Prop label="Department">{p.department_name ?? "—"}</Prop>
           </div>

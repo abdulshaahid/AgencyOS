@@ -59,7 +59,7 @@ function Invoices() {
       {q.isError ? <EmptyState title="Couldn't load invoices" description={errorMessage(q.error)} /> : !q.data ? <Skeleton className="h-64" /> : rows.length === 0 ? (
         <EmptyState icon={<FileTextIcon />} title="No invoices here" description={canCreate ? "Create one, or raise it from a project payment or academy fee." : undefined} />
       ) : (
-        <Table hide={{ sm: [2, 3, 6] }}>
+        <Table hide={{ sm: [3, 4, 6, 7] }}>
           <thead><tr><Th>Number</Th><Th>Customer</Th><Th>Date</Th><Th>Due</Th><Th align="right">Total</Th><Th align="right">Balance</Th><Th>Department</Th><Th>Status</Th></tr></thead>
           <tbody>
             {rows.map((i) => (

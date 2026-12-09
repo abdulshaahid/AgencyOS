@@ -68,7 +68,7 @@ function Run() {
         <StatCard label="Net pay" value={formatINR(r.net)} /><StatCard label="Employer cost" value={formatINR(r.employer_cost)} hint="Gross plus employer PF and ESI" />
       </div>
       {(r.journal_number || r.paid_on) && (
-        <div className="mb-6 grid grid-cols-2 gap-3 text-[14px] sm:grid-cols-4">
+        <div className="mb-6 grid gap-x-6 gap-y-1 text-[14px] lg:grid-cols-2">
           <Prop label="Salary entry">{r.journal_number ?? "—"}</Prop><Prop label="Payment entry">{r.payment_journal_number ?? "—"}</Prop>
           <Prop label="Paid on">{r.paid_on ? fmtDate(r.paid_on) : "—"}</Prop><Prop label="Paid from">{r.pay_from_name ?? "—"}</Prop>
         </div>

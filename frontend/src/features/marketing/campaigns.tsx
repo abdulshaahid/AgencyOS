@@ -48,7 +48,7 @@ export function Campaigns() {
       {!list.data ? <Skeleton className="h-80" /> : !rows.length ? (
         <EmptyState icon={<MegaphoneIcon />} title="No campaigns" description="Campaigns tie leads to the spend that brought them in, so you can see cost per lead and acquisition cost." />
       ) : (
-        <Table hide={{ sm: [1, 2, 4, 6, 7], lg: [7] }}>
+        <Table hide={{ sm: [2, 3, 4, 6, 7], lg: [7] }}>
           <thead><tr><Th>Campaign</Th><Th>Channel</Th><Th>Dates</Th><Th align="right">Leads</Th><Th align="right">Won</Th><Th align="right">Spend</Th><Th align="right">Cost / lead</Th><Th align="right">CAC</Th></tr></thead>
           <tbody>
             {rows.map((c) => (

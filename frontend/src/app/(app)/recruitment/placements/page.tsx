@@ -69,7 +69,7 @@ function PlacementCard({ p, focused }: { p: Placement; focused: boolean }) {
   return (
     <div className={cn("rounded-lg px-4 py-3 shadow-[inset_0_0_0_1px_var(--border)]", focused && "shadow-[inset_0_0_0_2px_var(--color-primary)]")}>
       <div className="flex flex-wrap items-center gap-2">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-[1_1_14rem]">
           <p className="truncate"><Link href={`/recruitment/candidates/${p.candidate.id}`} className="font-medium hover:underline">{p.candidate.name}</Link> <span className="text-muted">joined {p.employer.name} as {p.vacancy.title}</span></p>
           <p className="text-[12px] text-muted">
             {fmtDate(p.joined_on)} · {p.salary_currency} {Number(p.salary).toLocaleString("en-IN")} / {p.salary_period === "MONTH" ? "month" : "year"}

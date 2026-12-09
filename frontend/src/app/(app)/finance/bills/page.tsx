@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PlusIcon, ReceiptIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
@@ -26,7 +27,8 @@ function Bills() {
   const qc = useQueryClient();
   const [status, setStatus] = useState("");
   const [creating, setCreating] = useState(false);
-  const [openId, setOpenId] = useState<number | null>(null);
+  const params = useSearchParams();
+  const [openId, setOpenId] = useState<number | null>(params.get("open") ? Number(params.get("open")) : null);
   const [paying, setPaying] = useState<Bill | null>(null);
   const [addingVendor, setAddingVendor] = useState(false);
   const canCreate = usePermission("finance.create");
@@ -53,7 +55,7 @@ function Bills() {
       {q.isError ? <EmptyState title="Couldn't load bills" description={errorMessage(q.error)} /> : !q.data ? <Skeleton className="h-64" /> : rows.length === 0 ? (
         <EmptyState icon={<ReceiptIcon />} title="No bills" />
       ) : (
-        <Table hide={{ sm: [2, 3, 5] }}>
+        <Table hide={{ sm: [3, 4, 5] }}>
           <thead><tr><Th>Number</Th><Th>Supplier</Th><Th>Date</Th><Th>Due</Th><Th align="right">Payable</Th><Th align="right">Balance</Th><Th>Status</Th></tr></thead>
           <tbody>
             {rows.map((r) => (
@@ -79,7 +81,7 @@ function Bills() {
               {b.status === "DRAFT" && canCreate && <Button variant="primary" loading={submit.isPending} onClick={() => submit.mutate(b.id)}>Submit for approval</Button>}
               {["APPROVED", "PARTIAL"].includes(b.status) && canCreate && <Button variant="primary" onClick={() => setPaying(b)}>Pay</Button>}
             </div>
-            <div className="mt-5 grid grid-cols-2 gap-3 text-[14px]">
+            <div className="mt-5 grid gap-1 text-[14px]">
               <Prop label="Bill date">{fmtDate(b.date)}</Prop><Prop label="Due">{b.due_date ? fmtDate(b.due_date) : "—"}</Prop>
               <Prop label="Department">{b.department?.name ?? "—"}</Prop><Prop label="Ledger entry">{b.journal?.number ?? "Not posted yet"}</Prop>
             </div>

@@ -154,7 +154,7 @@ function EnrolmentCard({ e, canEdit }: { e: Enrolment; canEdit: boolean }) {
       {fees && (e.payments?.length ?? 0) > 0 && (
         <>
           <h3 className="mt-5 mb-1 text-[13px] font-semibold text-muted">Payments</h3>
-          <Table hide={{ sm: [3] }}>
+          <Table hide={{ sm: [4] }}>
             <thead><tr><Th>Receipt</Th><Th>Date</Th><Th align="right">Amount</Th><Th>Mode</Th></tr></thead>
             <tbody>
               {e.payments!.map((p) => (

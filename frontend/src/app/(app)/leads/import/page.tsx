@@ -214,7 +214,7 @@ function CheckStep({ job, onBack }: { job: ImportJob; onBack: () => void }) {
         <StatCard label="Already exist" value={p.duplicates} tone={p.duplicates ? "warn" : "default"} hint={policy === "SKIP" ? "Will be skipped" : policy === "UPDATE" ? "Will update blanks" : "Will import anyway"} />
       </div>
       {p.invalid > 0 && <Callout tone="orange" icon={<WarningIcon />}>Rows with problems are left out. After the import you can download them as a CSV, fix them and import again.</Callout>}
-      <Table hide={{ sm: [2, 3] }}>
+      <Table hide={{ sm: [3, 4] }}>
         <thead><tr><Th>Row</Th><Th>Name</Th><Th>Phone</Th><Th>Email</Th><Th>Check</Th></tr></thead>
         <tbody>
           {p.rows.map((r) => (
@@ -291,7 +291,7 @@ function History({ onOpen }: { onOpen: (id: number) => void }) {
   return (
     <section className="mt-10">
       <h2 className="mb-2 text-[16px] font-semibold">Recent imports</h2>
-      <Table hide={{ sm: [2, 3] }}>
+      <Table hide={{ sm: [3, 4] }}>
         <thead><tr><Th>File</Th><Th>Status</Th><Th align="right">Created</Th><Th>By</Th><Th>When</Th></tr></thead>
         <tbody>
           {rows.map((j) => (

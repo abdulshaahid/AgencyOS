@@ -37,7 +37,7 @@ function Fees() {
       {q.isError ? <EmptyState title="Couldn't load fees" description={errorMessage(q.error)} /> : !q.data ? <Skeleton className="h-64" /> : rows.length === 0 ? (
         <EmptyState icon={<ReceiptIcon />} title="Nothing here" />
       ) : (
-        <Table hide={{ sm: [1, 4] }}>
+        <Table hide={{ sm: [2, 5] }}>
           <thead><tr><Th>Student</Th><Th>For</Th><Th align="right">Paid</Th><Th>Status</Th><Th>Last receipt</Th></tr></thead>
           <tbody>
             {rows.map((f) => {

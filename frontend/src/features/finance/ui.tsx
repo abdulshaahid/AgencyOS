@@ -13,7 +13,7 @@ import { Select } from "@/components/ui/input";
 const SECTIONS = [
   ["/finance", "Overview", "view"], ["/finance/invoices", "Invoices", "view"], ["/finance/receipts", "Receipts", "view"],
   ["/finance/bills", "Bills", "view"], ["/finance/payments", "Payments", "view"], ["/finance/journals", "Journals", "view"],
-  ["/finance/accounts", "Chart of accounts", "company"], ["/finance/reports", "Statements", "view"],
+  ["/finance/accounts", "Accounts", "company"], ["/finance/reports", "Statements", "view"],
   ["/finance/budgets", "Budgets", "view"], ["/finance/payment-links", "Payment links", "view"],
   ["/finance/commissions", "Commissions", "any"], ["/finance/periods", "Periods", "company"],
 ] as const;

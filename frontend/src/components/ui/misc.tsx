@@ -1,7 +1,7 @@
 "use client";
 
 import { CaretDownIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { Button } from "./button";
 import { Dialog } from "./dialog";
@@ -53,7 +53,7 @@ export function PageHeader({
           <h1 className="text-[32px] leading-[1.2] font-bold sm:text-[40px]">{title}</h1>
           {description && <p className="mt-1.5 text-[16px] text-muted">{description}</p>}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-1.5">{actions}</div>}
+        {actions && <div className="ml-auto flex flex-wrap items-center gap-1.5">{actions}</div>}
       </div>
       {children}
     </div>
@@ -76,8 +76,28 @@ export function Tabs({
   items: { value: string; label: React.ReactNode; count?: number }[];
   className?: string;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState({ left: false, right: false });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => setEdge({ left: el.scrollLeft > 2, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 2 });
+    // Bring the active tab into view when the bar is wider than the page.
+    const active = el.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (active && (active.offsetLeft + active.offsetWidth > el.clientWidth || active.offsetLeft < el.scrollLeft)) {
+      el.scrollLeft = active.offsetLeft - 24;
+    }
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => { el.removeEventListener("scroll", update); ro.disconnect(); };
+  }, [value, items.length]);
+  const fade = edge.left && edge.right ? "[mask-image:linear-gradient(to_right,transparent,black_28px,black_calc(100%-28px),transparent)]"
+    : edge.right ? "[mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)]"
+    : edge.left ? "[mask-image:linear-gradient(to_right,transparent,black_28px)]" : "";
   return (
-    <div className={cn("overflow-x-auto shadow-[inset_0_-1px_0_var(--border)] scrollbar-none", className)}>
+    <div ref={ref} className={cn("overflow-x-auto shadow-[inset_0_-1px_0_var(--border)] scrollbar-none", fade, className)}>
       <div role="tablist" className="flex gap-4">
         {items.map((it) => {
           const on = it.value === value;

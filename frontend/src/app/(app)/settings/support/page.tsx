@@ -29,7 +29,7 @@ export default function SupportSettingsPage() {
     <Section title="Support SLA policies" description="Response and resolution targets per priority. A ticket uses its maintenance or support contract's policy, otherwise its department's default, otherwise the organisation default."
       action={canEdit && <Button size="sm" variant="primary" onClick={() => setEditing("new")}><PlusIcon /> New policy</Button>}>
       {!list.data ? <Skeleton className="h-48" /> : (
-        <Table hide={{ sm: [1] }}>
+        <Table hide={{ sm: [2] }}>
           <thead><tr><Th>Policy</Th><Th>Applies to</Th>{PRIORITIES.map((p) => <Th key={p}>{TICKET_PRIORITY[p].code} {TICKET_PRIORITY[p].label}</Th>)}<Th /></tr></thead>
           <tbody>
             {list.data.map((p) => (

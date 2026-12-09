@@ -44,7 +44,7 @@ function Links() {
       {q.isError ? <EmptyState title="Couldn't load links" description={errorMessage(q.error)} /> : !q.data ? <Skeleton className="h-64" /> : rows.length === 0 ? (
         <EmptyState icon={<LinkSimpleIcon />} title="No links here" description="Create one from an invoice, or from a student's fee instalment." />
       ) : (
-        <Table hide={{ sm: [1, 3] }}>
+        <Table hide={{ sm: [4] }}>
           <thead><tr><Th>For</Th><Th>Customer</Th><Th align="right">Amount</Th><Th>When</Th><Th>Status</Th><Th /></tr></thead>
           <tbody>
             {rows.map((l) => (

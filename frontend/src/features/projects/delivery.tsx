@@ -187,7 +187,7 @@ export function DeliverablesView({ project }: { project: Project }) {
       {!q.data ? <Skeleton className="h-48" /> : !rows.length ? (
         <EmptyState icon={<PackageIcon />} title="No deliverables yet" description="Add what the client needs to approve for each milestone." />
       ) : (
-        <Table hide={{ sm: [1, 3, 4] }}>
+        <Table hide={{ sm: [2, 4, 5] }}>
           <thead><tr><Th>Deliverable</Th><Th>Milestone</Th><Th>Status</Th><Th>Due</Th><Th>Client decision</Th><Th /></tr></thead>
           <tbody>
             {rows.map((d) => (

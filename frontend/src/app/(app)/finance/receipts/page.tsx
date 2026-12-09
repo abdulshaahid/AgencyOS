@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PlusIcon, ReceiptIcon } from "@phosphor-icons/react";
@@ -24,6 +25,7 @@ export default function ReceiptsPage() {
 }
 
 function Receipts() {
+  const linked = Number(useSearchParams().get("open")) || null;
   const qc = useQueryClient();
   const [mode, setMode] = useState("");
   const [search, setSearch] = useState("");
@@ -53,11 +55,11 @@ function Receipts() {
       {q.isError ? <EmptyState title="Couldn't load receipts" description={errorMessage(q.error)} /> : !q.data ? <Skeleton className="h-64" /> : rows.length === 0 ? (
         <EmptyState icon={<ReceiptIcon />} title="No receipts" description="To settle an invoice, open it and record the receipt there." />
       ) : (
-        <Table hide={{ sm: [2, 4, 5] }}>
+        <Table hide={{ sm: [3, 5, 6] }}>
           <thead><tr><Th>Number</Th><Th>Received from</Th><Th>Date</Th><Th align="right">Amount</Th><Th>Mode</Th><Th>Settles</Th><Th /></tr></thead>
           <tbody>
             {rows.map((r) => (
-              <Tr key={r.id}>
+              <Tr key={r.id} className={linked === r.id ? "[&>td]:bg-primary-soft" : undefined}>
                 <Td className={r.is_cancelled ? "text-subtle line-through" : "font-medium"}>{r.number}</Td>
                 <Td className="max-w-[220px] truncate">{r.party_name}</Td>
                 <Td className="text-muted">{fmtDate(r.date, "d MMM yy")}</Td>

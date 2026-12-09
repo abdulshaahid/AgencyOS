@@ -414,8 +414,8 @@ class Command(BaseCommand):
         RecordShare.objects.create(content_type=ContentType.objects.get_for_model(Project), object_id=shared.pk,
                                    user=users["kiran"], access=RecordShare.Access.READ, shared_by=users["sara"],
                                    reason="Tracking pixels for the campaign app")
-        CustomFieldDefinition.objects.create(entity="clients.client", key="gstin", label="Client GSTIN",
-                                             help_text="15-character GST number", position=1)
+        CustomFieldDefinition.objects.create(entity="clients.client", key="industry", label="Industry",
+                                             help_text="Sector the client works in", position=1)
         CustomFieldDefinition.objects.create(entity="clients.client", key="tier", label="Account tier",
                                              type=CustomFieldDefinition.Type.SELECT, options=["Gold", "Silver", "Bronze"],
                                              position=2)

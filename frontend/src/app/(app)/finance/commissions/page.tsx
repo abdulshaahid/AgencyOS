@@ -93,7 +93,7 @@ function Commissions({ finance }: { finance: boolean }) {
       {q.isError ? <EmptyState title="Couldn't load commissions" description={errorMessage(q.error)} /> : !q.data ? <Skeleton className="h-64" /> : rows.length === 0 ? (
         <EmptyState icon={<HandshakeIcon />} title="No commissions yet" description={finance ? "Calculate them for a period once collections are in." : "They appear here once finance calculates the period's collections."} />
       ) : (
-        <Table hide={{ sm: [2, 4, 5] }}>
+        <Table hide={{ sm: [3, 4, 5, 6] }}>
           <thead><tr>{approver && <Th className="w-8" />}<Th>Earner</Th><Th>On</Th><Th>Date</Th><Th align="right">Collected</Th><Th align="right">Rate</Th><Th align="right">Commission</Th><Th>Status</Th>{approver && <Th />}</tr></thead>
           <tbody>
             {rows.map((c) => (
@@ -178,7 +178,7 @@ function Plans() {
       {q.isError ? <EmptyState title="Couldn't load plans" description={errorMessage(q.error)} /> : !q.data ? <Skeleton className="h-48" /> : rows.length === 0 ? (
         <EmptyState title="No plans yet" description="Without a plan, no salesperson commission is earned." />
       ) : (
-        <Table hide={{ sm: [1, 4] }}>
+        <Table hide={{ sm: [3, 5] }}>
           <thead><tr><Th>Plan</Th><Th>Applies to</Th><Th>On</Th><Th align="right">Rate</Th><Th>From</Th><Th /></tr></thead>
           <tbody>
             {rows.map((p) => (
@@ -257,7 +257,7 @@ function Partners() {
       {partners.isError ? <EmptyState title="Couldn't load partners" description={errorMessage(partners.error)} /> : !partners.data ? <Skeleton className="h-48" /> : rows.length === 0 ? (
         <EmptyState icon={<HandshakeIcon />} title="No partners yet" />
       ) : (
-        <Table hide={{ sm: [1, 4] }}>
+        <Table hide={{ sm: [2, 5] }}>
           <thead><tr><Th>Partner</Th><Th>Kind</Th><Th align="right">Referral fee</Th><Th align="right">Referrals</Th><Th>Owner</Th><Th /></tr></thead>
           <tbody>
             {rows.map((p) => (

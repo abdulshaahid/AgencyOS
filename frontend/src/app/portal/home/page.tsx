@@ -82,7 +82,7 @@ function Invoices() {
   if (!q.data) return <Skeleton className="h-40" />;
   if (!q.data.results.length) return <EmptyState title="No invoices" />;
   return (
-    <Table hide={{ sm: [1, 2] }}>
+    <Table hide={{ sm: [2, 4] }}>
       <thead><tr><Th>Invoice</Th><Th>Date</Th><Th>Due</Th><Th align="right">Total</Th><Th align="right">Balance</Th><Th>Status</Th><Th /></tr></thead>
       <tbody>{q.data.results.map((i) => (
         <Tr key={i.id}>

@@ -93,6 +93,30 @@ class EngineTests(KPIFixture):
         s, e = self.month()
         self.assertEqual(engine.value(KPIDefinition.objects.get(key="lead_conversion_rate"), s, e, None), D("50.00"))
 
+    def test_rates_compare_the_same_group_and_stay_within_100(self):
+        from datetime import timedelta
+
+        from apps.crm.models import Activity
+
+        # Won this month but created long ago: counted as converted, not in this month's conversion rate.
+        old = self.mklead("Old", Contact.objects.create(name="Old", department=self.fad), status="WON",
+                          converted_at=timezone.now())
+        Lead.all_objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=120))
+        self.mklead("New", Contact.objects.create(name="New", department=self.fad), status="QUALIFIED")
+        s, e = self.month()
+        rate = engine.value(KPIDefinition.objects.get(key="lead_conversion_rate"), s, e, None)
+        self.assertEqual(rate, D("0.00"))
+        # Follow-ups: any scheduled activity; only those already due count, and completion is of those.
+        now = timezone.now()
+        lead = self.mklead("F", Contact.objects.create(name="F", department=self.fad))
+        mk = lambda **kw: Activity.objects.create(lead=lead, department=lead.department, owner=self.exec1, subject="x", **kw)
+        mk(kind="CALL", status="DONE", due_at=now - timedelta(minutes=5), completed_at=now)
+        mk(kind="WHATSAPP", status="PLANNED", due_at=now - timedelta(minutes=1))
+        mk(kind="CALL", status="PLANNED", due_at=now + timedelta(days=40))  # not due yet
+        if s <= (now - timedelta(minutes=5)).date():
+            v = engine.value(KPIDefinition.objects.get(key="follow_up_completion"), s, e, None)
+            self.assertEqual(v, D("50.00"))
+
 
 class ApiTests(KPIFixture):
     def test_scorecard_levels_follow_kpi_scope(self):

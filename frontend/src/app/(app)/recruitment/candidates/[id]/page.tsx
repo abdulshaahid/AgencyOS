@@ -156,7 +156,7 @@ function Matches({ candidate, onShortlisted }: { candidate: Candidate; onShortli
   if (q.data.length === 0) return <EmptyState title="No open vacancies to match" description="Vacancies already applied to are left out." />;
   return (
     <>
-      <Table hide={{ sm: [2] }}>
+      <Table hide={{ sm: [3] }}>
         <thead><tr><Th>Vacancy</Th><Th>Match</Th><Th>Misses</Th><Th /></tr></thead>
         <tbody>
           {q.data.map((m) => (

@@ -58,7 +58,7 @@ export default function SeparationsPage() {
         </FilterSelect>
       </ViewBar>
       {q.isError ? <EmptyState title="Couldn't load separations" description={errorMessage(q.error)} /> : !q.data ? <Skeleton className="h-40" /> : rows.length === 0 ? <EmptyState icon={<DoorOpenIcon />} title="No separations" /> : (
-        <Table hide={{ sm: [1, 2] }}>
+        <Table hide={{ sm: [2, 3] }}>
           <thead><tr><Th>Person</Th><Th>Kind</Th><Th>Notice given</Th><Th>Last day</Th><Th>Status</Th></tr></thead>
           <tbody>{rows.map((x) => (
             <Tr key={x.id} onClick={() => setOpenId(x.id)}>
@@ -80,7 +80,7 @@ export default function SeparationsPage() {
               {s.can_manage && s.status === "ACCEPTED" && <Button variant="primary" disabled={pending > 0} onClick={() => setCompleting(true)}>Complete exit{pending > 0 && ` (${pending} to clear)`}</Button>}
               {["REQUESTED", "ACCEPTED"].includes(s.status) && (s.person.id === me.id || s.can_manage) && <Button variant="ghost" onClick={() => setWithdrawing(true)}>Withdraw</Button>}
             </div>
-            <div className="mt-5 grid grid-cols-2 gap-3 text-[14px]">
+            <div className="mt-5 grid gap-1 text-[14px]">
               <Prop label="Notice given">{fmtDate(s.notice_date)}</Prop><Prop label="Last working day">{s.last_working_day ? fmtDate(s.last_working_day) : "—"}</Prop>
               <Prop label="Accepted by">{s.accepted_by ? `${s.accepted_by}, ${fmtDate(s.accepted_at)}` : "—"}</Prop><Prop label="Completed">{s.completed_at ? fmtDate(s.completed_at) : "—"}</Prop>
               {s.reason && <Prop label="Reason" className="col-span-2">{s.reason}</Prop>}

@@ -37,7 +37,7 @@ function Shifts() {
         <HrTabs />
       </PageHeader>
       {q.isError ? <EmptyState title="Couldn't load shifts" description={errorMessage(q.error)} /> : !q.data ? <Skeleton className="h-40" /> : rows.length === 0 ? <EmptyState icon={<ClockIcon />} title="No shifts yet" /> : (
-        <Table hide={{ sm: [2] }}>
+        <Table hide={{ sm: [3] }}>
           <thead><tr><Th>Shift</Th><Th>Hours</Th><Th>Grace</Th><Th>Weekly offs</Th>{canEdit && <Th />}</tr></thead>
           <tbody>{rows.map((s) => (
             <Tr key={s.id} onClick={canEdit ? () => setEditing(s) : undefined}>

@@ -105,7 +105,7 @@ function Schedule({ project }: { project: Project }) {
     <Section title="Payment schedule" description="Advance, milestone and final payments, excluding GST. A milestone payment falls due when its milestone is completed."
       action={canPlan && <Button size="sm" variant="primary" onClick={() => setAdding(true)}><PlusIcon /> Payment</Button>}>
       {!q.data ? <Skeleton className="h-32" /> : !rows.length ? <EmptyState icon={<WalletIcon />} title="No payment schedule" description="Accepted quotations bring their plan with them; you can also add payments here." /> : (
-        <Table hide={{ sm: [1, 3] }}>
+        <Table hide={{ sm: [2, 5] }}>
           <thead><tr><Th>Payment</Th><Th>Due</Th><Th>Status</Th><Th align="right">Amount</Th><Th align="right">Received</Th><Th /></tr></thead>
           <tbody>
             {rows.map((p) => (
@@ -202,7 +202,7 @@ function Expenses({ project }: { project: Project }) {
     <Section title="Expenses" description="Software, hosting, devices and other costs charged to this project. Claims go to your manager for approval."
       action={<Button size="sm" onClick={() => setClaiming(true)}><PlusIcon /> Claim expense</Button>}>
       {!q.data ? <Skeleton className="h-24" /> : !rows.length ? <p className="text-[14px] text-subtle">No expenses yet.</p> : (
-        <Table hide={{ sm: [1, 3] }}>
+        <Table hide={{ sm: [2, 4] }}>
           <thead><tr><Th>Expense</Th><Th>Category</Th><Th>Status</Th><Th>Claimed by</Th><Th align="right">Amount</Th></tr></thead>
           <tbody>
             {rows.map((x) => (

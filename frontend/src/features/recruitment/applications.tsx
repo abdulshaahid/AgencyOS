@@ -40,7 +40,7 @@ export function ApplicationCard({ app, side, currency = "INR", onChange }: { app
   return (
     <div className="rounded-lg px-4 py-3 shadow-[inset_0_0_0_1px_var(--border)]">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-[1_1_14rem]">
           <p className="truncate">{title} <span className="text-[13px] text-muted">· {sub}</span></p>
           <p className="text-[12px] text-muted">
             {app.match_score}% match{app.override_reason && <> · put forward: {app.override_reason}</>}

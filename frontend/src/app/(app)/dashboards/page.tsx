@@ -70,7 +70,7 @@ function BoardView({ board }: { board: "ceo" | "coo" }) {
 }
 
 const WIDE = new Set(["revenue", "position", "projects", "department_activity", "productivity", "attendance"]);
-const rs = (v: unknown) => formatINR(String(v ?? 0));
+const rs = (v: unknown) => formatINR(String(v ?? 0), { decimals: 0 });
 const pct = (v: unknown) => (v === null || v === undefined ? "—" : `${v}%`);
 
 function Stats({ children }: { children: React.ReactNode }) {
@@ -78,9 +78,9 @@ function Stats({ children }: { children: React.ReactNode }) {
 }
 function Mini({ label, value, hint, tone }: { label: string; value: React.ReactNode; hint?: React.ReactNode; tone?: "danger" | "good" }) {
   return (
-    <div className="rounded-lg bg-hover px-3 py-2">
-      <div className="text-[12px] text-muted">{label}</div>
-      <div className={`mt-0.5 text-[18px] font-semibold tabular ${tone === "danger" ? "text-danger-fg" : ""}`}>{value}</div>
+    <div className="min-w-0 rounded-lg bg-hover px-3 py-2">
+      <div className="truncate text-[12px] text-muted">{label}</div>
+      <div className={`mt-0.5 text-[16px] font-semibold whitespace-nowrap tabular sm:text-[18px] ${tone === "danger" ? "text-danger-fg" : ""}`}>{value}</div>
       {hint && <div className="text-[11px] text-subtle">{hint}</div>}
     </div>
   );

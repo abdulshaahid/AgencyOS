@@ -28,9 +28,9 @@
   --warning: rgb(217, 115, 13);
   --sidebar: rgb(247, 247, 245);
   --sidebar-hover: rgba(55, 53, 47, 0.06);
-  --callout: rgb(241, 241, 239);
-  --card: rgb(248, 248, 247);              /* soft panel fill */
-  --card-hover: rgb(243, 243, 241);
+  --callout: rgb(239, 239, 237);
+  --card: rgb(246, 246, 244);              /* soft panel fill */
+  --card-hover: rgb(241, 241, 239);
   --input: rgba(242, 241, 238, 0.6);
   --overlay: rgba(15, 15, 15, 0.6);
 
@@ -56,8 +56,8 @@
 }
 
 .dark {
-  --background: rgb(25, 25, 25);
-  --surface: rgb(25, 25, 25);
+  --background: rgb(22, 22, 22);
+  --surface: rgb(22, 22, 22);
   --surface-2: rgba(255, 255, 255, 0.03);
   --surface-3: rgba(255, 255, 255, 0.07);
   --elevated: rgb(37, 37, 37);
@@ -156,6 +156,23 @@
   --animate-slide-left: drawer-in 220ms var(--ease-out);
   --animate-slide-up: fade 160ms ease-out both;
   --animate-dialog: dialog-in 160ms ease-out;
+  --animate-rise: rise 520ms var(--ease-out) both;
+  --animate-grow-x: grow-x 900ms var(--ease-out) both;
+  --animate-reveal: reveal 1100ms var(--ease-out) both;
+}
+
+/* Dashboard entrance: blocks rise in, bars grow, sparklines draw. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
 }
 
 /* Motion: short and quiet ---------------------------------------------------- */

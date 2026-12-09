@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { fmtDate, fmtMinutes, formatINR } from "@/lib/format";
 import { EMPLOYMENT_TYPE, roleTone } from "@/lib/meta";
-import { hasPermission, useMe } from "@/lib/session";
+import { useMe } from "@/lib/session";
 import type { LeaveBalance, Paginated, Task, TimeEntry, User } from "@/lib/types";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -34,11 +34,10 @@ export default function PersonPage() {
   const user = useQuery({ queryKey: ["user", uid], queryFn: () => api.get<User>(`/users/${uid}`) });
   const reports = useQuery({ queryKey: ["users", "reports", uid], queryFn: () => api.get<Paginated<User>>("/users", { manager: uid, page_size: 100 }) });
   const isSelf = uid === me.id;
-  const canSeeWork = isSelf || me.is_people_manager || hasPermission(me, "timesheets.view", "team"); // the API scopes the rest
-  const [tab, setTab] = useState("profile");
+    const [tab, setTab] = useState("profile");
   const tasks = useQuery({ queryKey: ["tasks", "person", uid], queryFn: () => api.get<Paginated<Task>>("/tasks", { assignee: uid, open: 1, page_size: 50 }), enabled: me.capabilities.view_projects });
-  const time = useQuery({ queryKey: ["timesheet", "person", uid], queryFn: () => api.get<Paginated<TimeEntry>>("/time-entries", { user: isSelf ? "me" : uid, page_size: 8 }), enabled: canSeeWork, retry: false });
-  const balance = useQuery({ queryKey: ["leave", "balance", uid], queryFn: () => api.get<LeaveBalance[]>("/leave/balance", isSelf ? undefined : { user: uid }), enabled: canSeeWork, retry: false });
+  const time = useQuery({ queryKey: ["timesheet", "person", uid], queryFn: () => api.get<Paginated<TimeEntry>>("/time-entries", { user: isSelf ? "me" : uid, page_size: 8 }), enabled: !!user.data?.viewer_can?.time, retry: false });
+  const balance = useQuery({ queryKey: ["leave", "balance", uid], queryFn: () => api.get<LeaveBalance[]>("/leave/balance", isSelf ? undefined : { user: uid }), enabled: !!user.data?.viewer_can?.leave, retry: false });
   const toggle = useMutation({
     mutationFn: () => api.patch(`/users/${uid}`, { is_active: !user.data!.is_active }),
     onSuccess: () => { toast.success(user.data!.is_active ? "Account deactivated" : "Account reactivated"); setToggling(false); qc.invalidateQueries({ queryKey: ["user", uid] }); qc.invalidateQueries({ queryKey: ["users"] }); },

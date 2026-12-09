@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { HandCoinsIcon, PlusIcon } from "@phosphor-icons/react";
 import { api, errorMessage } from "@/lib/api";
@@ -21,6 +22,7 @@ export default function PaymentsPage() {
 }
 
 function Payments() {
+  const linked = Number(useSearchParams().get("open")) || null;
   const [kind, setKind] = useState("");
   const [creating, setCreating] = useState(false);
   const canCreate = usePermission("finance.create");
@@ -40,13 +42,13 @@ function Payments() {
       {q.isError ? <EmptyState title="Couldn't load payments" description={errorMessage(q.error)} /> : !q.data ? <Skeleton className="h-64" /> : rows.length === 0 ? (
         <EmptyState icon={<HandCoinsIcon />} title="No payments" description="To pay a supplier, open the approved bill and choose Pay." />
       ) : (
-        <Table hide={{ sm: [2, 4, 5] }}>
+        <Table hide={{ sm: [3, 5, 6] }}>
           <thead><tr><Th>Number</Th><Th>Paid to</Th><Th>Date</Th><Th align="right">Amount</Th><Th>From</Th><Th>For</Th><Th>Status</Th></tr></thead>
           <tbody>
             {rows.map((p) => {
               const st = PAYMENT_STATUS[p.status as keyof typeof PAYMENT_STATUS];
               return (
-                <Tr key={p.id}>
+                <Tr key={p.id} className={linked === p.id ? "[&>td]:bg-primary-soft" : undefined}>
                   <Td className="font-medium">{p.number}<div className="text-[12px] text-subtle">{PAYMENT_KIND[p.kind] ?? p.kind}</div></Td>
                   <Td className="max-w-[200px] truncate">{p.payee}</Td>
                   <Td className="text-muted">{fmtDate(p.date, "d MMM yy")}</Td>

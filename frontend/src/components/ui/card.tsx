@@ -65,14 +65,14 @@ export function StatCard({
   tone?: "default" | "danger" | "warn" | "good"; href?: string; hue?: Hue;
 }) {
   const body = (
-    <Card className={cn("flex h-full flex-col p-4", href && "transition-colors duration-150 hover:bg-card-hover")}>
+    <Card className={cn("flex h-full flex-col p-4 [container-type:inline-size]", href && "transition-colors duration-150 hover:bg-card-hover")}>
       <div className="flex items-start justify-between gap-2">
         <span className="pt-1 text-[13px] font-medium text-muted">{label}</span>
         {icon && <IconBadge hue={hue ?? toneHue[tone]} className="max-[400px]:hidden">{icon}</IconBadge>}
       </div>
       <div
         className={cn(
-          "mt-2 text-[28px] leading-none font-semibold tracking-[-0.01em] tabular",
+          "mt-2 text-[clamp(17px,10.5cqi,28px)] leading-none font-semibold tracking-[-0.01em] whitespace-nowrap tabular",
           tone === "danger" && "text-danger-fg", tone === "warn" && "text-warning",
         )}
       >

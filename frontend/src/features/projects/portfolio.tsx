@@ -32,7 +32,7 @@ export function PortfolioView({ all }: { all: boolean }) {
           <Figure label="Margin" value={<Money value={s.finance!.margin} />} hint={<>{s.finance!.margin_pct != null && `${s.finance!.margin_pct}% · `}<Money value={s.finance!.overdue} /> overdue</>} tone={Number(s.finance!.margin) < 0 ? "danger" : undefined} />
         ) : <Figure label="Projects" value={s.projects} />}
       </Figures>
-      <Table hide={{ sm: [1, 3, 4, 6, 7], md: [6, 7] }}>
+      <Table hide={{ sm: [2, 4, 5, 6, 7], md: [6, 7] }}>
         <thead><tr><Th>Project</Th><Th>Manager</Th><Th>Health</Th><Th>Milestones</Th><Th>Quality</Th>{money && <><Th align="right">Revenue</Th><Th align="right">Margin</Th><Th align="right">To collect</Th></>}</tr></thead>
         <tbody>
           {results.map((r) => (

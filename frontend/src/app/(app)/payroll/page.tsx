@@ -74,7 +74,7 @@ function Runs() {
       {q.isError ? <EmptyState title="Couldn't load payroll" description={errorMessage(q.error)} /> : !q.data ? <Skeleton className="h-48" /> : rows.length === 0 ? (
         <EmptyState icon={<CoinsIcon />} title={`No payroll runs in ${year}`} />
       ) : (
-        <Table hide={{ sm: [1, 3, 4] }}>
+        <Table hide={{ sm: [2, 4, 5] }}>
           <thead><tr><Th>Month</Th><Th align="right">People</Th><Th align="right">Gross</Th><Th align="right">Deductions</Th><Th align="right">Employer cost</Th><Th align="right">Net pay</Th><Th>Status</Th></tr></thead>
           <tbody>{rows.map((r) => (
             <Tr key={r.id} onClick={() => router.push(`/payroll/${r.id}`)}>

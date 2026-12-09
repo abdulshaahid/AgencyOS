@@ -129,8 +129,10 @@ function ScorecardView() {
                   </div>
                   <div className="mt-2 flex items-baseline gap-2">
                     <span className="text-[28px] leading-none font-bold tabular">{kpiValue(r.value, r.unit)}</span>
-                    {(up || down) && <span className={cn("flex items-center text-[13px]", good ? "text-success" : "text-danger-fg")}>{up ? <ArrowUpIcon className="size-3.5" /> : <ArrowDownIcon className="size-3.5" />}{kpiValue(r.previous, r.unit)}</span>}
-                    {!up && !down && r.previous !== null && <span className="text-[13px] text-subtle">same as last</span>}
+                    {(up || down) && <span className={cn("flex items-center", good ? "text-success" : "text-danger-fg")} aria-label={up ? "up" : "down"}>{up ? <ArrowUpIcon className="size-4" /> : <ArrowDownIcon className="size-4" />}</span>}
+                  </div>
+                  <div className="mt-1 text-[12px] text-subtle">
+                    {r.previous === null ? "No figure last period" : `${sc.period === "QUARTER" ? "Last quarter" : "Last month"} ${kpiValue(r.previous, r.unit)}`}
                   </div>
                   {r.target !== null ? (
                     <div className="mt-3">
@@ -176,7 +178,7 @@ function Definitions() {
         </div>
       </ViewBar>
       {q.isError ? <EmptyState title="Couldn't load KPIs" description={errorMessage(q.error)} /> : !q.data ? <Skeleton className="h-64" /> : rows.length === 0 ? <EmptyState icon={<GaugeIcon />} title="No KPIs" /> : (
-        <Table hide={{ sm: [1, 2, 3] }}>
+        <Table hide={{ sm: [2, 3, 4] }}>
           <thead><tr><Th>KPI</Th><Th>Owner</Th><Th>Kind</Th><Th>Unit</Th><Th>Status</Th><Th /></tr></thead>
           <tbody>{rows.map((k) => (
             <Tr key={k.id} onClick={() => setEditing(k)}>
@@ -289,7 +291,7 @@ function Entries() {
     <div>
       <div className="mb-3 flex justify-end"><Button size="sm" variant="primary" onClick={() => setAdding(true)}><PlusIcon /> Enter a value</Button></div>
       {q.isError ? <EmptyState title="Couldn't load values" description={errorMessage(q.error)} /> : !q.data ? <Skeleton className="h-40" /> : rows.length === 0 ? <EmptyState title="No manual values yet" description="Manual KPIs (e.g. client satisfaction) are entered here each period." /> : (
-        <Table hide={{ sm: [2, 4] }}>
+        <Table hide={{ sm: [3, 5] }}>
           <thead><tr><Th>KPI</Th><Th>Period</Th><Th>Level</Th><Th align="right">Value</Th><Th>Note</Th><Th /></tr></thead>
           <tbody>{rows.map((e) => (
             <Tr key={e.id}>

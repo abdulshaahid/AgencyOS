@@ -352,6 +352,20 @@ class UserViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Creat
             return UserWriteSerializer
         return UserSerializer
 
+    def retrieve(self, request, *args, **kwargs):
+        """Adds what the viewer may open about this person, so the page asks only for what it can show."""
+        from apps.attendance.views import attendance_scope_ids
+        from apps.timesheets.views import viewable_user_ids
+
+        resp = super().retrieve(request, *args, **kwargs)
+        pk, me = resp.data["id"], request.user.pk
+        time_ids, leave_ids = viewable_user_ids(request.user), attendance_scope_ids(request.user, "leave.view")
+        resp.data["viewer_can"] = {
+            "time": pk == me or time_ids is None or pk in time_ids,
+            "leave": pk == me or leave_ids is None or pk in leave_ids,
+        }
+        return resp
+
     def _guard_edit(self, target):
         if not self.access.can("edit", target):
             raise PermissionDenied("You don't have permission to change this person's account.")

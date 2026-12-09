@@ -50,7 +50,7 @@ export default function ReviewsPage() {
       {q.isError ? <EmptyState title="Couldn't load reviews" description={errorMessage(q.error)} /> : !q.data ? <Skeleton className="h-48" /> : rows.length === 0 ? (
         <EmptyState icon={<StarIcon />} title="No reviews" />
       ) : (
-        <Table hide={{ sm: [1, 3] }}>
+        <Table hide={{ sm: [2, 4] }}>
           <thead><tr><Th>Person</Th><Th>Period</Th><Th>Rating</Th><Th>Reviewer</Th><Th>Status</Th></tr></thead>
           <tbody>{rows.map((x) => (
             <Tr key={x.id} onClick={() => setOpenId(x.id)}>
@@ -75,7 +75,7 @@ export default function ReviewsPage() {
               </>}
               {r.person.id === me.id && r.status === "SHARED" && <Button variant="primary" onClick={() => setAcking(true)}>Acknowledge</Button>}
             </div>
-            <div className="mt-5 grid grid-cols-2 gap-3 text-[14px]">
+            <div className="mt-5 grid gap-1 text-[14px]">
               <Prop label="Rating">{r.rating} · {RATING[r.rating]}</Prop><Prop label="Reviewer">{r.reviewer?.name ?? "—"}</Prop>
               <Prop label="Shared">{r.shared_at ? fmtDate(r.shared_at) : "Not yet"}</Prop><Prop label="Acknowledged">{r.acknowledged_at ? fmtDate(r.acknowledged_at) : "Not yet"}</Prop>
             </div>

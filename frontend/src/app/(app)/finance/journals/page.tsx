@@ -63,7 +63,7 @@ function Journals() {
       {q.isError ? <EmptyState title="Couldn't load journals" description={errorMessage(q.error)} /> : !q.data ? <Skeleton className="h-64" /> : rows.length === 0 ? (
         <EmptyState icon={<BookOpenTextIcon />} title="No entries" />
       ) : (
-        <Table hide={{ sm: [1, 4] }}>
+        <Table hide={{ sm: [2, 5] }}>
           <thead><tr><Th>Number</Th><Th>Date</Th><Th>Narration</Th><Th align="right">Amount</Th><Th>Department</Th><Th>Status</Th></tr></thead>
           <tbody>
             {rows.map((r) => (
@@ -89,7 +89,7 @@ function Journals() {
               {j.status === "POSTED" && !j.reversed_by && !j.reverses && canApprove && <Button variant="danger" onClick={() => setReversing(true)}>Reverse</Button>}
               {j.source_link && <Link href={j.source_link}><Button>Open {j.source_label || "source"}</Button></Link>}
             </div>
-            <div className="mt-5 grid grid-cols-2 gap-3 text-[14px]">
+            <div className="mt-5 grid gap-1 text-[14px]">
               <Prop label="Date">{fmtDate(j.date)}</Prop><Prop label="Type">{ENTRY_KIND[j.kind] ?? j.kind}</Prop>
               <Prop label="Department">{j.department?.name ?? "—"}{j.business_unit && ` · ${j.business_unit.name}`}</Prop>
               <Prop label="Posted">{j.posted_at ? `${fmtRelative(j.posted_at)} by ${j.posted_by?.full_name ?? "the system"}` : "Not yet"}</Prop>

@@ -61,7 +61,7 @@ function Mine() {
     <div className="flex flex-col gap-8">
       <Callout icon={<CalendarCheckIcon />}>
        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-[1_1_14rem]">
           <p className="text-[12px] text-muted">{format(new Date(), "EEEE, d MMMM")}</p>
           {!today.data ? <Skeleton className="mt-1 h-6 w-40" /> : today.data.on_leave ? (
             <p className="font-semibold">You&apos;re on leave today</p>

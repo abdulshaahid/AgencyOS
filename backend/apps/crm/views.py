@@ -20,6 +20,7 @@ from apps.core.flags import feature_required
 from apps.core.models import ActivityLog
 from apps.core.services import diff_instance, log_activity, snapshot
 from apps.orgs.models import BusinessUnit, Department
+from apps.privacy.services import log_consent
 from apps.rbac.drf import check_version, read_any_write, requires
 from apps.rbac.engine import access_for
 from apps.rbac.registry import ALL, BUSINESS_UNIT, DEPARTMENT
@@ -786,6 +787,8 @@ class ContactViewSet(viewsets.ModelViewSet):
                                consent_at=timezone.now() if d.get("marketing_consent") else None)
                 services.ensure_relationship(obj, dept, d.get("business_unit"),
                                              request.data.get("kind") or ContactRelationship.Kind.PROSPECT, user)
+                if obj.marketing_consent:
+                    log_consent(obj, "MARKETING", True, by=user, evidence="Recorded when the contact was added")
                 log_activity(user, "contact.created", obj, label=obj.name)
                 code = 201
         obj = self.get_queryset().get(pk=obj.pk)
@@ -805,9 +808,13 @@ class ContactViewSet(viewsets.ModelViewSet):
             extra["phone_normalized"] = normalize.phone(d["phone"])
         if "email" in d:
             extra["email_normalized"] = normalize.email(d["email"])
-        if d.get("marketing_consent") and not c.marketing_consent:
+        consent_changed = "marketing_consent" in d and bool(d["marketing_consent"]) != c.marketing_consent
+        if consent_changed:
             extra["consent_at"] = timezone.now()
         obj = serializer.save(**extra)
+        if consent_changed:
+            log_consent(obj, "MARKETING", obj.marketing_consent, by=self.request.user,
+                        evidence="Changed on the contact record")
         log_activity(self.request.user, "contact.updated", obj, changes=diff_instance(before, obj))
 
     def perform_destroy(self, c):

@@ -230,7 +230,7 @@ function Coll({ d }: { d: Collections }) {
 function BvA({ d }: { d: BudgetVsActual }) {
   if (!d.rows.length) return <EmptyState title="No budgets for this year" description="Set budgets on the Budgets tab." />;
   return (
-    <Table hide={{ sm: [1, 2] }}>
+    <Table hide={{ sm: [2, 3] }}>
       <thead><tr><Th>Account</Th><Th>Department</Th><Th align="right">Annual</Th><Th align="right">Budget to date</Th><Th align="right">Actual</Th><Th align="right">Variance</Th></tr></thead>
       <tbody>
         {d.rows.map((r) => (

@@ -27,7 +27,7 @@ export function QuotationTable({ rows, showParty = true }: { rows: QuotationRow[
   const router = useRouter();
   if (!rows.length) return <EmptyState icon={<FileTextIcon />} title="No quotations" />;
   return (
-    <Table hide={{ sm: [1, 4], md: [4] }}>
+    <Table hide={{ sm: [2, 5], md: [5] }}>
       <thead><tr><Th>Quotation</Th>{showParty && <Th>For</Th>}<Th>Status</Th><Th align="right">Total</Th><Th>Owner</Th></tr></thead>
       <tbody>
         {rows.map((q) => (
@@ -49,7 +49,7 @@ export function ContractTable({ rows }: { rows: Contract[] }) {
   const router = useRouter();
   if (!rows.length) return <EmptyState icon={<FileTextIcon />} title="No contracts" />;
   return (
-    <Table hide={{ sm: [1, 4], md: [4] }}>
+    <Table hide={{ sm: [2, 5], md: [5] }}>
       <thead><tr><Th>Contract</Th><Th>Client</Th><Th>Status</Th><Th align="right">Value</Th><Th>Term</Th></tr></thead>
       <tbody>
         {rows.map((c) => (

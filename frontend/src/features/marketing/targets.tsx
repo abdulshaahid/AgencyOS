@@ -55,7 +55,7 @@ export function Targets() {
       {!list.data ? <Skeleton className="h-64" /> : !rows.length ? (
         <EmptyState icon={<TargetIcon />} title="No targets for this period" description="Set monthly or quarterly targets for departments, units, teams or people." />
       ) : (
-        <Table hide={{ sm: [1, 3] }}>
+        <Table hide={{ sm: [2, 5] }}>
           <thead><tr><Th>For</Th><Th>Level</Th><Th>Metric</Th><Th align="right">Target</Th><Th align="right">Actual</Th><Th>Achievement</Th></tr></thead>
           <tbody>
             {rows.map((t) => {

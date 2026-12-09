@@ -88,6 +88,7 @@ INSTALLED_APPS = [
     "apps.finance",
     "apps.hr",
     "apps.kpi",
+    "apps.privacy",
     "apps.reports",
     "apps.portal",
     "apps.commissions",
@@ -325,6 +326,9 @@ CELERY_BEAT_SCHEDULE = {
     "prune-idempotency-keys": {"task": "apps.core.tasks.prune_idempotency_keys", "schedule": 6 * 60 * 60},
     "payment-reminders": {"task": "apps.finance.tasks.send_payment_reminders",
                           "schedule": crontab(hour=9, minute=30)},
+    "apply-retention": {"task": "apps.privacy.tasks.apply_retention", "schedule": crontab(hour=2, minute=15)},
+    "privacy-request-reminders": {"task": "apps.privacy.tasks.remind_overdue_requests",
+                                  "schedule": crontab(hour=9, minute=0)},
 }
 
 # --- Email (notifications) -------------------------------------------------
