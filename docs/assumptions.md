@@ -218,3 +218,50 @@ Default matrix (A1.20):
 |---|---|---|
 | A3.20 | Seeded rules: interview scheduled → candidate owner; document expiring → record owner; visa decided → owner and department head; candidate joined → accounts and department head; admission confirmed → owner and department head. As before, **the person who acted isn't notified**. | Settings → Automation. |
 | A3.21 | The per-candidate application list includes each application's interviews (the vacancy-wide list doesn't, to stay fast). | — |
+
+## Stage 4 — HR and payroll, Finance, portals and payments, dashboards, KPIs and reports
+
+### Finance and GST (Part C.12, C.14, C.15)
+
+| # | Assumption | How to change |
+|---|---|---|
+| A4.1 | **One double-entry ledger** for the whole organisation. Every invoice, receipt, bill, payment, fee, payroll run and commission posts a balanced journal entry tagged with department, business unit and source record. Posted entries and lines are locked by a database trigger; they can only be corrected by a reversal. | — |
+| A4.2 | **GST follows the place of supply.** When it matches the organisation's state code, tax splits into CGST and SGST; otherwise it is IGST. The place of supply defaults from the client's GSTIN or state. Prices exclude GST. | Client form → GSTIN/state; invoice → place of supply. |
+| A4.3 | **GSTR-1 and GSTR-3B are summaries**, not filed returns. e-invoice (IRN/QR) and e-way bills are not generated; invoices carry everything those need. | Deferred to the integrations stage. |
+| A4.4 | Number series run per financial year (April–March): `INV/2026-27/00001`, `CN/…`, `RCT/…`, `PV/…`, `JV/2026-27/000001`. A cancelled document keeps its number and posts a reversal. | — |
+| A4.5 | **Closing a period** (a month) stops posting into it. Approvals that land in a closed month book into today instead. Re-opening a period needs finance approval rights and is logged. | `/finance/periods`. |
+| A4.6 | Supplier bills always need approval. Expense vouchers above **₹5,000** need approval (`finance.expense_approval_above`). Manual journals by accountants need approval. Nobody approves their own. | System settings. |
+| A4.7 | TDS on suppliers is deducted at the supplier's section and rate on the taxable value. TDS deducted by customers on receipts is booked as TDS receivable. | Supplier record. |
+| A4.8 | The chart of accounts is seeded with Indian SME defaults (bank, cash, petty cash, GST input/output, TDS, salary payable, PF/ESI/PT payable, commission payable). Accounts in use can be switched off but not deleted. | `/finance/accounts`. |
+
+### Payroll (Part C.13)
+
+| # | Assumption | How to change |
+|---|---|---|
+| A4.9 | **Loss of pay** counts approved unpaid leave (half-day leave counts 0.5) and days marked absent without leave. A half-day attendance mark counts 0.5. Days before joining or after the last working day also count. Pay is pro-rated over calendar days. | — |
+| A4.10 | **PF** is 12% of earned basic, capped at a ₹15,000 wage ceiling, for both employee and employer. Admin and EDLI charges aren't computed. **ESI** applies when the full monthly gross is ₹21,000 or less: 0.75% employee, 3.25% employer. | `hr/payroll.py` constants. |
+| A4.11 | **Professional tax** has slabs for Kerala and Tamil Nadu (half-yearly, charged monthly) and Karnataka and Maharashtra (monthly, with Maharashtra's February top-up). Other states get no PT. | Add slabs in `hr/payroll.py`. |
+| A4.12 | **TDS on salary** is the year's tax on the projected annual salary, divided by twelve. The new regime uses Budget 2025 slabs, a ₹75,000 standard deduction, the 87A rebate up to ₹12 lakh with marginal relief, and 4% cess. The old regime only allows employee PF under 80C. Other declarations (HRA exemption, 80D, …) aren't collected. A salary structure can fix a monthly TDS figure instead. | Salary structure → monthly TDS. |
+| A4.13 | Form 16 is a **Part B style projection** from approved payslips; the TRACES certificate remains the legal document. | — |
+| A4.14 | Payroll runs are company-wide, one per month, never for a future month. A run is computed, submitted, approved (posting salary expense and payables), then paid from a bank account. People without an approved salary or with no paid days are left out and listed. | — |
+| A4.15 | Salary structures need approval and take effect from their date; nobody sets their own salary. PAN and bank account numbers are encrypted at rest and shown as the last four digits only. | Roles → field access. |
+
+### Payments, reminders, portal and commissions (Part C.20–C.22, C.24)
+
+| # | Assumption | How to change |
+|---|---|---|
+| A4.16 | **Payment links run in test mode** until Razorpay keys are set and the `integrations.razorpay` flag is on. Test mode has a local pay page that sends the same signed webhook a real payment would. Links last 15 days. Webhook events are deduplicated, so a payment is reconciled once. | `RAZORPAY_*` environment variables + feature flag. |
+| A4.17 | **Reminders** go out 3 days before the due date, on the due date, then 7, 15 and 30 days after (`REMINDER_DAYS`). Each step is sent once per invoice or instalment and carries the pay link. From day 15 (`REMINDER_ESCALATE_FROM`) the owner and department head are also told. | Environment variables. |
+| A4.18 | The **customer portal** is for an existing CRM contact, invited by staff who can edit their record. It uses its own token (12 hours), never the staff session. 5 failed sign-ins lock it for 15 minutes. It shows invoices (not drafts), fees, certificates, application status and requested documents. Internal notes, ID numbers and verification notes never appear. | `/portal-access`; `client-portal` flag. |
+| A4.19 | A portal upload attaches the file to the requested document and marks it received. Staff still verify it. | — |
+| A4.20 | **Commissions** accrue on money collected, not on invoices. The base is receipt amount plus TDS (GST included) for invoices, and the fee paid for academy fees. The earner is the client's account manager (else the contact owner) or the enrolment owner. The most specific plan wins: unit, then department, then company. | Commission plans. |
+| A4.21 | **One referring partner per contact.** Partners earn at their own rate on that contact's collections. A referral can't be removed once its commissions are approved. Approval posts the expense and payable; paying clears it. | `/finance/commissions`. |
+
+### Dashboards, KPIs and reports (SRS §7, §8, §5.11)
+
+| # | Assumption | How to change |
+|---|---|---|
+| A4.22 | The CEO and COO dashboards need company-wide dashboard access. Finance widgets also need company-wide finance access. Directors without it see only the widgets granted to them by a role administrator. | `/dashboards?b=access`. |
+| A4.23 | Company lead totals count **each person once** across divisions (by CRM contact); department rows count per department. | — |
+| A4.24 | KPIs are **measured, formula or manual**. Formulas use other KPI keys with arithmetic only (sandboxed); division by zero gives no value. A target's suggested figure is the last 90 days scaled to a month; a target can be marked as a baseline during the first 30 days. | `/kpi`. |
+| A4.25 | Reports show only rows the viewer could see in the underlying lists. Previews show up to 1,000 rows. Direct export works up to 2,000 rows; bigger exports run in the background, at most five at a time per person. | — |

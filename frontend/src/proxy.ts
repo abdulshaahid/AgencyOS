@@ -10,7 +10,9 @@ export function proxy(request: NextRequest) {
 
   // /login stays reachable even with a cookie: the cookie may be stale.
   // /verify/<code> is the public certificate check printed as a QR code.
-  if (pathname === "/login" || pathname.startsWith("/verify/")) return NextResponse.next();
+  // /pay/<token> is a customer's payment page; /portal is the customer portal, which has its own sign-in.
+  if (pathname === "/login" || pathname.startsWith("/verify/") || pathname.startsWith("/pay/")
+    || pathname === "/portal" || pathname.startsWith("/portal/")) return NextResponse.next();
   if (!hasSession) {
     const url = new URL("/login", request.url);
     if (pathname !== "/") url.searchParams.set("next", pathname + search);

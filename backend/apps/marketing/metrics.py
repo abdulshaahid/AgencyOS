@@ -100,7 +100,14 @@ def actual(target: SalesTarget) -> Decimal:
 
 
 def progress(target: SalesTarget) -> dict:
-    a = actual(target)
+    if target.kpi_id:
+        from apps.kpi import engine
+
+        start, end = period_bounds(target.period, target.period_start)
+        v = engine.value(target.kpi, start, end, engine.Scope.of(target))
+        a = v if v is not None else ZERO
+    else:
+        a = actual(target)
     t = target.target_value or ZERO
     return {"actual": str(a), "achievement": round(float(a) * 100 / float(t), 1) if t else None}
 

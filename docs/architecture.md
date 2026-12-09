@@ -51,7 +51,12 @@ design decisions behind Stage 0, and where each concern lives in the code.
 | `documents` | Document types, checklists per division and track (`defaults.py` presets), person documents with validity and expiry, the abstract `VisaCaseBase`, and the expiry sweep registry | 3 |
 | `recruitment` | Candidates (on contacts), experience, qualifications, skills, employers, vacancies and requirements, matching (`matching.py`), applications, interviews and feedback, offers, placements and check-ins, candidate fees, overseas visa cases | 3 |
 | `admissions` | Institutions, programmes, education students (on contacts), counselling sessions, admission applications, service fees and payments, student visas | 3 |
-| `hr`, `finance`, `kpi`, `reports`, portal | Payroll, double-entry ledger, GST, KPI engine, dashboards, self-service portal | 4 |
+| `finance` | Chart of accounts and the double-entry ledger (`ledger.py`: `post`, `post_once`, `reverse`, period lock), GST invoices and credit notes, receipts, supplier bills with TDS, payment vouchers, manual journals, budgets, financial periods, statements and GST summaries (`reports.py`), PDFs, the payment gateway (`gateway.py`) and dunning (`dunning.py`) | 4 |
+| `hr` | Employee profiles (encrypted PAN and bank), shifts, employee documents, salary structures, the payroll engine (`payroll.py`: LOP, PF, ESI, PT, TDS, Form 16), payroll runs and payslips, reviews, separations and clearance | 4 |
+| `kpi` | KPI definitions (measured, formula, manual), the source catalogue (`sources.py`), the engine (`engine.py`: scoped values, sandboxed formulas, baselines), manual entries, seeded division lists (`defaults.py`) | 4 |
+| `reports` | Report registry (`registry.py`, 18 reports), background exports (`ReportJob`, CSV/XLSX/PDF), CEO/COO dashboard widgets (`dashboards.py`) and per-director widget grants | 4 |
+| `portal` | Customer portal accounts, invitations, its own signed token authentication (`auth.py`), customer endpoints and the staff invite views | 4 |
+| `commissions` | Commission plans, partners, referrals, accrual from collections, approval and payment through the ledger | 4 |
 | `integrations`, `mobile/` | Provider framework and adapters, Expo app with offline sync | 5 |
 
 Business rules live in `services.py` or `workflow.py`. Views stay thin: scope, validate, call a service, audit.
@@ -164,6 +169,27 @@ grants. It also returns `permissions` (`code → scope`), `roles`, `features` an
   expired documents and emits `document.expiring` ahead of time (Part C.23).
 - **Fees.** Candidate fees copy the legal note, need an acknowledgement and respect per-division caps; student service
   fees allow part payments. Both use per-FY receipt series and the `Idempotency-Key` header.
+
+## Stage 4 flow
+
+- **Money always goes through the ledger.** Documents call `ledger.post_once(source, purpose, build)`, which builds a
+  balanced `Draft`, checks the period is open and posts exactly once per source and purpose. Cancelling posts a
+  reversal. A Postgres trigger refuses changes to posted entries. Academy fees, recruitment and admissions fees,
+  project receipts, payroll and commissions all post this way, so the trial balance always balances.
+- **Approvals drive posting.** Supplier bills, large expenses, manual journals, salary structures and payroll runs go
+  through `approvals.engine`; the registered `on_approved` handler posts.
+- **Collect.** An invoice or fee instalment gets a payment link (`gateway.link_for_*`). The provider's signed webhook
+  (`/api/payments/razorpay/webhook`, or the test-mode pay page) is verified, stored once in `GatewayEvent`, and
+  reconciled through `finance.services.record_receipt` or `academy.record_payment`. The daily `send_payment_reminders`
+  task sends the dunning steps with the link.
+- **Payroll.** A run computes payslips from approved salary structures, attendance and leave. Submit, then approval
+  posts the salary expense and the statutory payables; paying posts the bank transfer. Payslips appear to employees only
+  after approval.
+- **Measure.** KPI definitions are evaluated live at company, department, unit, team or person scope. Targets
+  (`marketing.SalesTarget`) can point at a KPI. Dashboards and reports read the same ledger and records, so they
+  reconcile with the lists.
+- **Customers.** The portal authenticates with `Authorization: Portal <token>` (salt `fyndbiz.portal.session`, 12 h),
+  separate from staff sessions. Everything it shows is filtered to that contact (and their client company).
 
 ## Data rules (SRS §6.4)
 

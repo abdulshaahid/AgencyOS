@@ -49,6 +49,9 @@ PRESETS = {
         ("marksheet_10", True, 0), ("marksheet_12", True, 0), ("transfer_certificate", True, 0),
         ("entrance_scorecard", False, 0), ("aadhaar", True, 0), ("photo", True, 0),
         ("category_certificate", False, 0), ("offer_letter", False, 0)]),
+    "employee_onboarding": ("Employee joining file", "EMPLOYEE", "", [
+        ("pan", True, 0), ("aadhaar", True, 0), ("photo", True, 0), ("resume", False, 0), ("degree", False, 0),
+        ("experience_letter", False, 0), ("payslips", False, 0), ("employment_contract", True, 0)]),
 }
 
 

@@ -51,7 +51,7 @@ from apps.rbac.models import RecordShare, Role as AccessRole, UserDepartmentAcce
 from apps.projects.models import ChecklistItem, Comment, Project, Task
 from apps.timesheets.models import TimeEntry, Timesheet, week_start_for
 
-from apps.core import demo_stage1, demo_stage2, demo_stage3
+from apps.core import demo_stage1, demo_stage2, demo_stage3, demo_stage4
 
 PASSWORD = "Agency@2026"
 HISTORY_DAYS = 42  # six weeks of attendance and time
@@ -270,6 +270,7 @@ class Command(BaseCommand):
 
     def _handle(self, rnd, reset):
         if reset:
+            demo_stage4.purge()
             for m in demo_stage3.reset_models() + demo_stage2.reset_models() + demo_stage1.reset_models():
                 m._base_manager.all().delete()
             for m in (Notification, ActivityLog, Attachment, RecordShare, UserDepartmentAccess, TimeEntry, Timesheet,
@@ -429,6 +430,12 @@ class Command(BaseCommand):
         # ---------- Stage 3: recruitment (domestic and overseas), study abroad and India admissions ----------
         stage3 = demo_stage3.seed(self, users, depts, bus)
 
+        # ---------- Stage 4: finance (ledger, invoices, bills, budgets), HR, payroll, KPIs ----------
+        stage4 = demo_stage4.seed_finance(self, users, depts, bus)
+        hr = demo_stage4.seed_hr(self, users, depts, bus)
+        kpis = demo_stage4.seed_kpis(self, users, depts, bus)
+        growth = demo_stage4.seed_growth(self, users, depts, bus)
+
         self.stdout.write(self.style.SUCCESS(
             f"Seeded {User.objects.count()} people, {Client.objects.count()} clients, {Project.objects.count()} projects, "
             f"{Task.objects.count()} tasks, {TimeEntry.objects.count()} time entries, "
@@ -437,7 +444,11 @@ class Command(BaseCommand):
             f"{stage1['batches']} batches, {stage2['milestones']} milestones, {stage2['quotations']} quotations, "
             f"{stage2['contracts']} contracts, {stage2['tickets']} support tickets, {stage2['bugs']} bugs, {stage3['candidates']} candidates, "
             f"{stage3['vacancies']} vacancies, {stage3['placements']} placements, {stage3['applicants']} education "
-            f"students, {stage3['admissions']} admission applications. Password for all accounts: {PASSWORD}"))
+            f"students, {stage3['admissions']} admission applications, {stage4['invoices']} invoices, {stage4['bills']} "
+            f"supplier bills, {stage4['budgets']} budget lines, {stage4['backfilled']} division collections posted to "
+            f"the ledger, {hr['structures']} salary structures, {hr['payslips']} payslips, {kpis['kpis']} KPIs with "
+            f"{kpis['targets']} targets, {growth['links']} payment links, {growth['commissions']} commissions, "
+            f"{growth['referrals']} referrals. Password for all accounts: {PASSWORD}"))
 
     # ------------------------------------------------------------------ helpers
 

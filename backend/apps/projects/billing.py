@@ -97,6 +97,9 @@ def record_receipt(pay: ProjectPayment, by, *, amount, received_on=None, mode="B
     pay.save(update_fields=["received_amount", "status", "updated_at"])
     log_activity(by, "project.payment_received", project, project=project, label=receipt.number,
                  amount=str(amount), payment=pay.label)
+    from apps.finance import posting
+
+    posting.project_receipt(receipt, by)
     if project.manager_id != by.pk:
         notify(project.manager, actor=by, kind=Notification.Kind.PAYMENT, link=f"/projects/{project.pk}?view=finance",
                title=f"₹{amount:,.0f} received from {project.client.name}", body=f"{project.name} · {pay.label}")
@@ -132,6 +135,9 @@ def expense_approved(request, exp: ProjectExpense | None, approver):
     if exp is not None and exp.status == ProjectExpense.Status.PENDING:
         exp.status, exp.decided_at = ProjectExpense.Status.APPROVED, timezone.now()
         exp.save(update_fields=["status", "decided_at", "updated_at"])
+        from apps.finance import posting
+
+        posting.project_expense(exp, approver)
 
 
 def expense_rejected(request, exp: ProjectExpense | None, approver):

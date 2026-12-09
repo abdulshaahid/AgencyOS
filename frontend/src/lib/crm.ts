@@ -103,7 +103,7 @@ export interface DistributionRule {
   last_assigned: UserMini | null; assigned_count: number; can_edit: boolean; version: number;
 }
 export interface SalesTarget {
-  id: number; period: "MONTH" | "QUARTER"; period_start: string; metric: string; target_value: string; department: Unit | null;
+  id: number; period: "MONTH" | "QUARTER"; period_start: string; metric: string; kpi: { id: number; key: string; name: string; unit: string } | null; target_value: string; department: Unit | null;
   business_unit: Unit | null; team: Unit | null; user: UserMini | null; level: string; is_baseline: boolean; notes: string;
   progress: { actual: string; achievement: number | null }; can_edit: boolean; version: number;
 }

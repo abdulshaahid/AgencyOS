@@ -269,6 +269,9 @@ def pay(fee: ServiceFee, by, data: dict) -> ServiceFeePayment:
     fee.updated_by = by
     fee.save()
     log_activity(by, "service_fee.paid", fee.applicant, label=p.receipt_number, amount=str(amount))
+    from apps.finance import posting
+
+    posting.service_fee_payment(p, by)
     return p
 
 

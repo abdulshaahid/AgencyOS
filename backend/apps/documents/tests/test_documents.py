@@ -23,7 +23,7 @@ class ChecklistTests(Stage3Fixture):
     def test_recommended_checklists_and_items(self):
         r = self.as_(self.admin).get("/api/documents/checklists/recommended")
         self.assertEqual({p["key"] for p in r.json()}, {"domestic_jobs", "abroad_jobs", "study_abroad",
-                                                        "india_education"})
+                                                        "india_education", "employee_onboarding"})
         tpl = self.ok(self.as_(self.admin).post("/api/documents/checklists/recommended", {
             "department_id": self.fjc.pk, "preset": "abroad_jobs"}, format="json"), 201)
         self.assertEqual(tpl["track"], "ABROAD")

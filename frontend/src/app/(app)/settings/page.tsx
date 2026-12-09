@@ -28,6 +28,9 @@ const CAP_LABELS: Record<Capability, string> = {
   manage_approval_policies: "Set approval rules", manage_automation: "Automation rules", view_department_dashboard: "Department dashboard",
   view_sales: "Quotations & contracts", view_support: "Support tickets",
   view_recruitment: "Recruitment", view_admissions: "Education admissions",
+  view_finance: "Finance", view_finance_company: "Company-wide finance", approve_finance: "Approve finance",
+  view_hr: "HR records", manage_hr: "Manage HR", view_payroll: "Payroll", run_payroll: "Run payroll",
+  view_kpi: "KPIs", manage_kpi: "Define KPIs", view_company_dashboard: "Company dashboard",
 };
 
 export default function SettingsPage() {

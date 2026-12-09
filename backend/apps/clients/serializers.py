@@ -35,7 +35,8 @@ class ClientSerializer(FieldPermissionMixin, CustomFieldsMixin, serializers.Mode
         model = Client
         fields = [
             "id", "name", "industry", "status", "contact_name", "contact_email", "contact_phone", "website",
-            "address", "notes", "account_manager", "account_manager_id", "department", "department_id",
+            "address", "gstin", "pan", "state_code", "notes", "account_manager", "account_manager_id", "department",
+            "department_id",
             "business_unit", "business_unit_id", "monthly_retainer", "project_count", "active_project_count",
             "logged_minutes", "can_edit", "custom_fields", "version", "created_at", "updated_at",
         ]
@@ -49,8 +50,22 @@ class ClientSerializer(FieldPermissionMixin, CustomFieldsMixin, serializers.Mode
     def get_can_edit(self, obj):
         return access_for(self.context["request"].user).can("edit", obj)
 
+    def validate_gstin(self, v):
+        v = (v or "").strip().upper()
+        if v and len(v) != 15:
+            raise serializers.ValidationError("A GSTIN has 15 characters.")
+        return v
+
+    def validate_pan(self, v):
+        v = (v or "").strip().upper()
+        if v and len(v) != 10:
+            raise serializers.ValidationError("A PAN has 10 characters.")
+        return v
+
     def validate(self, attrs):
         attrs = super().validate(attrs)
+        if attrs.get("gstin") and not attrs.get("state_code"):
+            attrs["state_code"] = attrs["gstin"][:2]
         dept = attrs.get("department", getattr(self.instance, "department", None))
         bu = attrs.get("business_unit", getattr(self.instance, "business_unit", None))
         if bu is not None and (dept is None or bu.department_id != dept.pk):

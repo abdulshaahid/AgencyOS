@@ -21,6 +21,14 @@ from apps.support import views as support
 from apps.documents import views as documents
 from apps.recruitment import views as recruitment
 from apps.admissions import views as admissions
+from apps.finance import pay_views as finance_pay
+from apps.commissions import views as commissions
+from apps.portal import staff_views as portal_staff
+from apps.portal import views as portal
+from apps.finance import views as finance
+from apps.hr import views as hr
+from apps.kpi import views as kpi
+from apps.reports import views as reports
 from apps.rbac import views as rbac
 from apps.timesheets import views as timesheets
 
@@ -105,6 +113,33 @@ router.register("admissions/students", admissions.ApplicantViewSet, basename="ed
 router.register("admissions/applications", admissions.AdmissionViewSet, basename="admission")
 router.register("admissions/fees", admissions.ServiceFeeViewSet, basename="service-fee")
 router.register("admissions/visas", admissions.StudentVisaViewSet, basename="student-visa")
+router.register("finance/accounts", finance.AccountViewSet, basename="fin-account")
+router.register("finance/tax-rates", finance.TaxRateViewSet, basename="fin-tax-rate")
+router.register("finance/items", finance.ItemViewSet, basename="fin-item")
+router.register("finance/periods", finance.PeriodViewSet, basename="fin-period")
+router.register("finance/journals", finance.JournalViewSet, basename="fin-journal")
+router.register("finance/vendors", finance.VendorViewSet, basename="fin-vendor")
+router.register("finance/invoices", finance.InvoiceViewSet, basename="fin-invoice")
+router.register("finance/receipts", finance.ReceiptViewSet, basename="fin-receipt")
+router.register("finance/bills", finance.BillViewSet, basename="fin-bill")
+router.register("finance/payments", finance.PaymentViewSet, basename="fin-payment")
+router.register("finance/budgets", finance.BudgetViewSet, basename="fin-budget")
+router.register("commissions/plans", commissions.PlanViewSet, basename="commission-plan")
+router.register("commissions/partners", commissions.PartnerViewSet, basename="partner")
+router.register("commissions/referrals", commissions.ReferralViewSet, basename="referral")
+router.register("commissions", commissions.CommissionViewSet, basename="commission")
+router.register("portal-accounts", portal_staff.PortalAccountViewSet, basename="portal-account")
+router.register("finance/payment-links", finance_pay.PaymentLinkViewSet, basename="fin-payment-link")
+router.register("analytics/jobs", reports.ReportJobViewSet, basename="report-job")
+router.register("kpi/definitions", kpi.KPIDefinitionViewSet, basename="kpi-definition")
+router.register("kpi/entries", kpi.KPIEntryViewSet, basename="kpi-entry")
+router.register("hr/shifts", hr.ShiftViewSet, basename="hr-shift")
+router.register("hr/employees", hr.EmployeeViewSet, basename="hr-employee")
+router.register("hr/salaries", hr.SalaryStructureViewSet, basename="hr-salary")
+router.register("hr/reviews", hr.ReviewViewSet, basename="hr-review")
+router.register("hr/separations", hr.SeparationViewSet, basename="hr-separation")
+router.register("payroll/runs", hr.PayrollRunViewSet, basename="payroll-run")
+router.register("payroll/payslips", hr.PayslipViewSet, basename="payslip")
 
 auth = [
     path("csrf", accounts.CsrfView.as_view()),
@@ -139,6 +174,31 @@ api = [
     path("dashboards/department", crm_dash.DepartmentDashboardView.as_view()),
     path("recruitment/summary", recruitment.SummaryView.as_view()),
     path("admissions/summary", admissions.SummaryView.as_view()),
+    path("finance/summary", finance.SummaryView.as_view()),
+    path("portal/auth/accept", portal.AcceptView.as_view()),
+    path("portal/auth/login", portal.LoginView.as_view()),
+    path("portal/auth/logout", portal.LogoutView.as_view()),
+    path("portal/me", portal.MeView.as_view()),
+    path("portal/invoices", portal.InvoicesView.as_view()),
+    path("portal/invoices/<int:pk>/pdf", portal.InvoicePdfView.as_view()),
+    path("portal/invoices/<int:pk>/pay", portal.InvoicePayView.as_view()),
+    path("portal/fees", portal.FeesView.as_view()),
+    path("portal/fees/<int:pk>/pay", portal.FeePayView.as_view()),
+    path("portal/certificates", portal.CertificatesView.as_view()),
+    path("portal/certificates/<int:pk>/pdf", portal.CertificatePdfView.as_view()),
+    path("portal/applications", portal.ApplicationsView.as_view()),
+    path("portal/documents", portal.DocumentsView.as_view()),
+    path("portal/documents/<str:kind>/<int:pk>/upload", portal.DocumentUploadView.as_view()),
+    path("payments/razorpay/webhook", finance_pay.RazorpayWebhookView.as_view()),
+    path("pay/<str:token>", finance_pay.PublicPayView.as_view()),
+    path("pay/<str:token>/test-payment", finance_pay.PublicTestPayView.as_view()),
+    path("kpi/scorecard", kpi.ScorecardView.as_view()),
+    path("analytics/reports", reports.ReportCatalogueView.as_view()),
+    path("analytics/reports/<str:key>", reports.ReportRunView.as_view()),
+    path("dashboards/company", reports.CompanyDashboardView.as_view()),
+    path("dashboards/operations", reports.OperationsDashboardView.as_view()),
+    path("dashboards/grants", reports.DashboardGrantView.as_view()),
+    path("finance/reports/<str:name>", finance.ReportView.as_view()),
     path("crm/meta", crm.CrmMetaView.as_view()),
     path("crm/planner", crm.PlannerView.as_view()),
     path("crm/reports/follow-ups", crm.FollowUpReportView.as_view()),

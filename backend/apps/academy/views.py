@@ -641,6 +641,7 @@ class ExpenseViewSet(viewsets.ModelViewSet):
             qs = qs.filter(academy_id=a)
         return qs
 
+    @transaction.atomic
     def perform_create(self, serializer):
         a = serializer.validated_data["academy"]
         if not manages(self.request.user, a) or not access_for(self.request.user).can_view_field("academy.fees"):
@@ -648,16 +649,29 @@ class ExpenseViewSet(viewsets.ModelViewSet):
         e = serializer.save(department_id=a.department_id, business_unit_id=a.business_unit_id,
                             owner=self.request.user, created_by=self.request.user, updated_by=self.request.user)
         log_activity(self.request.user, "academy.expense_recorded", e, amount=e.amount)
+        from apps.finance import posting
 
+        posting.academy_expense(e, self.request.user)
+
+    @transaction.atomic
     def perform_update(self, serializer):
         if not manages(self.request.user, serializer.instance.academy):
             raise PermissionDenied("You can't change this expense.")
         before = snapshot(serializer.instance)
         e = serializer.save(updated_by=self.request.user)
-        log_activity(self.request.user, "academy.expense_updated", e, changes=diff_instance(before, e))
+        changes = diff_instance(before, e)
+        log_activity(self.request.user, "academy.expense_updated", e, changes=changes)
+        if {"amount", "date", "category"} & set(changes):
+            from apps.finance import posting
 
+            posting.academy_expense(e, self.request.user, changed=True)
+
+    @transaction.atomic
     def perform_destroy(self, e):
         if not manages(self.request.user, e.academy):
             raise PermissionDenied("You can't delete this expense.")
         log_activity(self.request.user, "academy.expense_deleted", e, amount=e.amount)
+        from apps.finance import posting
+
+        posting.academy_expense_deleted(e, self.request.user)
         e.delete()

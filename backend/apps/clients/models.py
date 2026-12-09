@@ -22,6 +22,9 @@ class Client(models.Model):
     contact_phone = models.CharField(max_length=40, blank=True)
     website = models.URLField(blank=True)
     address = models.TextField(blank=True)
+    gstin = models.CharField("GSTIN", max_length=15, blank=True)
+    pan = models.CharField("PAN", max_length=10, blank=True)
+    state_code = models.CharField(max_length=2, blank=True, help_text="GST state code (place of supply)")
     notes = models.TextField(blank=True)
     account_manager = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="managed_clients"

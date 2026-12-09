@@ -97,7 +97,17 @@ export type Capability =
   | "view_sales"
   | "view_support"
   | "view_recruitment"
-  | "view_admissions";
+  | "view_admissions"
+  | "view_finance"
+  | "view_finance_company"
+  | "approve_finance"
+  | "view_hr"
+  | "manage_hr"
+  | "view_payroll"
+  | "run_payroll"
+  | "view_kpi"
+  | "manage_kpi"
+  | "view_company_dashboard";
 
 export interface Me extends User {
   capabilities: Record<Capability, boolean>;
@@ -129,6 +139,9 @@ export interface Client {
   contact_phone: string;
   website: string;
   address: string;
+  gstin: string;
+  pan: string;
+  state_code: string;
   notes: string;
   account_manager: UserMini | null;
   monthly_retainer: string;

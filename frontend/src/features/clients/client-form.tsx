@@ -11,19 +11,20 @@ import type { Client, ClientStatus } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
+import { STATES } from "@/features/finance/dialogs";
 
 export function ClientFormDialog({ open, onOpenChange, client }: { open: boolean; onOpenChange: (o: boolean) => void; client?: Client }) {
   const me = useMe();
   const qc = useQueryClient();
   const managers = usePeoplePicker("clients.edit");
-  const blank = { name: "", industry: "", status: "ACTIVE" as ClientStatus, contact_name: "", contact_email: "", contact_phone: "", website: "", address: "", notes: "", monthly_retainer: "0", account_manager_id: String(me.id) };
+  const blank = { name: "", industry: "", status: "ACTIVE" as ClientStatus, contact_name: "", contact_email: "", contact_phone: "", website: "", address: "", gstin: "", pan: "", state_code: "", notes: "", monthly_retainer: "0", account_manager_id: String(me.id) };
   const [f, setF] = useState(blank);
   const [errors, setErrors] = useState<Record<string, string>>({});
   useOnChange(open ? `c:${client?.id ?? "new"}` : null, () => {
     setErrors({});
     setF(client ? {
       name: client.name, industry: client.industry, status: client.status, contact_name: client.contact_name, contact_email: client.contact_email,
-      contact_phone: client.contact_phone, website: client.website, address: client.address, notes: client.notes, monthly_retainer: client.monthly_retainer,
+      contact_phone: client.contact_phone, website: client.website, address: client.address, gstin: client.gstin ?? "", pan: client.pan ?? "", state_code: client.state_code ?? "", notes: client.notes, monthly_retainer: client.monthly_retainer,
       account_manager_id: client.account_manager ? String(client.account_manager.id) : "",
     } : blank);
   });
@@ -55,6 +56,9 @@ export function ClientFormDialog({ open, onOpenChange, client }: { open: boolean
           </Select>
         </Field>
         <Field label="Address" className="sm:col-span-2"><Textarea value={f.address} onChange={set("address")} rows={2} /></Field>
+        <Field label="GSTIN" error={errors.gstin} hint="Leave blank for an unregistered customer"><Input value={f.gstin} onChange={set("gstin")} placeholder="32ABCDE1234F1Z5" className="uppercase" /></Field>
+        <Field label="PAN" error={errors.pan}><Input value={f.pan} onChange={set("pan")} className="uppercase" /></Field>
+        <Field label="State (place of supply)" error={errors.state_code} hint="Taken from the GSTIN when blank"><Select value={f.state_code} onChange={set("state_code")}><option value="">—</option>{Object.entries(STATES).map(([k, v]) => <option key={k} value={k}>{k} · {v}</option>)}</Select></Field>
         <Field label="Internal notes" className="sm:col-span-2"><Textarea value={f.notes} onChange={set("notes")} rows={3} /></Field>
       </form>
     </Dialog>

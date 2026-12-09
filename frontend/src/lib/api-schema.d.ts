@@ -1086,6 +1086,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/analytics/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["analytics_jobs_list"];
+        put?: never;
+        post: operations["analytics_jobs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/jobs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["analytics_jobs_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/jobs/{id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["analytics_jobs_download_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["analytics_reports_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/reports/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Run a report now. ``?export=csv|xlsx|pdf`` downloads it directly when it's small; bigger ones are built in
+         *     the background (``POST /analytics/jobs``).
+         */
+        get: operations["analytics_reports_retrieve_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/approvals/delegations": {
         parameters: {
             query?: never;
@@ -1947,6 +2031,204 @@ export interface paths {
         patch: operations["comments_partial_update"];
         trace?: never;
     };
+    "/api/commissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Finance sees commissions in its scope; a salesperson sees their own. */
+        get: operations["commissions_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/commissions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Finance sees commissions in its scope; a salesperson sees their own. */
+        get: operations["commissions_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/commissions/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Finance sees commissions in its scope; a salesperson sees their own. */
+        post: operations["commissions_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/commissions/accrue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Finance sees commissions in its scope; a salesperson sees their own. */
+        post: operations["commissions_accrue_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/commissions/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Finance sees commissions in its scope; a salesperson sees their own. */
+        post: operations["commissions_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/commissions/partners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["commissions_partners_list"];
+        put?: never;
+        post: operations["commissions_partners_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/commissions/partners/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["commissions_partners_retrieve"];
+        put: operations["commissions_partners_update"];
+        post?: never;
+        delete: operations["commissions_partners_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["commissions_partners_partial_update"];
+        trace?: never;
+    };
+    "/api/commissions/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Finance sees commissions in its scope; a salesperson sees their own. */
+        post: operations["commissions_pay_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/commissions/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["commissions_plans_list"];
+        put?: never;
+        post: operations["commissions_plans_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/commissions/plans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["commissions_plans_retrieve"];
+        put: operations["commissions_plans_update"];
+        post?: never;
+        delete: operations["commissions_plans_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["commissions_plans_partial_update"];
+        trace?: never;
+    };
+    "/api/commissions/referrals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["commissions_referrals_list"];
+        put?: never;
+        post: operations["commissions_referrals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/commissions/referrals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["commissions_referrals_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["commissions_referrals_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/crm/activities": {
         parameters: {
             query?: never;
@@ -2639,6 +2921,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dashboards/company": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CEO dashboard (SRS §7.2). */
+        get: operations["dashboards_company_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/dashboards/department": {
         parameters: {
             query?: never;
@@ -2655,6 +2954,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dashboards/grants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Which company-dashboard widgets a person (a director) may see. Managed by role administrators. */
+        get: operations["dashboards_grants_retrieve"];
+        /** @description Which company-dashboard widgets a person (a director) may see. Managed by role administrators. */
+        put: operations["dashboards_grants_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/dashboards/me": {
         parameters: {
             query?: never;
@@ -2663,6 +2980,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["dashboards_me_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboards/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description COO dashboard (SRS §7.3). */
+        get: operations["dashboards_operations_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2920,6 +3254,647 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/finance/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Chart of accounts with balances. Reference data: anyone with finance access reads it; company-wide
+         *     finance editors change it.
+         */
+        get: operations["finance_accounts_list"];
+        put?: never;
+        /**
+         * @description Chart of accounts with balances. Reference data: anyone with finance access reads it; company-wide
+         *     finance editors change it.
+         */
+        post: operations["finance_accounts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Chart of accounts with balances. Reference data: anyone with finance access reads it; company-wide
+         *     finance editors change it.
+         */
+        get: operations["finance_accounts_retrieve"];
+        /**
+         * @description Chart of accounts with balances. Reference data: anyone with finance access reads it; company-wide
+         *     finance editors change it.
+         */
+        put: operations["finance_accounts_update"];
+        post?: never;
+        /**
+         * @description Chart of accounts with balances. Reference data: anyone with finance access reads it; company-wide
+         *     finance editors change it.
+         */
+        delete: operations["finance_accounts_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Chart of accounts with balances. Reference data: anyone with finance access reads it; company-wide
+         *     finance editors change it.
+         */
+        patch: operations["finance_accounts_partial_update"];
+        trace?: never;
+    };
+    "/api/finance/accounts/{id}/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Chart of accounts with balances. Reference data: anyone with finance access reads it; company-wide
+         *     finance editors change it.
+         */
+        get: operations["finance_accounts_ledger_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/bills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_bills_list"];
+        put?: never;
+        post: operations["finance_bills_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/bills/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_bills_retrieve"];
+        put: operations["finance_bills_update"];
+        post?: never;
+        delete: operations["finance_bills_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["finance_bills_partial_update"];
+        trace?: never;
+    };
+    "/api/finance/bills/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["finance_bills_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/bills/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["finance_bills_submit_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/budgets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_budgets_list"];
+        put?: never;
+        post: operations["finance_budgets_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/budgets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_budgets_retrieve"];
+        put: operations["finance_budgets_update"];
+        post?: never;
+        delete: operations["finance_budgets_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["finance_budgets_partial_update"];
+        trace?: never;
+    };
+    "/api/finance/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_invoices_list"];
+        put?: never;
+        post: operations["finance_invoices_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/invoices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_invoices_retrieve"];
+        put: operations["finance_invoices_update"];
+        post?: never;
+        delete: operations["finance_invoices_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["finance_invoices_partial_update"];
+        trace?: never;
+    };
+    "/api/finance/invoices/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["finance_invoices_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/invoices/{id}/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["finance_invoices_issue_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/invoices/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_invoices_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/invoices/from-project-payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["finance_invoices_from_project_payment_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_items_list"];
+        put?: never;
+        post: operations["finance_items_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_items_retrieve"];
+        put: operations["finance_items_update"];
+        post?: never;
+        delete: operations["finance_items_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["finance_items_partial_update"];
+        trace?: never;
+    };
+    "/api/finance/journals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_journals_list"];
+        put?: never;
+        post: operations["finance_journals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/journals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_journals_retrieve"];
+        put: operations["finance_journals_update"];
+        post?: never;
+        delete: operations["finance_journals_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["finance_journals_partial_update"];
+        trace?: never;
+    };
+    "/api/finance/journals/{id}/post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["finance_journals_post_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/journals/{id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["finance_journals_reverse_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/payment-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Links for invoices you can see (finance) and fee instalments of enrolments you can see (academy). */
+        get: operations["finance_payment_links_list"];
+        put?: never;
+        /** @description ``{"invoice_id": n}`` or ``{"installment_id": n}``: the open link for it, made if there isn't one. */
+        post: operations["finance_payment_links_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/payment-links/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Links for invoices you can see (finance) and fee instalments of enrolments you can see (academy). */
+        get: operations["finance_payment_links_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/payment-links/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Links for invoices you can see (finance) and fee instalments of enrolments you can see (academy). */
+        post: operations["finance_payment_links_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_payments_list"];
+        put?: never;
+        post: operations["finance_payments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_payments_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/payments/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["finance_payments_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/periods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_periods_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/periods/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["finance_periods_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/periods/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["finance_periods_reopen_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_receipts_list"];
+        put?: never;
+        post: operations["finance_receipts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/receipts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_receipts_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/receipts/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["finance_receipts_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/reports/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_reports_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Finance home: headline figures, cash position and what needs attention. */
+        get: operations["finance_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/tax-rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_tax_rates_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/vendors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_vendors_list"];
+        put?: never;
+        post: operations["finance_vendors_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/vendors/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_vendors_retrieve"];
+        put: operations["finance_vendors_update"];
+        post?: never;
+        delete: operations["finance_vendors_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["finance_vendors_partial_update"];
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -2952,6 +3927,416 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/hr/employees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description HR records, addressed by the person's user id. Everyone sees their own; HR sees the people in scope. */
+        get: operations["hr_employees_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/employees/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description HR records, addressed by the person's user id. Everyone sees their own; HR sees the people in scope. */
+        get: operations["hr_employees_retrieve"];
+        /** @description HR records, addressed by the person's user id. Everyone sees their own; HR sees the people in scope. */
+        put: operations["hr_employees_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description HR records, addressed by the person's user id. Everyone sees their own; HR sees the people in scope. */
+        patch: operations["hr_employees_partial_update"];
+        trace?: never;
+    };
+    "/api/hr/employees/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description HR records, addressed by the person's user id. Everyone sees their own; HR sees the people in scope. */
+        post: operations["hr_employees_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/employees/{id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description HR records, addressed by the person's user id. Everyone sees their own; HR sees the people in scope. */
+        get: operations["hr_employees_documents_retrieve"];
+        put?: never;
+        /** @description HR records, addressed by the person's user id. Everyone sees their own; HR sees the people in scope. */
+        post: operations["hr_employees_documents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/employees/{id}/documents/{doc_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description HR records, addressed by the person's user id. Everyone sees their own; HR sees the people in scope. */
+        delete: operations["hr_employees_documents_destroy"];
+        options?: never;
+        head?: never;
+        /** @description HR records, addressed by the person's user id. Everyone sees their own; HR sees the people in scope. */
+        patch: operations["hr_employees_documents_partial_update"];
+        trace?: never;
+    };
+    "/api/hr/employees/{id}/documents/{doc_id}/{verb}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description HR records, addressed by the person's user id. Everyone sees their own; HR sees the people in scope. */
+        post: operations["hr_employees_documents_create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/employees/{id}/documents/apply-checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description HR records, addressed by the person's user id. Everyone sees their own; HR sees the people in scope. */
+        post: operations["hr_employees_documents_apply_checklist_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/employees/{id}/form16": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description HR records, addressed by the person's user id. Everyone sees their own; HR sees the people in scope. */
+        get: operations["hr_employees_form16_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/employees/{id}/salary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description HR records, addressed by the person's user id. Everyone sees their own; HR sees the people in scope. */
+        get: operations["hr_employees_salary_retrieve"];
+        put?: never;
+        /** @description HR records, addressed by the person's user id. Everyone sees their own; HR sees the people in scope. */
+        post: operations["hr_employees_salary_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/employees/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description HR records, addressed by the person's user id. Everyone sees their own; HR sees the people in scope. */
+        get: operations["hr_employees_me_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["hr_reviews_list"];
+        put?: never;
+        post: operations["hr_reviews_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/reviews/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["hr_reviews_retrieve"];
+        put: operations["hr_reviews_update"];
+        post?: never;
+        delete: operations["hr_reviews_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["hr_reviews_partial_update"];
+        trace?: never;
+    };
+    "/api/hr/reviews/{id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["hr_reviews_acknowledge_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/reviews/{id}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["hr_reviews_share_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/salaries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Change, submit or delete a draft structure (created from ``/hr/employees/{id}/salary``). */
+        get: operations["hr_salaries_retrieve"];
+        /** @description Change, submit or delete a draft structure (created from ``/hr/employees/{id}/salary``). */
+        put: operations["hr_salaries_update"];
+        post?: never;
+        /** @description Change, submit or delete a draft structure (created from ``/hr/employees/{id}/salary``). */
+        delete: operations["hr_salaries_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Change, submit or delete a draft structure (created from ``/hr/employees/{id}/salary``). */
+        patch: operations["hr_salaries_partial_update"];
+        trace?: never;
+    };
+    "/api/hr/salaries/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Change, submit or delete a draft structure (created from ``/hr/employees/{id}/salary``). */
+        post: operations["hr_salaries_submit_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/separations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["hr_separations_list"];
+        put?: never;
+        post: operations["hr_separations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/separations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["hr_separations_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/separations/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["hr_separations_accept_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/separations/{id}/clearance/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["hr_separations_clearance_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/separations/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["hr_separations_complete_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/separations/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["hr_separations_withdraw_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Working hours. Everyone reads them; company-wide HR editors change them. */
+        get: operations["hr_shifts_list"];
+        put?: never;
+        /** @description Working hours. Everyone reads them; company-wide HR editors change them. */
+        post: operations["hr_shifts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/shifts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Working hours. Everyone reads them; company-wide HR editors change them. */
+        get: operations["hr_shifts_retrieve"];
+        /** @description Working hours. Everyone reads them; company-wide HR editors change them. */
+        put: operations["hr_shifts_update"];
+        post?: never;
+        /** @description Working hours. Everyone reads them; company-wide HR editors change them. */
+        delete: operations["hr_shifts_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Working hours. Everyone reads them; company-wide HR editors change them. */
+        patch: operations["hr_shifts_partial_update"];
         trace?: never;
     };
     "/api/issues": {
@@ -3012,6 +4397,155 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["issues_move_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/kpi/definitions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["kpi_definitions_list"];
+        put?: never;
+        post: operations["kpi_definitions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/kpi/definitions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["kpi_definitions_retrieve"];
+        put: operations["kpi_definitions_update"];
+        post?: never;
+        delete: operations["kpi_definitions_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["kpi_definitions_partial_update"];
+        trace?: never;
+    };
+    "/api/kpi/definitions/{id}/baseline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["kpi_definitions_baseline_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/kpi/definitions/load-defaults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["kpi_definitions_load_defaults_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/kpi/definitions/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Evaluate a draft definition (this month, at the level asked for) before saving it. */
+        post: operations["kpi_definitions_preview_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/kpi/definitions/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["kpi_definitions_sources_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/kpi/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["kpi_entries_list"];
+        put?: never;
+        post: operations["kpi_entries_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/kpi/entries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["kpi_entries_retrieve"];
+        put: operations["kpi_entries_update"];
+        post?: never;
+        delete: operations["kpi_entries_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["kpi_entries_partial_update"];
+        trace?: never;
+    };
+    "/api/kpi/scorecard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description KPIs of a company / department / unit / team / person for a month or quarter, with last period, the
+         *     target set at that level and achievement (actual ÷ target × 100).
+         */
+        get: operations["kpi_scorecard_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3391,6 +4925,521 @@ export interface paths {
         };
         /** @description Organisation → departments → business units → teams, with heads and headcount (org chart). */
         get: operations["organisation_tree_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pay/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The customer's pay page. Shows only what the link already tells them. */
+        get: operations["pay_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pay/{token}/test-payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Test mode only: simulate the customer paying, through the same signed webhook path as a real payment. */
+        post: operations["pay_test_payment_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments/razorpay/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Gateway → us. Authenticated by the HMAC signature, not by a session. */
+        post: operations["payments_razorpay_webhook_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payroll/payslips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Payslips: everyone sees their own (once the run is approved); payroll staff see those in scope. */
+        get: operations["payroll_payslips_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payroll/payslips/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Payslips: everyone sees their own (once the run is approved); payroll staff see those in scope. */
+        get: operations["payroll_payslips_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payroll/payslips/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Payslips: everyone sees their own (once the run is approved); payroll staff see those in scope. */
+        get: operations["payroll_payslips_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payroll/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Monthly payroll. Runs are company-wide: they need payroll access for the whole company. */
+        get: operations["payroll_runs_list"];
+        put?: never;
+        /** @description Monthly payroll. Runs are company-wide: they need payroll access for the whole company. */
+        post: operations["payroll_runs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payroll/runs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Monthly payroll. Runs are company-wide: they need payroll access for the whole company. */
+        get: operations["payroll_runs_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payroll/runs/{id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Monthly payroll. Runs are company-wide: they need payroll access for the whole company. */
+        post: operations["payroll_runs_pay_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payroll/runs/{id}/payslips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Monthly payroll. Runs are company-wide: they need payroll access for the whole company. */
+        get: operations["payroll_runs_payslips_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payroll/runs/{id}/recompute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Monthly payroll. Runs are company-wide: they need payroll access for the whole company. */
+        post: operations["payroll_runs_recompute_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payroll/runs/{id}/statutory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What the run owes to PF, ESI, professional tax and income tax, for the challans. */
+        get: operations["payroll_runs_statutory_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payroll/runs/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Monthly payroll. Runs are company-wide: they need payroll access for the whole company. */
+        post: operations["payroll_runs_submit_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["portal_accounts_list"];
+        put?: never;
+        post: operations["portal_accounts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal-accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["portal_accounts_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal-accounts/{id}/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["portal_accounts_disable_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal-accounts/{id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["portal_accounts_resend_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Job applications, study-abroad applications and visa cases: status only, no internal notes. */
+        get: operations["portal_applications_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/auth/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["portal_auth_accept_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["portal_auth_login_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["portal_auth_logout_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/certificates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["portal_certificates_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/certificates/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["portal_certificates_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description The documents we've asked for. The customer can upload a file for one that's still outstanding; staff
+         *     verify it as usual. ID numbers and verification notes stay internal.
+         */
+        get: operations["portal_documents_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/documents/{kind}/{id}/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["portal_documents_upload_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/fees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["portal_fees_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/fees/{id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["portal_fees_pay_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["portal_invoices_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/invoices/{id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["portal_invoices_pay_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/invoices/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["portal_invoices_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["portal_me_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5958,6 +8007,61 @@ export interface components {
             certificate_signatory_title?: string;
             is_active?: boolean;
         };
+        Account: {
+            readonly id: number;
+            code: string;
+            name: string;
+            type: components["schemas"]["AccountTypeEnum"];
+            kind?: components["schemas"]["AccountKindEnum"];
+            /** @description Reporting group, e.g. Current assets, Direct income */
+            group?: string;
+            parent_id?: number | null;
+            /** @description Used by automatic postings; can't be deleted */
+            readonly system_key: string;
+            department_id?: number | null;
+            description?: string;
+            bank_name?: string;
+            readonly account_last4: string;
+            ifsc?: string;
+            readonly custodian: components["schemas"]["UserMini"];
+            is_active?: boolean;
+            readonly balance: string;
+        };
+        /**
+         * @description * `GENERAL` - General
+         *     * `BANK` - Bank account
+         *     * `CASH` - Cash
+         *     * `PETTY_CASH` - Petty cash
+         *     * `RECEIVABLE` - Receivables
+         *     * `PAYABLE` - Payables
+         *     * `TAX` - Tax
+         * @enum {string}
+         */
+        AccountKindEnum: "GENERAL" | "BANK" | "CASH" | "PETTY_CASH" | "RECEIVABLE" | "PAYABLE" | "TAX";
+        AccountRequest: {
+            code: string;
+            name: string;
+            type: components["schemas"]["AccountTypeEnum"];
+            kind?: components["schemas"]["AccountKindEnum"];
+            /** @description Reporting group, e.g. Current assets, Direct income */
+            group?: string;
+            parent_id?: number | null;
+            department_id?: number | null;
+            description?: string;
+            bank_name?: string;
+            account_number?: string;
+            ifsc?: string;
+            is_active?: boolean;
+        };
+        /**
+         * @description * `ASSET` - Asset
+         *     * `LIABILITY` - Liability
+         *     * `EQUITY` - Equity
+         *     * `INCOME` - Income
+         *     * `EXPENSE` - Expense
+         * @enum {string}
+         */
+        AccountTypeEnum: "ASSET" | "LIABILITY" | "EQUITY" | "INCOME" | "EXPENSE";
         Action: {
             readonly id: number;
             level?: number;
@@ -6300,9 +8404,10 @@ export interface components {
         /**
          * @description * `CANDIDATE` - Job candidates
          *     * `APPLICANT` - Education students
+         *     * `EMPLOYEE` - Employees
          * @enum {string}
          */
-        AppliesToEnum: "CANDIDATE" | "APPLICANT";
+        AppliesToEnum: "CANDIDATE" | "APPLICANT" | "EMPLOYEE";
         /**
          * @description * `MANAGER` - Requester's manager
          *     * `TEAM_LEAD` - Requester's team leader
@@ -6378,6 +8483,13 @@ export interface components {
          * @enum {string}
          */
         AttendanceStatusEnum: "PRESENT" | "LATE" | "HALF_DAY" | "ABSENT" | "ON_LEAVE";
+        /**
+         * @description * `ALL` - All collections
+         *     * `INVOICES` - Customer invoices (receipts)
+         *     * `FEES` - Student fees
+         * @enum {string}
+         */
+        BasisEnum: "ALL" | "INVOICES" | "FEES";
         Batch: {
             readonly id: number;
             readonly code: string;
@@ -6433,6 +8545,98 @@ export interface components {
          * @enum {string}
          */
         BatchStatusEnum: "PLANNED" | "ONGOING" | "COMPLETED" | "CANCELLED";
+        Bill: {
+            readonly id: number;
+            number: string;
+            readonly vendor: string;
+            /** @description The supplier's invoice number */
+            vendor_ref?: string;
+            /** Format: date */
+            date: string;
+            /** Format: date */
+            due_date?: string | null;
+            place_of_supply?: string;
+            status?: components["schemas"]["BillStatusEnum"];
+            /** Format: decimal */
+            taxable_value?: string;
+            /** Format: decimal */
+            cgst?: string;
+            /** Format: decimal */
+            sgst?: string;
+            /** Format: decimal */
+            igst?: string;
+            /** Format: decimal */
+            total?: string;
+            tds_section?: string;
+            /** Format: decimal */
+            tds_rate?: string;
+            /** Format: decimal */
+            tds_amount?: string;
+            /**
+             * Format: decimal
+             * @description Total less TDS
+             */
+            payable?: string;
+            /** Format: decimal */
+            paid_amount?: string;
+            /** Format: decimal */
+            readonly balance: string;
+            notes?: string;
+            readonly approval_id: number;
+            readonly journal: string;
+            readonly lines: string;
+            readonly payments: string;
+            readonly department: string;
+            readonly business_unit: string;
+            readonly created_by: components["schemas"]["UserMini"];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        BillRequest: {
+            number: string;
+            /** @description The supplier's invoice number */
+            vendor_ref?: string;
+            /** Format: date */
+            date: string;
+            /** Format: date */
+            due_date?: string | null;
+            place_of_supply?: string;
+            status?: components["schemas"]["BillStatusEnum"];
+            /** Format: decimal */
+            taxable_value?: string;
+            /** Format: decimal */
+            cgst?: string;
+            /** Format: decimal */
+            sgst?: string;
+            /** Format: decimal */
+            igst?: string;
+            /** Format: decimal */
+            total?: string;
+            tds_section?: string;
+            /** Format: decimal */
+            tds_rate?: string;
+            /** Format: decimal */
+            tds_amount?: string;
+            /**
+             * Format: decimal
+             * @description Total less TDS
+             */
+            payable?: string;
+            /** Format: decimal */
+            paid_amount?: string;
+            notes?: string;
+        };
+        /**
+         * @description * `DRAFT` - Draft
+         *     * `PENDING` - Awaiting approval
+         *     * `APPROVED` - Approved
+         *     * `PARTIAL` - Part paid
+         *     * `PAID` - Paid
+         *     * `REJECTED` - Rejected
+         *     * `CANCELLED` - Cancelled
+         * @enum {string}
+         */
+        BillStatusEnum: "DRAFT" | "PENDING" | "APPROVED" | "PARTIAL" | "PAID" | "REJECTED" | "CANCELLED";
         /**
          * @description * `FIXED` - Fixed price
          *     * `TM` - Time & materials
@@ -6443,6 +8647,28 @@ export interface components {
         BillingTypeEnum: "FIXED" | "TM" | "RETAINER" | "NON_BILLABLE";
         /** @enum {unknown} */
         BlankEnum: "";
+        Budget: {
+            readonly id: number;
+            /** @description e.g. 2026-27 */
+            financial_year: string;
+            readonly account: string;
+            /** @description 12 amounts, April to March */
+            months?: unknown;
+            /** Format: decimal */
+            amount?: string;
+            notes?: string;
+            readonly department: string;
+            readonly business_unit: string;
+        };
+        BudgetRequest: {
+            /** @description e.g. 2026-27 */
+            financial_year: string;
+            /** @description 12 amounts, April to March */
+            months?: unknown;
+            /** Format: decimal */
+            amount?: string;
+            notes?: string;
+        };
         BusinessUnit: {
             readonly id: number;
             name: string;
@@ -6717,6 +8943,26 @@ export interface components {
             is_active?: boolean;
             items: components["schemas"]["ChecklistItemRequest"][];
         };
+        ClearanceItem: {
+            readonly id: number;
+            /** @description Who signs it off: Manager, IT, Finance, Admin, HR */
+            area: string;
+            item: string;
+            done?: boolean;
+            readonly done_by: string;
+            /** Format: date-time */
+            done_at?: string | null;
+            note?: string;
+        };
+        ClearanceItemRequest: {
+            /** @description Who signs it off: Manager, IT, Finance, Admin, HR */
+            area: string;
+            item: string;
+            done?: boolean;
+            /** Format: date-time */
+            done_at?: string | null;
+            note?: string;
+        };
         /**
          * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
          *
@@ -6736,6 +8982,10 @@ export interface components {
             /** Format: uri */
             website?: string;
             address?: string;
+            gstin?: string;
+            pan?: string;
+            /** @description GST state code (place of supply) */
+            state_code?: string;
             notes?: string;
             readonly account_manager: components["schemas"]["UserMini"];
             readonly department: string;
@@ -6781,6 +9031,10 @@ export interface components {
             /** Format: uri */
             website?: string;
             address?: string;
+            gstin?: string;
+            pan?: string;
+            /** @description GST state code (place of supply) */
+            state_code?: string;
             notes?: string;
             account_manager_id?: number | null;
             department_id?: number | null;
@@ -6830,6 +9084,46 @@ export interface components {
         CommentRequest: {
             body: string;
         };
+        Commission: {
+            readonly id: number;
+            readonly earner: components["schemas"]["EarnerEnum"];
+            readonly user: number | null;
+            readonly partner: number | null;
+            readonly earner_name: string;
+            readonly plan: number | null;
+            readonly plan_name: string;
+            readonly source_type: string;
+            readonly source_id: number;
+            readonly source_label: string;
+            readonly source_link: string;
+            /** Format: date */
+            readonly date: string;
+            readonly department: number | null;
+            readonly department_name: string;
+            /** Format: decimal */
+            readonly base_amount: string;
+            /** Format: decimal */
+            readonly rate: string;
+            /** Format: decimal */
+            readonly amount: string;
+            readonly status: components["schemas"]["CommissionStatusEnum"];
+            readonly status_label: string;
+            /** Format: date-time */
+            readonly approved_at: string | null;
+            /** Format: date */
+            readonly paid_on: string | null;
+            readonly journal: number | null;
+            readonly payment_journal: number | null;
+            readonly note: string;
+        };
+        /**
+         * @description * `ACCRUED` - Accrued
+         *     * `APPROVED` - Approved
+         *     * `PAID` - Paid
+         *     * `CANCELLED` - Cancelled
+         * @enum {string}
+         */
+        CommissionStatusEnum: "ACCRUED" | "APPROVED" | "PAID" | "CANCELLED";
         /** @description Adds a ``custom_fields`` object backed by the model's ``custom_data`` JSON column. */
         Contact: {
             readonly id: number;
@@ -7026,7 +9320,7 @@ export interface components {
             department_id?: number | null;
             key: string;
             label: string;
-            type?: components["schemas"]["TypeEnum"];
+            type?: components["schemas"]["CustomFieldDefinitionTypeEnum"];
             /** @description Choices for select fields */
             options?: unknown;
             required?: boolean;
@@ -7042,7 +9336,7 @@ export interface components {
             department_id?: number | null;
             key: string;
             label: string;
-            type?: components["schemas"]["TypeEnum"];
+            type?: components["schemas"]["CustomFieldDefinitionTypeEnum"];
             /** @description Choices for select fields */
             options?: unknown;
             required?: boolean;
@@ -7050,6 +9344,21 @@ export interface components {
             position?: number;
             is_active?: boolean;
         };
+        /**
+         * @description * `TEXT` - Text
+         *     * `LONG_TEXT` - Long text
+         *     * `NUMBER` - Number
+         *     * `DECIMAL` - Decimal
+         *     * `DATE` - Date
+         *     * `BOOLEAN` - Checkbox
+         *     * `SELECT` - Select
+         *     * `MULTI_SELECT` - Multi-select
+         *     * `EMAIL` - Email
+         *     * `PHONE` - Phone
+         *     * `URL` - URL
+         * @enum {string}
+         */
+        CustomFieldDefinitionTypeEnum: "TEXT" | "LONG_TEXT" | "NUMBER" | "DECIMAL" | "DATE" | "BOOLEAN" | "SELECT" | "MULTI_SELECT" | "EMAIL" | "PHONE" | "URL";
         /**
          * @description * `SUBMITTED` - Submitted
          *     * `APPROVED` - Approved
@@ -7270,12 +9579,87 @@ export interface components {
             is_active?: boolean;
         };
         /**
+         * @description * `STAFF` - Salesperson
+         *     * `PARTNER` - Partner
+         * @enum {string}
+         */
+        EarnerEnum: "STAFF" | "PARTNER";
+        /**
          * @description * `PENDING` - Not checked
          *     * `ELIGIBLE` - Eligible
          *     * `NOT_ELIGIBLE` - Not eligible
          * @enum {string}
          */
         EligibilityEnum: "PENDING" | "ELIGIBLE" | "NOT_ELIGIBLE";
+        EmployeeProfile: {
+            readonly id: number;
+            readonly person: string;
+            readonly status: components["schemas"]["EmployeeProfileStatusEnum"];
+            /** Format: date */
+            readonly joined_on: string;
+            /** Format: date */
+            date_of_birth?: string | null;
+            gender?: string;
+            /** Format: email */
+            personal_email?: string;
+            address?: string;
+            emergency_contact?: string;
+            readonly shift: components["schemas"]["Shift"];
+            shift_id?: number | null;
+            /** Format: date */
+            probation_end?: string | null;
+            /** Format: date */
+            confirmed_on?: string | null;
+            notice_days?: number;
+            /** Format: date */
+            readonly last_working_day: string | null;
+            readonly pan_last4: string;
+            /** @description EPF universal account number */
+            uan?: string;
+            esi_number?: string;
+            /** @description GST state code where professional tax is paid */
+            pt_state?: string;
+            tax_regime?: components["schemas"]["TaxRegimeEnum"];
+            bank_name?: string;
+            readonly bank_account_last4: string;
+            bank_ifsc?: string;
+            readonly can_edit: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        EmployeeProfileRequest: {
+            /** Format: date */
+            date_of_birth?: string | null;
+            gender?: string;
+            /** Format: email */
+            personal_email?: string;
+            address?: string;
+            emergency_contact?: string;
+            shift_id?: number | null;
+            /** Format: date */
+            probation_end?: string | null;
+            /** Format: date */
+            confirmed_on?: string | null;
+            notice_days?: number;
+            pan?: string;
+            /** @description EPF universal account number */
+            uan?: string;
+            esi_number?: string;
+            /** @description GST state code where professional tax is paid */
+            pt_state?: string;
+            tax_regime?: components["schemas"]["TaxRegimeEnum"];
+            bank_name?: string;
+            bank_account?: string;
+            bank_ifsc?: string;
+        };
+        /**
+         * @description * `PROBATION` - On probation
+         *     * `CONFIRMED` - Confirmed
+         *     * `NOTICE` - Serving notice
+         *     * `SEPARATED` - Left
+         * @enum {string}
+         */
+        EmployeeProfileStatusEnum: "PROBATION" | "CONFIRMED" | "NOTICE" | "SEPARATED";
         /**
          * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
          *
@@ -7656,6 +10040,13 @@ export interface components {
          * @enum {string}
          */
         FeedbackSourceEnum: "EMPLOYER" | "CANDIDATE" | "CONSULTANT";
+        /**
+         * @description * `csv` - CSV
+         *     * `xlsx` - Excel
+         *     * `pdf` - PDF
+         * @enum {string}
+         */
+        FormatEnum: "csv" | "xlsx" | "pdf";
         ImportJob: {
             readonly id: number;
             readonly entity: string;
@@ -7847,6 +10238,137 @@ export interface components {
          * @enum {string}
          */
         InterviewStatusEnum: "SCHEDULED" | "COMPLETED" | "NO_SHOW" | "CANCELLED";
+        Invoice: {
+            readonly id: number;
+            kind?: components["schemas"]["InvoiceKindEnum"];
+            number?: string | null;
+            status?: components["schemas"]["InvoiceStatusEnum"];
+            /** Format: date */
+            date: string;
+            /** Format: date */
+            due_date?: string | null;
+            readonly against: string;
+            readonly client: string;
+            readonly contact: string;
+            bill_to_name: string;
+            bill_to_address?: string;
+            bill_to_gstin?: string;
+            /** Format: email */
+            bill_to_email?: string;
+            /** @description GST state code of the place of supply */
+            place_of_supply: string;
+            reverse_charge?: boolean;
+            /** Format: decimal */
+            subtotal?: string;
+            /** Format: decimal */
+            discount?: string;
+            /** Format: decimal */
+            taxable_value?: string;
+            /** Format: decimal */
+            cgst?: string;
+            /** Format: decimal */
+            sgst?: string;
+            /** Format: decimal */
+            igst?: string;
+            /** Format: decimal */
+            round_off?: string;
+            /** Format: decimal */
+            total?: string;
+            /** Format: decimal */
+            paid_amount?: string;
+            /** Format: decimal */
+            readonly balance: string;
+            notes?: string;
+            terms?: string;
+            source_type?: string;
+            /** Format: int64 */
+            source_id?: number | null;
+            source_label?: string;
+            readonly department: string;
+            readonly business_unit: string;
+            readonly owner: components["schemas"]["UserMini"];
+            readonly journal: string;
+            /** Format: date-time */
+            issued_at?: string | null;
+            cancelled_reason?: string;
+            irn?: string;
+            /** Format: uri */
+            payment_link_url?: string;
+            reminders_sent?: number;
+            /** Format: date */
+            last_reminder_on?: string | null;
+            readonly lines: string;
+            readonly allocations: string;
+            readonly overdue_days: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `INVOICE` - Tax invoice
+         *     * `CREDIT_NOTE` - Credit note
+         *     * `DEBIT_NOTE` - Debit note
+         * @enum {string}
+         */
+        InvoiceKindEnum: "INVOICE" | "CREDIT_NOTE" | "DEBIT_NOTE";
+        InvoiceRequest: {
+            kind?: components["schemas"]["InvoiceKindEnum"];
+            number?: string | null;
+            status?: components["schemas"]["InvoiceStatusEnum"];
+            /** Format: date */
+            date: string;
+            /** Format: date */
+            due_date?: string | null;
+            bill_to_name: string;
+            bill_to_address?: string;
+            bill_to_gstin?: string;
+            /** Format: email */
+            bill_to_email?: string;
+            /** @description GST state code of the place of supply */
+            place_of_supply: string;
+            reverse_charge?: boolean;
+            /** Format: decimal */
+            subtotal?: string;
+            /** Format: decimal */
+            discount?: string;
+            /** Format: decimal */
+            taxable_value?: string;
+            /** Format: decimal */
+            cgst?: string;
+            /** Format: decimal */
+            sgst?: string;
+            /** Format: decimal */
+            igst?: string;
+            /** Format: decimal */
+            round_off?: string;
+            /** Format: decimal */
+            total?: string;
+            /** Format: decimal */
+            paid_amount?: string;
+            notes?: string;
+            terms?: string;
+            source_type?: string;
+            /** Format: int64 */
+            source_id?: number | null;
+            source_label?: string;
+            /** Format: date-time */
+            issued_at?: string | null;
+            cancelled_reason?: string;
+            irn?: string;
+            /** Format: uri */
+            payment_link_url?: string;
+            reminders_sent?: number;
+            /** Format: date */
+            last_reminder_on?: string | null;
+        };
+        /**
+         * @description * `DRAFT` - Draft
+         *     * `ISSUED` - Issued
+         *     * `PARTIAL` - Part paid
+         *     * `PAID` - Paid
+         *     * `CANCELLED` - Cancelled
+         * @enum {string}
+         */
+        InvoiceStatusEnum: "DRAFT" | "ISSUED" | "PARTIAL" | "PAID" | "CANCELLED";
         Issue: {
             readonly id: number;
             readonly code: string;
@@ -7933,6 +10455,31 @@ export interface components {
             task_id?: number | null;
             milestone_id?: number | null;
         };
+        Item: {
+            readonly id: number;
+            name: string;
+            /** HSN/SAC */
+            hsn_sac?: string;
+            /** Format: decimal */
+            unit_price?: string;
+            /** Format: decimal */
+            tax_rate?: string;
+            income_account_id?: number | null;
+            department_id?: number | null;
+            is_active?: boolean;
+        };
+        ItemRequest: {
+            name: string;
+            /** HSN/SAC */
+            hsn_sac?: string;
+            /** Format: decimal */
+            unit_price?: string;
+            /** Format: decimal */
+            tax_rate?: string;
+            income_account_id?: number | null;
+            department_id?: number | null;
+            is_active?: boolean;
+        };
         JobCategory: {
             readonly id: number;
             name: string;
@@ -7941,6 +10488,169 @@ export interface components {
         JobCategoryRequest: {
             name: string;
             is_active?: boolean;
+        };
+        Journal: {
+            readonly id: number;
+            number: string;
+            /** Format: date */
+            date: string;
+            kind?: components["schemas"]["JournalKindEnum"];
+            status?: components["schemas"]["JournalStatusEnum"];
+            narration?: string;
+            /** Format: decimal */
+            total?: string;
+            /** Format: date-time */
+            posted_at?: string | null;
+            readonly posted_by: components["schemas"]["UserMini"];
+            readonly created_by: components["schemas"]["UserMini"];
+            readonly department: string;
+            readonly business_unit: string;
+            readonly reverses: string;
+            readonly reversed_by: string;
+            /** @description Why it was reversed or adjusted */
+            reason?: string;
+            source_type?: string;
+            source_label?: string;
+            source_link?: string;
+            readonly approval_id: number;
+            readonly lines: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `JOURNAL` - Journal
+         *     * `OPENING` - Opening balance
+         *     * `INVOICE` - Sales invoice
+         *     * `CREDIT_NOTE` - Credit note
+         *     * `DEBIT_NOTE` - Debit note
+         *     * `RECEIPT` - Receipt
+         *     * `BILL` - Supplier bill
+         *     * `PAYMENT` - Payment voucher
+         *     * `REFUND` - Refund
+         *     * `EXPENSE` - Expense
+         *     * `PAYROLL` - Payroll
+         *     * `TRANSFER` - Contra / transfer
+         *     * `ADJUSTMENT` - Adjustment
+         *     * `REVERSAL` - Reversal
+         * @enum {string}
+         */
+        JournalKindEnum: "JOURNAL" | "OPENING" | "INVOICE" | "CREDIT_NOTE" | "DEBIT_NOTE" | "RECEIPT" | "BILL" | "PAYMENT" | "REFUND" | "EXPENSE" | "PAYROLL" | "TRANSFER" | "ADJUSTMENT" | "REVERSAL";
+        JournalRequest: {
+            number: string;
+            /** Format: date */
+            date: string;
+            kind?: components["schemas"]["JournalKindEnum"];
+            status?: components["schemas"]["JournalStatusEnum"];
+            narration?: string;
+            /** Format: decimal */
+            total?: string;
+            /** Format: date-time */
+            posted_at?: string | null;
+            /** @description Why it was reversed or adjusted */
+            reason?: string;
+            source_type?: string;
+            source_label?: string;
+            source_link?: string;
+        };
+        /**
+         * @description * `DRAFT` - Draft
+         *     * `POSTED` - Posted
+         * @enum {string}
+         */
+        JournalStatusEnum: "DRAFT" | "POSTED";
+        KPIDefinition: {
+            readonly id: number;
+            key: string;
+            name: string;
+            description?: string;
+            department_id?: number | null;
+            readonly department_name: string;
+            business_unit_id?: number | null;
+            readonly business_unit_name: string;
+            kind?: components["schemas"]["KPIDefinitionKindEnum"];
+            source?: string;
+            aggregation?: string;
+            /** @description Field to sum, average or count distinct */
+            field?: string;
+            /** @description Empty = a snapshot (not limited to the period) */
+            date_field?: string;
+            /** @description {"status": ["WON"], "kind": "MEETING"} */
+            filters?: unknown;
+            /** @description Named conditions of the source */
+            flags?: unknown;
+            /** @description e.g. leads_converted / leads_qualified * 100 */
+            formula?: string;
+            unit?: components["schemas"]["UnitEnum"];
+            higher_is_better?: boolean;
+            position?: number;
+            /** @description Off for building blocks used only in formulas */
+            on_scorecard?: boolean;
+            /** @description Seeded from SRS §8 */
+            readonly is_system: boolean;
+            is_active?: boolean;
+        };
+        /**
+         * @description * `METRIC` - Measured from records
+         *     * `FORMULA` - Formula over other KPIs
+         *     * `MANUAL` - Entered each period
+         * @enum {string}
+         */
+        KPIDefinitionKindEnum: "METRIC" | "FORMULA" | "MANUAL";
+        KPIDefinitionRequest: {
+            key: string;
+            name: string;
+            description?: string;
+            department_id?: number | null;
+            business_unit_id?: number | null;
+            kind?: components["schemas"]["KPIDefinitionKindEnum"];
+            source?: string;
+            aggregation?: string;
+            /** @description Field to sum, average or count distinct */
+            field?: string;
+            /** @description Empty = a snapshot (not limited to the period) */
+            date_field?: string;
+            /** @description {"status": ["WON"], "kind": "MEETING"} */
+            filters?: unknown;
+            /** @description Named conditions of the source */
+            flags?: unknown;
+            /** @description e.g. leads_converted / leads_qualified * 100 */
+            formula?: string;
+            unit?: components["schemas"]["UnitEnum"];
+            higher_is_better?: boolean;
+            position?: number;
+            /** @description Off for building blocks used only in formulas */
+            on_scorecard?: boolean;
+            is_active?: boolean;
+        };
+        KPIEntry: {
+            readonly id: number;
+            kpi_id: number;
+            readonly kpi_name: string;
+            /** @default MONTH */
+            period: string;
+            /** Format: date */
+            period_start: string;
+            department?: number | null;
+            business_unit?: number | null;
+            team?: number | null;
+            user?: number | null;
+            /** Format: decimal */
+            value: string;
+            note?: string;
+        };
+        KPIEntryRequest: {
+            kpi_id: number;
+            /** @default MONTH */
+            period: string;
+            /** Format: date */
+            period_start: string;
+            department?: number | null;
+            business_unit?: number | null;
+            team?: number | null;
+            user?: number | null;
+            /** Format: decimal */
+            value: string;
+            note?: string;
         };
         /**
          * @description * `EXPENSE` - Expense
@@ -8409,28 +11119,46 @@ export interface components {
         PaginatedAttachmentList: components["schemas"]["Attachment"][];
         PaginatedAttendanceList: components["schemas"]["Attendance"][];
         PaginatedBatchList: components["schemas"]["Batch"][];
+        PaginatedBillList: components["schemas"]["Bill"][];
         PaginatedCampaignList: components["schemas"]["Campaign"][];
         PaginatedCandidateListList: components["schemas"]["CandidateList"][];
         PaginatedClientList: components["schemas"]["Client"][];
+        PaginatedCommissionList: components["schemas"]["Commission"][];
         PaginatedContactList: components["schemas"]["Contact"][];
         PaginatedContractList: components["schemas"]["Contract"][];
         PaginatedCourseList: components["schemas"]["Course"][];
+        PaginatedEmployeeProfileList: components["schemas"]["EmployeeProfile"][];
         PaginatedEmployerList: components["schemas"]["Employer"][];
         PaginatedExpenseList: components["schemas"]["Expense"][];
         PaginatedFeeList: components["schemas"]["Fee"][];
         PaginatedImportJobList: components["schemas"]["ImportJob"][];
         PaginatedInstitutionList: components["schemas"]["Institution"][];
         PaginatedInterviewList: components["schemas"]["Interview"][];
+        PaginatedInvoiceList: components["schemas"]["Invoice"][];
         PaginatedIssueList: components["schemas"]["Issue"][];
+        PaginatedJournalList: components["schemas"]["Journal"][];
+        PaginatedKPIEntryList: components["schemas"]["KPIEntry"][];
         PaginatedLeadListList: components["schemas"]["LeadList"][];
         PaginatedLeaveRequestList: components["schemas"]["LeaveRequest"][];
         PaginatedNotificationList: components["schemas"]["Notification"][];
+        PaginatedPartnerList: components["schemas"]["Partner"][];
+        PaginatedPaymentLinkList: components["schemas"]["PaymentLink"][];
+        PaginatedPaymentList: components["schemas"]["Payment"][];
+        PaginatedPayrollRunList: components["schemas"]["PayrollRun"][];
+        PaginatedPayslipList: components["schemas"]["Payslip"][];
         PaginatedPlacementList: components["schemas"]["Placement"][];
+        PaginatedPlanList: components["schemas"]["Plan"][];
+        PaginatedPortalAccountList: components["schemas"]["PortalAccount"][];
         PaginatedProgramList: components["schemas"]["Program"][];
         PaginatedProjectList: components["schemas"]["Project"][];
         PaginatedQuotationListList: components["schemas"]["QuotationList"][];
+        PaginatedReceiptList: components["schemas"]["Receipt"][];
+        PaginatedReferralList: components["schemas"]["Referral"][];
+        PaginatedReportJobList: components["schemas"]["ReportJob"][];
         PaginatedRequestList: components["schemas"]["Request"][];
+        PaginatedReviewList: components["schemas"]["Review"][];
         PaginatedSalesTargetList: components["schemas"]["SalesTarget"][];
+        PaginatedSeparationList: components["schemas"]["Separation"][];
         PaginatedServiceFeeList: components["schemas"]["ServiceFee"][];
         PaginatedStudentListList: components["schemas"]["StudentList"][];
         PaginatedStudentVisaList: components["schemas"]["StudentVisa"][];
@@ -8440,12 +11168,73 @@ export interface components {
         PaginatedTimesheetList: components["schemas"]["Timesheet"][];
         PaginatedUserList: components["schemas"]["User"][];
         PaginatedVacancyList: components["schemas"]["Vacancy"][];
+        PaginatedVendorList: components["schemas"]["Vendor"][];
         PaginatedVisaList: components["schemas"]["Visa"][];
+        Partner: {
+            readonly id: number;
+            name: string;
+            kind?: components["schemas"]["PartnerKindEnum"];
+            /** Format: email */
+            email?: string;
+            phone?: string;
+            department?: number | null;
+            /**
+             * Format: decimal
+             * @description Referral fee, % of collections
+             */
+            rate?: string;
+            is_active?: boolean;
+            notes?: string;
+            readonly owner: number | null;
+            readonly owner_name: string;
+            /** @default 0 */
+            readonly referrals: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `REFERRER` - Referrer
+         *     * `AGENT` - Agent
+         *     * `SUB_AGENT` - Sub-agent
+         *     * `ALUMNUS` - Alumni referral
+         * @enum {string}
+         */
+        PartnerKindEnum: "REFERRER" | "AGENT" | "SUB_AGENT" | "ALUMNUS";
+        PartnerRequest: {
+            name: string;
+            kind?: components["schemas"]["PartnerKindEnum"];
+            /** Format: email */
+            email?: string;
+            phone?: string;
+            department?: number | null;
+            /**
+             * Format: decimal
+             * @description Referral fee, % of collections
+             */
+            rate?: string;
+            is_active?: boolean;
+            notes?: string;
+        };
         PatchedAcademyRequest: {
             name?: string;
             description?: string;
             certificate_signatory?: string;
             certificate_signatory_title?: string;
+            is_active?: boolean;
+        };
+        PatchedAccountRequest: {
+            code?: string;
+            name?: string;
+            type?: components["schemas"]["AccountTypeEnum"];
+            kind?: components["schemas"]["AccountKindEnum"];
+            /** @description Reporting group, e.g. Current assets, Direct income */
+            group?: string;
+            parent_id?: number | null;
+            department_id?: number | null;
+            description?: string;
+            bank_name?: string;
+            account_number?: string;
+            ifsc?: string;
             is_active?: boolean;
         };
         PatchedActivityRequest: {
@@ -8550,6 +11339,49 @@ export interface components {
             location?: string;
             status?: components["schemas"]["BatchStatusEnum"];
         };
+        PatchedBillRequest: {
+            number?: string;
+            /** @description The supplier's invoice number */
+            vendor_ref?: string;
+            /** Format: date */
+            date?: string;
+            /** Format: date */
+            due_date?: string | null;
+            place_of_supply?: string;
+            status?: components["schemas"]["BillStatusEnum"];
+            /** Format: decimal */
+            taxable_value?: string;
+            /** Format: decimal */
+            cgst?: string;
+            /** Format: decimal */
+            sgst?: string;
+            /** Format: decimal */
+            igst?: string;
+            /** Format: decimal */
+            total?: string;
+            tds_section?: string;
+            /** Format: decimal */
+            tds_rate?: string;
+            /** Format: decimal */
+            tds_amount?: string;
+            /**
+             * Format: decimal
+             * @description Total less TDS
+             */
+            payable?: string;
+            /** Format: decimal */
+            paid_amount?: string;
+            notes?: string;
+        };
+        PatchedBudgetRequest: {
+            /** @description e.g. 2026-27 */
+            financial_year?: string;
+            /** @description 12 amounts, April to March */
+            months?: unknown;
+            /** Format: decimal */
+            amount?: string;
+            notes?: string;
+        };
         PatchedBusinessUnitRequest: {
             name?: string;
             code?: string;
@@ -8649,6 +11481,10 @@ export interface components {
             /** Format: uri */
             website?: string;
             address?: string;
+            gstin?: string;
+            pan?: string;
+            /** @description GST state code (place of supply) */
+            state_code?: string;
             notes?: string;
             account_manager_id?: number | null;
             department_id?: number | null;
@@ -8728,7 +11564,7 @@ export interface components {
             department_id?: number | null;
             key?: string;
             label?: string;
-            type?: components["schemas"]["TypeEnum"];
+            type?: components["schemas"]["CustomFieldDefinitionTypeEnum"];
             /** @description Choices for select fields */
             options?: unknown;
             required?: boolean;
@@ -8792,6 +11628,31 @@ export interface components {
             /** @description Number and scans are shown only to people allowed to see ID documents */
             is_identity?: boolean;
             is_active?: boolean;
+        };
+        PatchedEmployeeProfileRequest: {
+            /** Format: date */
+            date_of_birth?: string | null;
+            gender?: string;
+            /** Format: email */
+            personal_email?: string;
+            address?: string;
+            emergency_contact?: string;
+            shift_id?: number | null;
+            /** Format: date */
+            probation_end?: string | null;
+            /** Format: date */
+            confirmed_on?: string | null;
+            notice_days?: number;
+            pan?: string;
+            /** @description EPF universal account number */
+            uan?: string;
+            esi_number?: string;
+            /** @description GST state code where professional tax is paid */
+            pt_state?: string;
+            tax_regime?: components["schemas"]["TaxRegimeEnum"];
+            bank_name?: string;
+            bank_account?: string;
+            bank_ifsc?: string;
         };
         /**
          * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
@@ -8871,6 +11732,56 @@ export interface components {
             notes?: string;
             is_active?: boolean;
         };
+        PatchedInvoiceRequest: {
+            kind?: components["schemas"]["InvoiceKindEnum"];
+            number?: string | null;
+            status?: components["schemas"]["InvoiceStatusEnum"];
+            /** Format: date */
+            date?: string;
+            /** Format: date */
+            due_date?: string | null;
+            bill_to_name?: string;
+            bill_to_address?: string;
+            bill_to_gstin?: string;
+            /** Format: email */
+            bill_to_email?: string;
+            /** @description GST state code of the place of supply */
+            place_of_supply?: string;
+            reverse_charge?: boolean;
+            /** Format: decimal */
+            subtotal?: string;
+            /** Format: decimal */
+            discount?: string;
+            /** Format: decimal */
+            taxable_value?: string;
+            /** Format: decimal */
+            cgst?: string;
+            /** Format: decimal */
+            sgst?: string;
+            /** Format: decimal */
+            igst?: string;
+            /** Format: decimal */
+            round_off?: string;
+            /** Format: decimal */
+            total?: string;
+            /** Format: decimal */
+            paid_amount?: string;
+            notes?: string;
+            terms?: string;
+            source_type?: string;
+            /** Format: int64 */
+            source_id?: number | null;
+            source_label?: string;
+            /** Format: date-time */
+            issued_at?: string | null;
+            cancelled_reason?: string;
+            irn?: string;
+            /** Format: uri */
+            payment_link_url?: string;
+            reminders_sent?: number;
+            /** Format: date */
+            last_reminder_on?: string | null;
+        };
         PatchedIssueWriteRequest: {
             project_id?: number;
             title?: string;
@@ -8884,6 +11795,75 @@ export interface components {
             assignee_id?: number | null;
             task_id?: number | null;
             milestone_id?: number | null;
+        };
+        PatchedItemRequest: {
+            name?: string;
+            /** HSN/SAC */
+            hsn_sac?: string;
+            /** Format: decimal */
+            unit_price?: string;
+            /** Format: decimal */
+            tax_rate?: string;
+            income_account_id?: number | null;
+            department_id?: number | null;
+            is_active?: boolean;
+        };
+        PatchedJournalRequest: {
+            number?: string;
+            /** Format: date */
+            date?: string;
+            kind?: components["schemas"]["JournalKindEnum"];
+            status?: components["schemas"]["JournalStatusEnum"];
+            narration?: string;
+            /** Format: decimal */
+            total?: string;
+            /** Format: date-time */
+            posted_at?: string | null;
+            /** @description Why it was reversed or adjusted */
+            reason?: string;
+            source_type?: string;
+            source_label?: string;
+            source_link?: string;
+        };
+        PatchedKPIDefinitionRequest: {
+            key?: string;
+            name?: string;
+            description?: string;
+            department_id?: number | null;
+            business_unit_id?: number | null;
+            kind?: components["schemas"]["KPIDefinitionKindEnum"];
+            source?: string;
+            aggregation?: string;
+            /** @description Field to sum, average or count distinct */
+            field?: string;
+            /** @description Empty = a snapshot (not limited to the period) */
+            date_field?: string;
+            /** @description {"status": ["WON"], "kind": "MEETING"} */
+            filters?: unknown;
+            /** @description Named conditions of the source */
+            flags?: unknown;
+            /** @description e.g. leads_converted / leads_qualified * 100 */
+            formula?: string;
+            unit?: components["schemas"]["UnitEnum"];
+            higher_is_better?: boolean;
+            position?: number;
+            /** @description Off for building blocks used only in formulas */
+            on_scorecard?: boolean;
+            is_active?: boolean;
+        };
+        PatchedKPIEntryRequest: {
+            kpi_id?: number;
+            /** @default MONTH */
+            period: string;
+            /** Format: date */
+            period_start?: string;
+            department?: number | null;
+            business_unit?: number | null;
+            team?: number | null;
+            user?: number | null;
+            /** Format: decimal */
+            value?: string;
+            note?: string;
         };
         /** @description Detail / write serializer. */
         PatchedLeadRequest: {
@@ -8954,6 +11934,21 @@ export interface components {
             amount?: string | null;
             requires_client_approval?: boolean;
         };
+        PatchedPartnerRequest: {
+            name?: string;
+            kind?: components["schemas"]["PartnerKindEnum"];
+            /** Format: email */
+            email?: string;
+            phone?: string;
+            department?: number | null;
+            /**
+             * Format: decimal
+             * @description Referral fee, % of collections
+             */
+            rate?: string;
+            is_active?: boolean;
+            notes?: string;
+        };
         /** @description ``project_id`` on create only; the view checks the caller may change that project. */
         PatchedPaymentRequest: {
             project_id?: number;
@@ -8988,6 +11983,28 @@ export interface components {
             /** Format: date */
             placed_on?: string | null;
             notes?: string;
+        };
+        PatchedPlanRequest: {
+            name?: string;
+            /** @description Empty: every department */
+            department?: number | null;
+            business_unit?: number | null;
+            basis?: components["schemas"]["BasisEnum"];
+            /**
+             * Format: decimal
+             * @description % of the amount collected
+             */
+            rate?: string;
+            /**
+             * Format: decimal
+             * @description Collections below this earn nothing
+             */
+            min_amount?: string;
+            /** Format: date */
+            effective_from?: string;
+            /** Format: date */
+            effective_to?: string | null;
+            is_active?: boolean;
         };
         PatchedPolicyRequest: {
             kind?: components["schemas"]["Kind39cEnum"];
@@ -9101,6 +12118,20 @@ export interface components {
             /** @description Internal only */
             notes?: string;
         };
+        PatchedReviewRequest: {
+            employee_id?: number;
+            /** @description e.g. FY 2026-27 H1 */
+            period?: string;
+            /** Format: date */
+            period_start?: string;
+            /** Format: date */
+            period_end?: string;
+            /** @description 1 (needs improvement) to 5 (outstanding) */
+            rating?: number;
+            strengths?: string;
+            improvements?: string;
+            goals?: string;
+        };
         PatchedRoleRequest: {
             code?: string;
             name?: string;
@@ -9121,11 +12152,48 @@ export interface components {
             is_active?: boolean;
             position?: number;
         };
+        PatchedSalaryStructureRequest: {
+            /** Format: date */
+            effective_from?: string;
+            /** Format: decimal */
+            basic?: string;
+            /** Format: decimal */
+            hra?: string;
+            /** Format: decimal */
+            special_allowance?: string;
+            /** Format: decimal */
+            other_allowances?: string;
+            pf_enabled?: boolean;
+            /** @description Applied only while gross pay is within the ESI limit */
+            esi_enabled?: boolean;
+            /**
+             * Format: decimal
+             * @description Fixed monthly TDS; empty = computed from the tax regime
+             */
+            monthly_tds?: string | null;
+            /** Format: decimal */
+            other_deductions?: string;
+            note?: string;
+        };
         PatchedSalesTargetRequest: {
             period?: components["schemas"]["PeriodEnum"];
             /** Format: date */
             period_start?: string;
-            metric?: components["schemas"]["MetricEnum"];
+            /**
+             * @description A built-in sales metric; or leave empty and choose a KPI
+             *
+             *     * `NEW_LEADS` - New leads
+             *     * `QUALIFIED` - Qualified leads
+             *     * `CONVERSIONS` - Conversions
+             *     * `REVENUE` - Revenue won (₹)
+             *     * `MEETINGS` - Meetings held
+             *     * `CALLS` - Calls made
+             *     * `FOLLOW_UPS` - Follow-ups completed
+             *     * `ADMISSIONS` - Paid admissions
+             *     * `FEE_COLLECTION` - Fee collection (₹)
+             */
+            metric?: components["schemas"]["MetricEnum"] | components["schemas"]["BlankEnum"];
+            kpi_id?: number | null;
             /** Format: decimal */
             target_value?: string;
             department_id?: number | null;
@@ -9146,6 +12214,18 @@ export interface components {
             /** @description Visible to everyone who can open the list */
             is_shared?: boolean;
             position?: number;
+        };
+        PatchedShiftRequest: {
+            name?: string;
+            /** Format: time */
+            start_time?: string;
+            /** Format: time */
+            end_time?: string;
+            grace_minutes?: number;
+            /** @description Weekdays off, 0 = Monday … 6 = Sunday */
+            weekly_offs?: unknown;
+            is_default?: boolean;
+            is_active?: boolean;
         };
         PatchedSlaPolicyRequest: {
             name?: string;
@@ -9327,6 +12407,23 @@ export interface components {
             requirements?: components["schemas"]["RequirementRequest"][];
             recruiter_ids?: number[];
         };
+        PatchedVendorRequest: {
+            name?: string;
+            gstin?: string;
+            pan?: string;
+            state_code?: string;
+            /** Format: email */
+            email?: string;
+            phone?: string;
+            address?: string;
+            /** @description e.g. 194C, 194J */
+            tds_section?: string;
+            /** Format: decimal */
+            tds_rate?: string;
+            expense_account_id?: number | null;
+            bank_details?: string;
+            is_active?: boolean;
+        };
         /** @description Subclass with ``class Meta(VisaSerializerBase.Meta): model = …`` and add the owner field. */
         PatchedVisaRequest: {
             country?: string;
@@ -9365,6 +12462,47 @@ export interface components {
          * @enum {string}
          */
         PaymentKindEnum: "ADVANCE" | "MILESTONE" | "FINAL" | "RETAINER" | "OTHER";
+        PaymentLink: {
+            readonly id: number;
+            readonly kind: components["schemas"]["PaymentLinkKindEnum"];
+            readonly invoice: number | null;
+            readonly installment: number | null;
+            /** Format: decimal */
+            readonly amount: string;
+            readonly description: string;
+            readonly customer_name: string;
+            /** Format: email */
+            readonly customer_email: string;
+            readonly provider: string;
+            /** Format: uri */
+            readonly url: string;
+            readonly status: components["schemas"]["PaymentLinkStatusEnum"];
+            readonly status_label: string;
+            /** Format: date-time */
+            readonly expires_at: string | null;
+            /** Format: date-time */
+            readonly paid_at: string | null;
+            readonly provider_payment_id: string;
+            readonly receipt: number | null;
+            readonly fee_payment: number | null;
+            readonly error: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `INVOICE` - Invoice
+         *     * `INSTALMENT` - Fee instalment
+         * @enum {string}
+         */
+        PaymentLinkKindEnum: "INVOICE" | "INSTALMENT";
+        /**
+         * @description * `CREATED` - Waiting for payment
+         *     * `PAID` - Paid
+         *     * `CANCELLED` - Cancelled
+         *     * `EXPIRED` - Expired
+         * @enum {string}
+         */
+        PaymentLinkStatusEnum: "CREATED" | "PAID" | "CANCELLED" | "EXPIRED";
         PaymentRequest: {
             receipt_no: string;
             /** Format: decimal */
@@ -9375,12 +12513,129 @@ export interface components {
             reference?: string;
             notes?: string;
         };
+        PayrollRun: {
+            readonly id: number;
+            /**
+             * Format: date
+             * @description First day of the month
+             */
+            readonly month: string;
+            readonly status: components["schemas"]["PayrollRunStatusEnum"];
+            readonly employees: number;
+            /** Format: decimal */
+            readonly gross: string;
+            /** Format: decimal */
+            readonly deductions: string;
+            /** Format: decimal */
+            readonly net: string;
+            /**
+             * Format: decimal
+             * @description Employer PF + ESI
+             */
+            readonly employer_cost: string;
+            readonly approval_id: number;
+            readonly journal: number | null;
+            readonly journal_number: string;
+            readonly payment_journal: number | null;
+            readonly payment_journal_number: string;
+            /** Format: date */
+            readonly paid_on: string | null;
+            readonly pay_from: number | null;
+            readonly pay_from_name: string;
+            readonly note: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `DRAFT` - Draft
+         *     * `PENDING` - Waiting for approval
+         *     * `APPROVED` - Approved
+         *     * `PAID` - Paid
+         *     * `REJECTED` - Rejected
+         * @enum {string}
+         */
+        PayrollRunStatusEnum: "DRAFT" | "PENDING" | "APPROVED" | "PAID" | "REJECTED";
+        Payslip: {
+            readonly id: number;
+            number?: string;
+            readonly person: string;
+            /** Format: date */
+            readonly month: string;
+            run: number;
+            readonly run_status: string;
+            readonly department_name: string;
+            days_in_month: number;
+            /** Format: decimal */
+            lop_days?: string;
+            /** Format: decimal */
+            paid_days: string;
+            /** Format: decimal */
+            basic?: string;
+            /** Format: decimal */
+            hra?: string;
+            /** Format: decimal */
+            special_allowance?: string;
+            /** Format: decimal */
+            other_allowances?: string;
+            /** Format: decimal */
+            gross?: string;
+            /** Format: decimal */
+            pf_employee?: string;
+            /** Format: decimal */
+            esi_employee?: string;
+            /** Format: decimal */
+            professional_tax?: string;
+            /** Format: decimal */
+            tds?: string;
+            /** Format: decimal */
+            other_deductions?: string;
+            /** Format: decimal */
+            total_deductions?: string;
+            /** Format: decimal */
+            net_pay?: string;
+            /** Format: decimal */
+            pf_employer?: string;
+            /** Format: decimal */
+            esi_employer?: string;
+            /** @description How LOP and deductions were worked out */
+            notes?: unknown;
+        };
+        Period: {
+            readonly id: number;
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            status?: components["schemas"]["PeriodStatusEnum"];
+            /** Format: date-time */
+            closed_at?: string | null;
+            readonly closed_by: components["schemas"]["UserMini"];
+            note?: string;
+            /** @default 0 */
+            readonly entries: number;
+        };
         /**
          * @description * `MONTH` - Monthly
          *     * `QUARTER` - Quarterly
          * @enum {string}
          */
         PeriodEnum: "MONTH" | "QUARTER";
+        PeriodRequest: {
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            status?: components["schemas"]["PeriodStatusEnum"];
+            /** Format: date-time */
+            closed_at?: string | null;
+            note?: string;
+        };
+        /**
+         * @description * `OPEN` - Open
+         *     * `CLOSED` - Closed
+         * @enum {string}
+         */
+        PeriodStatusEnum: "OPEN" | "CLOSED";
         Pipeline: {
             readonly id: number;
             name: string;
@@ -9453,6 +12708,55 @@ export interface components {
          * @enum {string}
          */
         PlacementStatusEnum: "ASSISTING" | "INTERVIEWING" | "PLACED" | "NOT_PLACED" | "OPTED_OUT";
+        Plan: {
+            readonly id: number;
+            name: string;
+            /** @description Empty: every department */
+            department?: number | null;
+            readonly department_name: string;
+            business_unit?: number | null;
+            readonly business_unit_name: string;
+            basis?: components["schemas"]["BasisEnum"];
+            /**
+             * Format: decimal
+             * @description % of the amount collected
+             */
+            rate: string;
+            /**
+             * Format: decimal
+             * @description Collections below this earn nothing
+             */
+            min_amount?: string;
+            /** Format: date */
+            effective_from: string;
+            /** Format: date */
+            effective_to?: string | null;
+            is_active?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        PlanRequest: {
+            name: string;
+            /** @description Empty: every department */
+            department?: number | null;
+            business_unit?: number | null;
+            basis?: components["schemas"]["BasisEnum"];
+            /**
+             * Format: decimal
+             * @description % of the amount collected
+             */
+            rate: string;
+            /**
+             * Format: decimal
+             * @description Collections below this earn nothing
+             */
+            min_amount?: string;
+            /** Format: date */
+            effective_from: string;
+            /** Format: date */
+            effective_to?: string | null;
+            is_active?: boolean;
+        };
         Policy: {
             readonly id: number;
             kind: components["schemas"]["Kind39cEnum"];
@@ -9489,6 +12793,41 @@ export interface components {
             position?: number;
             steps: components["schemas"]["StepRequest"][];
         };
+        PortalAccount: {
+            readonly id: number;
+            readonly contact: string;
+            readonly client: string;
+            /** Format: email */
+            email: string;
+            status?: components["schemas"]["PortalAccountStatusEnum"];
+            readonly status_label: string;
+            /** Format: date-time */
+            invite_expires_at?: string | null;
+            /** Format: date-time */
+            last_login_at?: string | null;
+            /** Format: date-time */
+            locked_until?: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        PortalAccountRequest: {
+            /** Format: email */
+            email: string;
+            status?: components["schemas"]["PortalAccountStatusEnum"];
+            /** Format: date-time */
+            invite_expires_at?: string | null;
+            /** Format: date-time */
+            last_login_at?: string | null;
+            /** Format: date-time */
+            locked_until?: string | null;
+        };
+        /**
+         * @description * `INVITED` - Invited
+         *     * `ACTIVE` - Active
+         *     * `DISABLED` - Disabled
+         * @enum {string}
+         */
+        PortalAccountStatusEnum: "INVITED" | "ACTIVE" | "DISABLED";
         /**
          * @description * `LOW` - Low
          *     * `MEDIUM` - Medium
@@ -9884,24 +13223,60 @@ export interface components {
             /** @description Internal only */
             notes?: string;
         };
-        /**
-         * @description * `BANK` - Bank transfer
-         *     * `UPI` - UPI
-         *     * `CHEQUE` - Cheque
-         *     * `CARD` - Card
-         *     * `CASH` - Cash
-         * @enum {string}
-         */
-        ReceiptModeEnum: "BANK" | "UPI" | "CHEQUE" | "CARD" | "CASH";
-        ReceiptRequest: {
+        Receipt: {
+            readonly id: number;
             number: string;
-            payment: number;
+            /** Format: date */
+            date: string;
+            readonly client_id: number | null;
+            readonly contact_id: number | null;
+            party_name: string;
             /** Format: decimal */
             amount: string;
+            /**
+             * Format: decimal
+             * @description TDS the customer deducted (claimable)
+             */
+            tds_deducted?: string;
+            mode?: components["schemas"]["ReceiptModeEnum"];
+            readonly deposit_to: string;
+            reference?: string;
+            notes?: string;
+            readonly journal: string;
+            is_cancelled?: boolean;
+            readonly allocations: string;
+            readonly department: string;
+            readonly business_unit: string;
+            readonly created_by: components["schemas"]["UserMini"];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `CASH` - Cash
+         *     * `UPI` - UPI
+         *     * `BANK` - Bank transfer
+         *     * `CHEQUE` - Cheque
+         *     * `CARD` - Card
+         *     * `ONLINE` - Online (payment link)
+         * @enum {string}
+         */
+        ReceiptModeEnum: "CASH" | "UPI" | "BANK" | "CHEQUE" | "CARD" | "ONLINE";
+        ReceiptRequest: {
+            number: string;
             /** Format: date */
-            received_on: string;
+            date: string;
+            party_name: string;
+            /** Format: decimal */
+            amount: string;
+            /**
+             * Format: decimal
+             * @description TDS the customer deducted (claimable)
+             */
+            tds_deducted?: string;
             mode?: components["schemas"]["ReceiptModeEnum"];
             reference?: string;
+            notes?: string;
+            is_cancelled?: boolean;
         };
         /**
          * @description * `STRONG_YES` - Strong yes
@@ -9911,6 +13286,24 @@ export interface components {
          * @enum {string}
          */
         RecommendationEnum: "STRONG_YES" | "YES" | "MAYBE" | "NO";
+        Referral: {
+            readonly id: number;
+            partner: number;
+            readonly partner_name: string;
+            contact: number;
+            readonly contact_name: string;
+            lead?: number | null;
+            readonly department: number | null;
+            note?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ReferralRequest: {
+            partner: number;
+            contact: number;
+            lead?: number | null;
+            note?: string;
+        };
         Refund: {
             readonly id: number;
             /** Format: decimal */
@@ -9943,6 +13336,34 @@ export interface components {
          * @enum {string}
          */
         RefundStatusEnum: "REQUESTED" | "APPROVED" | "REJECTED" | "PAID";
+        ReportJob: {
+            readonly id: number;
+            report: string;
+            readonly label: string;
+            params?: unknown;
+            format?: components["schemas"]["FormatEnum"];
+            readonly status: components["schemas"]["ReportJobStatusEnum"];
+            readonly rows: number;
+            readonly error: string;
+            readonly has_file: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly finished_at: string | null;
+        };
+        ReportJobRequest: {
+            report: string;
+            params?: unknown;
+            format?: components["schemas"]["FormatEnum"];
+        };
+        /**
+         * @description * `QUEUED` - Queued
+         *     * `RUNNING` - Running
+         *     * `DONE` - Ready
+         *     * `FAILED` - Failed
+         * @enum {string}
+         */
+        ReportJobStatusEnum: "QUEUED" | "RUNNING" | "DONE" | "FAILED";
         Request: {
             readonly id: number;
             readonly kind: components["schemas"]["Kind39cEnum"];
@@ -10003,6 +13424,51 @@ export interface components {
          * @enum {string}
          */
         ResultEnum: "PASSED" | "FAILED" | "ON_HOLD";
+        Review: {
+            readonly id: number;
+            readonly person: string;
+            readonly reviewer: string;
+            /** @description e.g. FY 2026-27 H1 */
+            period: string;
+            /** Format: date */
+            period_start: string;
+            /** Format: date */
+            period_end: string;
+            /** @description 1 (needs improvement) to 5 (outstanding) */
+            rating: number;
+            strengths?: string;
+            improvements?: string;
+            goals?: string;
+            readonly status: components["schemas"]["ReviewStatusEnum"];
+            /** Format: date-time */
+            readonly shared_at: string | null;
+            /** Format: date-time */
+            readonly acknowledged_at: string | null;
+            readonly employee_comment: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ReviewRequest: {
+            employee_id: number;
+            /** @description e.g. FY 2026-27 H1 */
+            period: string;
+            /** Format: date */
+            period_start: string;
+            /** Format: date */
+            period_end: string;
+            /** @description 1 (needs improvement) to 5 (outstanding) */
+            rating: number;
+            strengths?: string;
+            improvements?: string;
+            goals?: string;
+        };
+        /**
+         * @description * `DRAFT` - Draft
+         *     * `SHARED` - Shared with employee
+         *     * `ACKNOWLEDGED` - Acknowledged
+         * @enum {string}
+         */
+        ReviewStatusEnum: "DRAFT" | "SHARED" | "ACKNOWLEDGED";
         Role: {
             readonly id: number;
             code: string;
@@ -10082,12 +13548,91 @@ export interface components {
          * @enum {string}
          */
         SalaryPeriodEnum: "MONTH" | "YEAR";
+        SalaryStructure: {
+            readonly id: number;
+            readonly employee_id: number;
+            /** Format: date */
+            effective_from: string;
+            readonly status: components["schemas"]["SalaryStructureStatusEnum"];
+            /** Format: decimal */
+            basic?: string;
+            /** Format: decimal */
+            hra?: string;
+            /** Format: decimal */
+            special_allowance?: string;
+            /** Format: decimal */
+            other_allowances?: string;
+            /** Format: decimal */
+            readonly gross: string;
+            /** Format: decimal */
+            readonly annual_ctc: string;
+            pf_enabled?: boolean;
+            /** @description Applied only while gross pay is within the ESI limit */
+            esi_enabled?: boolean;
+            /**
+             * Format: decimal
+             * @description Fixed monthly TDS; empty = computed from the tax regime
+             */
+            monthly_tds?: string | null;
+            /** Format: decimal */
+            other_deductions?: string;
+            note?: string;
+            readonly approval_id: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        SalaryStructureRequest: {
+            /** Format: date */
+            effective_from: string;
+            /** Format: decimal */
+            basic?: string;
+            /** Format: decimal */
+            hra?: string;
+            /** Format: decimal */
+            special_allowance?: string;
+            /** Format: decimal */
+            other_allowances?: string;
+            pf_enabled?: boolean;
+            /** @description Applied only while gross pay is within the ESI limit */
+            esi_enabled?: boolean;
+            /**
+             * Format: decimal
+             * @description Fixed monthly TDS; empty = computed from the tax regime
+             */
+            monthly_tds?: string | null;
+            /** Format: decimal */
+            other_deductions?: string;
+            note?: string;
+        };
+        /**
+         * @description * `DRAFT` - Draft
+         *     * `PENDING` - Waiting for approval
+         *     * `ACTIVE` - Active
+         *     * `SUPERSEDED` - Superseded
+         *     * `REJECTED` - Rejected
+         * @enum {string}
+         */
+        SalaryStructureStatusEnum: "DRAFT" | "PENDING" | "ACTIVE" | "SUPERSEDED" | "REJECTED";
         SalesTarget: {
             readonly id: number;
             period?: components["schemas"]["PeriodEnum"];
             /** Format: date */
             period_start: string;
-            metric: components["schemas"]["MetricEnum"];
+            /**
+             * @description A built-in sales metric; or leave empty and choose a KPI
+             *
+             *     * `NEW_LEADS` - New leads
+             *     * `QUALIFIED` - Qualified leads
+             *     * `CONVERSIONS` - Conversions
+             *     * `REVENUE` - Revenue won (₹)
+             *     * `MEETINGS` - Meetings held
+             *     * `CALLS` - Calls made
+             *     * `FOLLOW_UPS` - Follow-ups completed
+             *     * `ADMISSIONS` - Paid admissions
+             *     * `FEE_COLLECTION` - Fee collection (₹)
+             */
+            metric?: components["schemas"]["MetricEnum"] | components["schemas"]["BlankEnum"];
+            readonly kpi: string;
             /** Format: decimal */
             target_value: string;
             readonly department: string;
@@ -10106,7 +13651,21 @@ export interface components {
             period?: components["schemas"]["PeriodEnum"];
             /** Format: date */
             period_start: string;
-            metric: components["schemas"]["MetricEnum"];
+            /**
+             * @description A built-in sales metric; or leave empty and choose a KPI
+             *
+             *     * `NEW_LEADS` - New leads
+             *     * `QUALIFIED` - Qualified leads
+             *     * `CONVERSIONS` - Conversions
+             *     * `REVENUE` - Revenue won (₹)
+             *     * `MEETINGS` - Meetings held
+             *     * `CALLS` - Calls made
+             *     * `FOLLOW_UPS` - Follow-ups completed
+             *     * `ADMISSIONS` - Paid admissions
+             *     * `FEE_COLLECTION` - Fee collection (₹)
+             */
+            metric?: components["schemas"]["MetricEnum"] | components["schemas"]["BlankEnum"];
+            kpi_id?: number | null;
             /** Format: decimal */
             target_value: string;
             department_id?: number | null;
@@ -10150,6 +13709,57 @@ export interface components {
          * @enum {string}
          */
         ScanStatusEnum: "PENDING" | "CLEAN" | "INFECTED" | "SKIPPED" | "ERROR";
+        Separation: {
+            readonly id: number;
+            readonly person: string;
+            kind?: components["schemas"]["SeparationKindEnum"];
+            status?: components["schemas"]["SeparationStatusEnum"];
+            /** Format: date */
+            notice_date: string;
+            /** Format: date */
+            last_working_day: string;
+            reason?: string;
+            readonly accepted_by: string;
+            /** Format: date-time */
+            accepted_at?: string | null;
+            exit_interview?: string;
+            /** Format: date-time */
+            completed_at?: string | null;
+            readonly clearance: components["schemas"]["ClearanceItem"][];
+            readonly can_manage: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `RESIGNATION` - Resignation
+         *     * `TERMINATION` - Termination
+         *     * `RETIREMENT` - Retirement
+         *     * `CONTRACT_END` - End of contract
+         * @enum {string}
+         */
+        SeparationKindEnum: "RESIGNATION" | "TERMINATION" | "RETIREMENT" | "CONTRACT_END";
+        SeparationRequest: {
+            kind?: components["schemas"]["SeparationKindEnum"];
+            status?: components["schemas"]["SeparationStatusEnum"];
+            /** Format: date */
+            notice_date: string;
+            /** Format: date */
+            last_working_day: string;
+            reason?: string;
+            /** Format: date-time */
+            accepted_at?: string | null;
+            exit_interview?: string;
+            /** Format: date-time */
+            completed_at?: string | null;
+        };
+        /**
+         * @description * `REQUESTED` - Requested
+         *     * `ACCEPTED` - Accepted, serving notice
+         *     * `COMPLETED` - Completed
+         *     * `WITHDRAWN` - Withdrawn
+         * @enum {string}
+         */
+        SeparationStatusEnum: "REQUESTED" | "ACCEPTED" | "COMPLETED" | "WITHDRAWN";
         /**
          * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
          *
@@ -10210,6 +13820,31 @@ export interface components {
          * @enum {string}
          */
         SeverityEnum: "CRITICAL" | "MAJOR" | "MINOR" | "TRIVIAL";
+        Shift: {
+            readonly id: number;
+            name: string;
+            /** Format: time */
+            start_time: string;
+            /** Format: time */
+            end_time: string;
+            grace_minutes?: number;
+            /** @description Weekdays off, 0 = Monday … 6 = Sunday */
+            weekly_offs?: unknown;
+            is_default?: boolean;
+            is_active?: boolean;
+        };
+        ShiftRequest: {
+            name: string;
+            /** Format: time */
+            start_time: string;
+            /** Format: time */
+            end_time: string;
+            grace_minutes?: number;
+            /** @description Weekdays off, 0 = Monday … 6 = Sunday */
+            weekly_offs?: unknown;
+            is_default?: boolean;
+            is_active?: boolean;
+        };
         Skill: {
             readonly id: number;
             name: string;
@@ -10664,6 +14299,19 @@ export interface components {
             labels?: string[];
             milestone_id?: number | null;
         };
+        TaxRate: {
+            readonly id: number;
+            name: string;
+            /** Format: decimal */
+            rate: string;
+            is_active?: boolean;
+        };
+        /**
+         * @description * `NEW` - New regime
+         *     * `OLD` - Old regime
+         * @enum {string}
+         */
+        TaxRegimeEnum: "NEW" | "OLD";
         Team: {
             readonly id: number;
             name: string;
@@ -10899,20 +14547,13 @@ export interface components {
          */
         TriggerEnum: "lead.created" | "lead.assigned" | "lead.sla_breached" | "followup.due" | "followup.overdue" | "lead.stage_changed" | "lead.won" | "lead.lost" | "payment.overdue" | "academy.admission" | "recruitment.interview_scheduled" | "project.deadline_approaching" | "leave.requested" | "ticket.created" | "ticket.sla_breached" | "deliverable.client_decision" | "milestone.overdue" | "document.expiring" | "visa.decided" | "placement.joined" | "admission.confirmed";
         /**
-         * @description * `TEXT` - Text
-         *     * `LONG_TEXT` - Long text
-         *     * `NUMBER` - Number
-         *     * `DECIMAL` - Decimal
-         *     * `DATE` - Date
-         *     * `BOOLEAN` - Checkbox
-         *     * `SELECT` - Select
-         *     * `MULTI_SELECT` - Multi-select
-         *     * `EMAIL` - Email
-         *     * `PHONE` - Phone
-         *     * `URL` - URL
+         * @description * `COUNT` - Number
+         *     * `MONEY` - Amount (₹)
+         *     * `PERCENT` - Percentage
+         *     * `RATING` - Rating
          * @enum {string}
          */
-        TypeEnum: "TEXT" | "LONG_TEXT" | "NUMBER" | "DECIMAL" | "DATE" | "BOOLEAN" | "SELECT" | "MULTI_SELECT" | "EMAIL" | "PHONE" | "URL";
+        UnitEnum: "COUNT" | "MONEY" | "PERCENT" | "RATING";
         /**
          * @description Serializer mixin. ``sensitive_fields = {"hourly_cost": "people.hourly_cost"}``.
          *
@@ -11170,6 +14811,48 @@ export interface components {
          * @enum {string}
          */
         VacancyStatusEnum: "DRAFT" | "OPEN" | "ON_HOLD" | "FILLED" | "CLOSED";
+        Vendor: {
+            readonly id: number;
+            name: string;
+            gstin?: string;
+            pan?: string;
+            state_code?: string;
+            /** Format: email */
+            email?: string;
+            phone?: string;
+            address?: string;
+            /** @description e.g. 194C, 194J */
+            tds_section?: string;
+            /** Format: decimal */
+            tds_rate?: string;
+            expense_account_id?: number | null;
+            readonly has_bank_details: string;
+            is_active?: boolean;
+            readonly department: string;
+            readonly business_unit: string;
+            /** Format: decimal */
+            readonly outstanding: string;
+            readonly version: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        VendorRequest: {
+            name: string;
+            gstin?: string;
+            pan?: string;
+            state_code?: string;
+            /** Format: email */
+            email?: string;
+            phone?: string;
+            address?: string;
+            /** @description e.g. 194C, 194J */
+            tds_section?: string;
+            /** Format: decimal */
+            tds_rate?: string;
+            expense_account_id?: number | null;
+            bank_details?: string;
+            is_active?: boolean;
+        };
         /** @description Subclass with ``class Meta(VisaSerializerBase.Meta): model = …`` and add the owner field. */
         Visa: {
             readonly id: number;
@@ -13913,6 +17596,139 @@ export interface operations {
             };
         };
     };
+    analytics_jobs_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedReportJobList"];
+                };
+            };
+        };
+    };
+    analytics_jobs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportJobRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReportJobRequest"];
+                "multipart/form-data": components["schemas"]["ReportJobRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportJob"];
+                };
+            };
+        };
+    };
+    analytics_jobs_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportJob"];
+                };
+            };
+        };
+    };
+    analytics_jobs_download_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportJob"];
+                };
+            };
+        };
+    };
+    analytics_reports_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    analytics_reports_retrieve_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     approvals_delegations_list: {
         parameters: {
             query?: {
@@ -15748,6 +19564,535 @@ export interface operations {
             };
         };
     };
+    commissions_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCommissionList"];
+                };
+            };
+        };
+    };
+    commissions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this commission. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Commission"];
+                };
+            };
+        };
+    };
+    commissions_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this commission. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Commission"];
+                };
+            };
+        };
+    };
+    commissions_accrue_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Commission"];
+                };
+            };
+        };
+    };
+    commissions_approve_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Commission"];
+                };
+            };
+        };
+    };
+    commissions_partners_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPartnerList"];
+                };
+            };
+        };
+    };
+    commissions_partners_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PartnerRequest"];
+                "multipart/form-data": components["schemas"]["PartnerRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Partner"];
+                };
+            };
+        };
+    };
+    commissions_partners_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this partner. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Partner"];
+                };
+            };
+        };
+    };
+    commissions_partners_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this partner. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PartnerRequest"];
+                "multipart/form-data": components["schemas"]["PartnerRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Partner"];
+                };
+            };
+        };
+    };
+    commissions_partners_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this partner. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    commissions_partners_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this partner. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPartnerRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPartnerRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPartnerRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Partner"];
+                };
+            };
+        };
+    };
+    commissions_pay_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Commission"];
+                };
+            };
+        };
+    };
+    commissions_plans_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPlanList"];
+                };
+            };
+        };
+    };
+    commissions_plans_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PlanRequest"];
+                "multipart/form-data": components["schemas"]["PlanRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plan"];
+                };
+            };
+        };
+    };
+    commissions_plans_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this commission plan. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plan"];
+                };
+            };
+        };
+    };
+    commissions_plans_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this commission plan. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PlanRequest"];
+                "multipart/form-data": components["schemas"]["PlanRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plan"];
+                };
+            };
+        };
+    };
+    commissions_plans_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this commission plan. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    commissions_plans_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this commission plan. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPlanRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPlanRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPlanRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plan"];
+                };
+            };
+        };
+    };
+    commissions_referrals_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedReferralList"];
+                };
+            };
+        };
+    };
+    commissions_referrals_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReferralRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReferralRequest"];
+                "multipart/form-data": components["schemas"]["ReferralRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Referral"];
+                };
+            };
+        };
+    };
+    commissions_referrals_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this referral. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Referral"];
+                };
+            };
+        };
+    };
+    commissions_referrals_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this referral. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     crm_activities_list: {
         parameters: {
             query?: {
@@ -17570,6 +21915,24 @@ export interface operations {
             };
         };
     };
+    dashboards_company_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     dashboards_department_retrieve: {
         parameters: {
             query?: never;
@@ -17588,7 +21951,61 @@ export interface operations {
             };
         };
     };
+    dashboards_grants_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    dashboards_grants_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     dashboards_me_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    dashboards_operations_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -18336,6 +22753,1721 @@ export interface operations {
             };
         };
     };
+    finance_accounts_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"][];
+                };
+            };
+        };
+    };
+    finance_accounts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AccountRequest"];
+                "multipart/form-data": components["schemas"]["AccountRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+        };
+    };
+    finance_accounts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+        };
+    };
+    finance_accounts_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AccountRequest"];
+                "multipart/form-data": components["schemas"]["AccountRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+        };
+    };
+    finance_accounts_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    finance_accounts_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAccountRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAccountRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAccountRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+        };
+    };
+    finance_accounts_ledger_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+        };
+    };
+    finance_bills_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedBillList"];
+                };
+            };
+        };
+    };
+    finance_bills_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BillRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BillRequest"];
+                "multipart/form-data": components["schemas"]["BillRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"];
+                };
+            };
+        };
+    };
+    finance_bills_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this bill. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"];
+                };
+            };
+        };
+    };
+    finance_bills_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this bill. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BillRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BillRequest"];
+                "multipart/form-data": components["schemas"]["BillRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"];
+                };
+            };
+        };
+    };
+    finance_bills_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this bill. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    finance_bills_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this bill. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedBillRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedBillRequest"];
+                "multipart/form-data": components["schemas"]["PatchedBillRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"];
+                };
+            };
+        };
+    };
+    finance_bills_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this bill. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BillRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BillRequest"];
+                "multipart/form-data": components["schemas"]["BillRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"];
+                };
+            };
+        };
+    };
+    finance_bills_submit_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this bill. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BillRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BillRequest"];
+                "multipart/form-data": components["schemas"]["BillRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"];
+                };
+            };
+        };
+    };
+    finance_budgets_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Budget"][];
+                };
+            };
+        };
+    };
+    finance_budgets_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BudgetRequest"];
+                "multipart/form-data": components["schemas"]["BudgetRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Budget"];
+                };
+            };
+        };
+    };
+    finance_budgets_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this budget. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Budget"];
+                };
+            };
+        };
+    };
+    finance_budgets_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this budget. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BudgetRequest"];
+                "multipart/form-data": components["schemas"]["BudgetRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Budget"];
+                };
+            };
+        };
+    };
+    finance_budgets_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this budget. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    finance_budgets_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this budget. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedBudgetRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedBudgetRequest"];
+                "multipart/form-data": components["schemas"]["PatchedBudgetRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Budget"];
+                };
+            };
+        };
+    };
+    finance_invoices_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedInvoiceList"];
+                };
+            };
+        };
+    };
+    finance_invoices_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InvoiceRequest"];
+                "multipart/form-data": components["schemas"]["InvoiceRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    finance_invoices_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this invoice. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    finance_invoices_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this invoice. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InvoiceRequest"];
+                "multipart/form-data": components["schemas"]["InvoiceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    finance_invoices_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this invoice. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    finance_invoices_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this invoice. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedInvoiceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedInvoiceRequest"];
+                "multipart/form-data": components["schemas"]["PatchedInvoiceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    finance_invoices_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this invoice. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InvoiceRequest"];
+                "multipart/form-data": components["schemas"]["InvoiceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    finance_invoices_issue_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this invoice. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InvoiceRequest"];
+                "multipart/form-data": components["schemas"]["InvoiceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    finance_invoices_pdf_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this invoice. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    finance_invoices_from_project_payment_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InvoiceRequest"];
+                "multipart/form-data": components["schemas"]["InvoiceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    finance_items_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Item"][];
+                };
+            };
+        };
+    };
+    finance_items_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ItemRequest"];
+                "multipart/form-data": components["schemas"]["ItemRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Item"];
+                };
+            };
+        };
+    };
+    finance_items_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Item"];
+                };
+            };
+        };
+    };
+    finance_items_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ItemRequest"];
+                "multipart/form-data": components["schemas"]["ItemRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Item"];
+                };
+            };
+        };
+    };
+    finance_items_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    finance_items_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedItemRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedItemRequest"];
+                "multipart/form-data": components["schemas"]["PatchedItemRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Item"];
+                };
+            };
+        };
+    };
+    finance_journals_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedJournalList"];
+                };
+            };
+        };
+    };
+    finance_journals_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JournalRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["JournalRequest"];
+                "multipart/form-data": components["schemas"]["JournalRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Journal"];
+                };
+            };
+        };
+    };
+    finance_journals_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this journal entry. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Journal"];
+                };
+            };
+        };
+    };
+    finance_journals_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this journal entry. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JournalRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["JournalRequest"];
+                "multipart/form-data": components["schemas"]["JournalRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Journal"];
+                };
+            };
+        };
+    };
+    finance_journals_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this journal entry. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    finance_journals_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this journal entry. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedJournalRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedJournalRequest"];
+                "multipart/form-data": components["schemas"]["PatchedJournalRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Journal"];
+                };
+            };
+        };
+    };
+    finance_journals_post_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this journal entry. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JournalRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["JournalRequest"];
+                "multipart/form-data": components["schemas"]["JournalRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Journal"];
+                };
+            };
+        };
+    };
+    finance_journals_reverse_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this journal entry. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JournalRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["JournalRequest"];
+                "multipart/form-data": components["schemas"]["JournalRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Journal"];
+                };
+            };
+        };
+    };
+    finance_payment_links_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPaymentLinkList"];
+                };
+            };
+        };
+    };
+    finance_payment_links_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentLink"];
+                };
+            };
+        };
+    };
+    finance_payment_links_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentLink"];
+                };
+            };
+        };
+    };
+    finance_payment_links_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentLink"];
+                };
+            };
+        };
+    };
+    finance_payments_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPaymentList"];
+                };
+            };
+        };
+    };
+    finance_payments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentRequest"];
+                "multipart/form-data": components["schemas"]["PaymentRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
+    finance_payments_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this payment. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
+    finance_payments_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this payment. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentRequest"];
+                "multipart/form-data": components["schemas"]["PaymentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
+    finance_periods_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Period"][];
+                };
+            };
+        };
+    };
+    finance_periods_close_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeriodRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PeriodRequest"];
+                "multipart/form-data": components["schemas"]["PeriodRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Period"];
+                };
+            };
+        };
+    };
+    finance_periods_reopen_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeriodRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PeriodRequest"];
+                "multipart/form-data": components["schemas"]["PeriodRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Period"];
+                };
+            };
+        };
+    };
+    finance_receipts_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedReceiptList"];
+                };
+            };
+        };
+    };
+    finance_receipts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReceiptRequest"];
+                "multipart/form-data": components["schemas"]["ReceiptRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    finance_receipts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this receipt. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    finance_receipts_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this receipt. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReceiptRequest"];
+                "multipart/form-data": components["schemas"]["ReceiptRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    finance_reports_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    finance_summary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    finance_tax_rates_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxRate"][];
+                };
+            };
+        };
+    };
+    finance_vendors_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedVendorList"];
+                };
+            };
+        };
+    };
+    finance_vendors_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VendorRequest"];
+                "multipart/form-data": components["schemas"]["VendorRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vendor"];
+                };
+            };
+        };
+    };
+    finance_vendors_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this vendor. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vendor"];
+                };
+            };
+        };
+    };
+    finance_vendors_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this vendor. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VendorRequest"];
+                "multipart/form-data": components["schemas"]["VendorRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vendor"];
+                };
+            };
+        };
+    };
+    finance_vendors_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this vendor. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    finance_vendors_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this vendor. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedVendorRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedVendorRequest"];
+                "multipart/form-data": components["schemas"]["PatchedVendorRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vendor"];
+                };
+            };
+        };
+    };
     health_retrieve: {
         parameters: {
             query?: never;
@@ -18369,6 +24501,1037 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    hr_employees_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedEmployeeProfileList"];
+                };
+            };
+        };
+    };
+    hr_employees_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeProfile"];
+                };
+            };
+        };
+    };
+    hr_employees_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EmployeeProfileRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EmployeeProfileRequest"];
+                "multipart/form-data": components["schemas"]["EmployeeProfileRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeProfile"];
+                };
+            };
+        };
+    };
+    hr_employees_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEmployeeProfileRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEmployeeProfileRequest"];
+                "multipart/form-data": components["schemas"]["PatchedEmployeeProfileRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeProfile"];
+                };
+            };
+        };
+    };
+    hr_employees_confirm_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EmployeeProfileRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EmployeeProfileRequest"];
+                "multipart/form-data": components["schemas"]["EmployeeProfileRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeProfile"];
+                };
+            };
+        };
+    };
+    hr_employees_documents_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeProfile"];
+                };
+            };
+        };
+    };
+    hr_employees_documents_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EmployeeProfileRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EmployeeProfileRequest"];
+                "multipart/form-data": components["schemas"]["EmployeeProfileRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeProfile"];
+                };
+            };
+        };
+    };
+    hr_employees_documents_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_employees_documents_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEmployeeProfileRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEmployeeProfileRequest"];
+                "multipart/form-data": components["schemas"]["PatchedEmployeeProfileRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeProfile"];
+                };
+            };
+        };
+    };
+    hr_employees_documents_create_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc_id: string;
+                id: string;
+                verb: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EmployeeProfileRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EmployeeProfileRequest"];
+                "multipart/form-data": components["schemas"]["EmployeeProfileRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeProfile"];
+                };
+            };
+        };
+    };
+    hr_employees_documents_apply_checklist_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EmployeeProfileRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EmployeeProfileRequest"];
+                "multipart/form-data": components["schemas"]["EmployeeProfileRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeProfile"];
+                };
+            };
+        };
+    };
+    hr_employees_form16_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeProfile"];
+                };
+            };
+        };
+    };
+    hr_employees_salary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeProfile"];
+                };
+            };
+        };
+    };
+    hr_employees_salary_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EmployeeProfileRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EmployeeProfileRequest"];
+                "multipart/form-data": components["schemas"]["EmployeeProfileRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeProfile"];
+                };
+            };
+        };
+    };
+    hr_employees_me_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeProfile"];
+                };
+            };
+        };
+    };
+    hr_reviews_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedReviewList"];
+                };
+            };
+        };
+    };
+    hr_reviews_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReviewRequest"];
+                "multipart/form-data": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Review"];
+                };
+            };
+        };
+    };
+    hr_reviews_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Review"];
+                };
+            };
+        };
+    };
+    hr_reviews_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReviewRequest"];
+                "multipart/form-data": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Review"];
+                };
+            };
+        };
+    };
+    hr_reviews_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_reviews_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedReviewRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedReviewRequest"];
+                "multipart/form-data": components["schemas"]["PatchedReviewRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Review"];
+                };
+            };
+        };
+    };
+    hr_reviews_acknowledge_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReviewRequest"];
+                "multipart/form-data": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Review"];
+                };
+            };
+        };
+    };
+    hr_reviews_share_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReviewRequest"];
+                "multipart/form-data": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Review"];
+                };
+            };
+        };
+    };
+    hr_salaries_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalaryStructure"];
+                };
+            };
+        };
+    };
+    hr_salaries_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalaryStructureRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SalaryStructureRequest"];
+                "multipart/form-data": components["schemas"]["SalaryStructureRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalaryStructure"];
+                };
+            };
+        };
+    };
+    hr_salaries_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_salaries_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSalaryStructureRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSalaryStructureRequest"];
+                "multipart/form-data": components["schemas"]["PatchedSalaryStructureRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalaryStructure"];
+                };
+            };
+        };
+    };
+    hr_salaries_submit_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalaryStructureRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SalaryStructureRequest"];
+                "multipart/form-data": components["schemas"]["SalaryStructureRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalaryStructure"];
+                };
+            };
+        };
+    };
+    hr_separations_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedSeparationList"];
+                };
+            };
+        };
+    };
+    hr_separations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeparationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SeparationRequest"];
+                "multipart/form-data": components["schemas"]["SeparationRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Separation"];
+                };
+            };
+        };
+    };
+    hr_separations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this separation. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Separation"];
+                };
+            };
+        };
+    };
+    hr_separations_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this separation. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeparationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SeparationRequest"];
+                "multipart/form-data": components["schemas"]["SeparationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Separation"];
+                };
+            };
+        };
+    };
+    hr_separations_clearance_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this separation. */
+                id: number;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeparationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SeparationRequest"];
+                "multipart/form-data": components["schemas"]["SeparationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Separation"];
+                };
+            };
+        };
+    };
+    hr_separations_complete_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this separation. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeparationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SeparationRequest"];
+                "multipart/form-data": components["schemas"]["SeparationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Separation"];
+                };
+            };
+        };
+    };
+    hr_separations_withdraw_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this separation. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeparationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SeparationRequest"];
+                "multipart/form-data": components["schemas"]["SeparationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Separation"];
+                };
+            };
+        };
+    };
+    hr_shifts_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Shift"][];
+                };
+            };
+        };
+    };
+    hr_shifts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ShiftRequest"];
+                "multipart/form-data": components["schemas"]["ShiftRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Shift"];
+                };
+            };
+        };
+    };
+    hr_shifts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this shift. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Shift"];
+                };
+            };
+        };
+    };
+    hr_shifts_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this shift. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ShiftRequest"];
+                "multipart/form-data": components["schemas"]["ShiftRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Shift"];
+                };
+            };
+        };
+    };
+    hr_shifts_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this shift. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_shifts_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this shift. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedShiftRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedShiftRequest"];
+                "multipart/form-data": components["schemas"]["PatchedShiftRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Shift"];
+                };
             };
         };
     };
@@ -18571,6 +25734,410 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Issue"];
                 };
+            };
+        };
+    };
+    kpi_definitions_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KPIDefinition"][];
+                };
+            };
+        };
+    };
+    kpi_definitions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KPIDefinitionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["KPIDefinitionRequest"];
+                "multipart/form-data": components["schemas"]["KPIDefinitionRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KPIDefinition"];
+                };
+            };
+        };
+    };
+    kpi_definitions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KPIDefinition"];
+                };
+            };
+        };
+    };
+    kpi_definitions_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KPIDefinitionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["KPIDefinitionRequest"];
+                "multipart/form-data": components["schemas"]["KPIDefinitionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KPIDefinition"];
+                };
+            };
+        };
+    };
+    kpi_definitions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    kpi_definitions_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedKPIDefinitionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedKPIDefinitionRequest"];
+                "multipart/form-data": components["schemas"]["PatchedKPIDefinitionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KPIDefinition"];
+                };
+            };
+        };
+    };
+    kpi_definitions_baseline_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KPIDefinition"];
+                };
+            };
+        };
+    };
+    kpi_definitions_load_defaults_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KPIDefinitionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["KPIDefinitionRequest"];
+                "multipart/form-data": components["schemas"]["KPIDefinitionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KPIDefinition"];
+                };
+            };
+        };
+    };
+    kpi_definitions_preview_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KPIDefinitionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["KPIDefinitionRequest"];
+                "multipart/form-data": components["schemas"]["KPIDefinitionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KPIDefinition"];
+                };
+            };
+        };
+    };
+    kpi_definitions_sources_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KPIDefinition"];
+                };
+            };
+        };
+    };
+    kpi_entries_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedKPIEntryList"];
+                };
+            };
+        };
+    };
+    kpi_entries_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KPIEntryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["KPIEntryRequest"];
+                "multipart/form-data": components["schemas"]["KPIEntryRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KPIEntry"];
+                };
+            };
+        };
+    };
+    kpi_entries_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this kpi entry. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KPIEntry"];
+                };
+            };
+        };
+    };
+    kpi_entries_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this kpi entry. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KPIEntryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["KPIEntryRequest"];
+                "multipart/form-data": components["schemas"]["KPIEntryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KPIEntry"];
+                };
+            };
+        };
+    };
+    kpi_entries_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this kpi entry. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    kpi_entries_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this kpi entry. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedKPIEntryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedKPIEntryRequest"];
+                "multipart/form-data": components["schemas"]["PatchedKPIEntryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KPIEntry"];
+                };
+            };
+        };
+    };
+    kpi_scorecard_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -19478,6 +27045,698 @@ export interface operations {
         };
     };
     organisation_tree_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pay_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pay_test_payment_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    payments_razorpay_webhook_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    payroll_payslips_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPayslipList"];
+                };
+            };
+        };
+    };
+    payroll_payslips_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payslip"];
+                };
+            };
+        };
+    };
+    payroll_payslips_pdf_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payslip"];
+                };
+            };
+        };
+    };
+    payroll_runs_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPayrollRunList"];
+                };
+            };
+        };
+    };
+    payroll_runs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRun"];
+                };
+            };
+        };
+    };
+    payroll_runs_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRun"];
+                };
+            };
+        };
+    };
+    payroll_runs_pay_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRun"];
+                };
+            };
+        };
+    };
+    payroll_runs_payslips_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRun"];
+                };
+            };
+        };
+    };
+    payroll_runs_recompute_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRun"];
+                };
+            };
+        };
+    };
+    payroll_runs_statutory_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRun"];
+                };
+            };
+        };
+    };
+    payroll_runs_submit_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRun"];
+                };
+            };
+        };
+    };
+    portal_accounts_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPortalAccountList"];
+                };
+            };
+        };
+    };
+    portal_accounts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalAccountRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PortalAccountRequest"];
+                "multipart/form-data": components["schemas"]["PortalAccountRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalAccount"];
+                };
+            };
+        };
+    };
+    portal_accounts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalAccount"];
+                };
+            };
+        };
+    };
+    portal_accounts_disable_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalAccountRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PortalAccountRequest"];
+                "multipart/form-data": components["schemas"]["PortalAccountRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalAccount"];
+                };
+            };
+        };
+    };
+    portal_accounts_resend_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalAccountRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PortalAccountRequest"];
+                "multipart/form-data": components["schemas"]["PortalAccountRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalAccount"];
+                };
+            };
+        };
+    };
+    portal_applications_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    portal_auth_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    portal_auth_login_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    portal_auth_logout_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    portal_certificates_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    portal_certificates_pdf_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    portal_documents_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    portal_documents_upload_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    portal_fees_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    portal_fees_pay_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    portal_invoices_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    portal_invoices_pay_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    portal_invoices_pdf_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    portal_me_retrieve: {
         parameters: {
             query?: never;
             header?: never;

@@ -48,6 +48,7 @@ class ChecklistTemplate(TimeStampedModel):
     class AppliesTo(models.TextChoices):
         CANDIDATE = "CANDIDATE", "Job candidates"
         APPLICANT = "APPLICANT", "Education students"
+        EMPLOYEE = "EMPLOYEE", "Employees"
 
     name = models.CharField(max_length=120)
     department = models.ForeignKey("orgs.Department", on_delete=models.CASCADE, related_name="checklists")

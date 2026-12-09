@@ -105,7 +105,10 @@ class SalesTarget(OrgOwnedModel):
 
     period = models.CharField(max_length=7, choices=Period.choices, default=Period.MONTH)
     period_start = models.DateField(db_index=True)
-    metric = models.CharField(max_length=14, choices=Metric.choices)
+    metric = models.CharField(max_length=14, choices=Metric.choices, blank=True,
+                              help_text="A built-in sales metric; or leave empty and choose a KPI")
+    kpi = models.ForeignKey("kpi.KPIDefinition", null=True, blank=True, on_delete=models.PROTECT,
+                            related_name="targets")
     target_value = models.DecimalField(max_digits=14, decimal_places=2)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.CASCADE,
                              related_name="sales_targets", help_text="Empty = a team/unit/department target")
@@ -118,8 +121,10 @@ class SalesTarget(OrgOwnedModel):
     class Meta:
         ordering = ["-period_start", "metric"]
         constraints = [models.UniqueConstraint(
-            fields=["period", "period_start", "metric", "department", "business_unit", "team", "user"],
-            name="uniq_sales_target", nulls_distinct=False)]
+            fields=["period", "period_start", "metric", "kpi", "department", "business_unit", "team", "user"],
+            name="uniq_sales_target", nulls_distinct=False),
+            models.CheckConstraint(condition=~models.Q(metric="") | models.Q(kpi__isnull=False),
+                                   name="target_metric_or_kpi")]
 
     @property
     def level(self) -> str:

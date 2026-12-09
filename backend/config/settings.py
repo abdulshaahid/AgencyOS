@@ -11,6 +11,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import dj_database_url
+from celery.schedules import crontab
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -84,6 +85,12 @@ INSTALLED_APPS = [
     "apps.documents",
     "apps.recruitment",
     "apps.admissions",
+    "apps.finance",
+    "apps.hr",
+    "apps.kpi",
+    "apps.reports",
+    "apps.portal",
+    "apps.commissions",
 ]
 
 MIDDLEWARE = [
@@ -316,6 +323,8 @@ CELERY_BEAT_SCHEDULE = {
     "run-scheduled-automations": {"task": "apps.automation.tasks.run_scheduled_automations", "schedule": 5 * 60},
     "refresh-approval-delegates": {"task": "apps.approvals.tasks.refresh_delegates", "schedule": 30 * 60},
     "prune-idempotency-keys": {"task": "apps.core.tasks.prune_idempotency_keys", "schedule": 6 * 60 * 60},
+    "payment-reminders": {"task": "apps.finance.tasks.send_payment_reminders",
+                          "schedule": crontab(hour=9, minute=30)},
 }
 
 # --- Email (notifications) -------------------------------------------------
@@ -328,6 +337,14 @@ EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "FyndBiz 360 <no-reply@fyndbiz.local>")
 APP_URL = env("APP_URL", "http://localhost:3005").rstrip("/")
+
+# Online payments (Part C.20). Without keys, payment links run in test mode against the app's own /pay page.
+RAZORPAY_KEY_ID = env("RAZORPAY_KEY_ID", "")
+RAZORPAY_KEY_SECRET = env("RAZORPAY_KEY_SECRET", "")
+RAZORPAY_WEBHOOK_SECRET = env("RAZORPAY_WEBHOOK_SECRET", "")
+# Dunning: days relative to the due date on which reminders go out (negative = before).
+REMINDER_DAYS = [int(d) for d in env("REMINDER_DAYS", "-3,0,7,15,30").split(",") if d.strip()]
+REMINDER_ESCALATE_FROM = int(env("REMINDER_ESCALATE_FROM", "15"))
 
 # --- Business rules --------------------------------------------------------
 AGENCY = {

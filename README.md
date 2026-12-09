@@ -106,6 +106,9 @@ set `MFA_REQUIRED_FOR_PRIVILEGED=false` in `backend/.env`. `rahul@` has a task i
 timesheet. `karan@` is deactivated. `kiran@` (Fynd Tech) sees one FyndAds project through an explicit share, and `kabir@` has
 30 days of extra access to Study Abroad.
 
+**Customer portal** (`/portal`): `student.demo@example.com` / `Agency@2026`, a FyndAds Academy student with fee
+instalments to pay in test mode. Open payment links are listed at `/finance/payment-links`; each opens the public pay page.
+
 ## Roles and access
 
 Access is configurable (Settings → Roles & permissions). Nothing in the code checks a role name: every decision goes
@@ -215,12 +218,41 @@ sessions, a catalogue of institutions and programmes, applications through offer
 **Document checklists** (Settings → Document checklists): checklists per division and track, with validity rules.
 Documents are recorded, verified, rejected or waived; expiring documents warn their owner 30 days ahead.
 
-**Dashboards** (`/dashboard`): *My day* for employees and *Department* for department heads, plus the overview.
+**Finance** (`/finance`, feature flag `finance`): a double-entry ledger with an Indian SME chart of accounts.
+- *Invoices and credit notes*: GST split by place of supply (CGST+SGST in-state, IGST otherwise), per-FY numbers, PDFs,
+  cancellation by reversal. *Receipts* settle invoices and record TDS deducted by the customer.
+- *Supplier bills* with input GST and TDS go through approval, then post and become payable. *Payments* cover bills,
+  expenses (approval above ₹5,000) and transfers between bank, cash and petty cash.
+- *Journals* (manual entries need approval for accountants), *budgets* per department and account, *periods* that can
+  be closed and re-opened, and *statements*: P&L, balance sheet, trial balance, cash flow, ageing, collections, budget
+  versus actual and GSTR-1/3B summaries.
+- *Payment links* on invoices and fee instalments, reconciled once through a signed webhook (test mode until Razorpay
+  keys are set). Reminders go out 3 days before the due date, on it, then 7, 15 and 30 days after, escalating from day 15.
+- *Commissions*: plans per department or unit, partners and referrals; commissions accrue on collections, then are
+  approved (posting the expense) and paid.
+
+**HR and payroll** (`/hr`, `/payroll`): employee records with encrypted PAN and bank details, shifts, documents,
+probation and confirmation, reviews (draft, shared, acknowledged), separations with a clearance checklist. Salary
+structures need approval. Monthly payroll computes loss of pay, PF, ESI, professional tax and TDS, then goes for
+approval (posting salaries) and payment. Everyone sees their own payslips and a Form 16 projection.
+
+**KPIs** (`/kpi`): scorecards for the company, a department, unit, team or person by month or quarter, against last
+period and targets. Standard KPIs for every division are seeded; the builder adds measured, formula or manual KPIs.
+Targets (Central Sales → Targets) can point at any KPI and suggest a figure from the last 90 days.
+
+**Dashboards** (`/dashboard`, `/dashboards`): *My day* for employees and *Department* for department heads. The CEO and
+COO dashboards consolidate finance, sales, people, divisions and operations; directors see only the widgets granted to them.
+
+**Reports** (`/reports/centre`): 18 reports with date, department and unit filters, CSV/XLSX/PDF export, and background
+generation for large ones.
+
+**Customer portal** (`/portal`, feature flag `client-portal`): staff invite a contact from `/portal-access`. Customers see
+their invoices, fees, certificates, application status and requested documents. They can pay online and upload documents.
 
 ## Tests and checks
 
 ```bash
-cd backend && python manage.py test               # 260 tests: API, permission-leak, security, platform, CRM, academy, approvals, automation, IT delivery, sales, support, documents, recruitment, admissions
+cd backend && python manage.py test               # 330 tests: API, permission-leak, security, platform, CRM, academy, approvals, automation, IT delivery, sales, support, documents, recruitment, admissions, finance, payments, HR and payroll, KPIs, reports, portal, commissions
 cd frontend && pnpm typecheck && pnpm lint && pnpm build
 ```
 

@@ -513,9 +513,13 @@ def pay_fee(fee: RegistrationFee, by, data: dict) -> RegistrationFee:
     fee.updated_by = by
     fee.save()
     log_activity(by, "candidate_fee.paid", fee.candidate, label=fee.receipt_number, amount=str(fee.amount))
+    from apps.finance import posting
+
+    posting.candidate_fee_paid(fee, by)
     return fee
 
 
+@transaction.atomic
 def close_fee(fee: RegistrationFee, by, *, status: str, reason: str) -> RegistrationFee:
     S = RegistrationFee.Status
     reason = (reason or "").strip()
@@ -531,6 +535,10 @@ def close_fee(fee: RegistrationFee, by, *, status: str, reason: str) -> Registra
     fee.save()
     log_activity(by, f"candidate_fee.{status.lower()}", fee.candidate, label=fee.receipt_number or fee.kind,
                  amount=str(fee.amount), reason=reason)
+    if status == S.REFUNDED:
+        from apps.finance import posting
+
+        posting.candidate_fee_refunded(fee, by)
     return fee
 
 

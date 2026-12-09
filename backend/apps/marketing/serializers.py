@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from apps.accounts.models import User
 from apps.accounts.serializers import UserMiniSerializer
+from apps.kpi.models import KPIDefinition
 from apps.orgs.models import BusinessUnit, Department, Team
 from apps.rbac.engine import access_for
 
@@ -109,10 +110,13 @@ class SalesTargetSerializer(_Placed):
                                                  allow_null=True, write_only=True)
     level = serializers.CharField(read_only=True)
     progress = serializers.SerializerMethodField()
+    kpi = serializers.SerializerMethodField()
+    kpi_id = serializers.PrimaryKeyRelatedField(source="kpi", queryset=KPIDefinition.objects.filter(is_active=True),
+                                                required=False, allow_null=True, write_only=True)
 
     class Meta:
         model = SalesTarget
-        fields = ["id", "period", "period_start", "metric", "target_value", "department", "department_id",
+        fields = ["id", "period", "period_start", "metric", "kpi", "kpi_id", "target_value", "department", "department_id",
                   "business_unit", "business_unit_id", "team", "team_id", "user", "user_id", "level", "is_baseline",
                   "notes", "progress", "can_edit", "version"]
         read_only_fields = ["version"]
@@ -123,6 +127,10 @@ class SalesTargetSerializer(_Placed):
     def get_team(self, obj):
         return unit(obj, "team")
 
+    def get_kpi(self, obj):
+        k = obj.kpi
+        return {"id": k.pk, "key": k.key, "name": k.name, "unit": k.unit} if k else None
+
     def get_progress(self, obj):
         from .metrics import progress
 
@@ -130,6 +138,10 @@ class SalesTargetSerializer(_Placed):
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
+        metric = attrs.get("metric", getattr(self.instance, "metric", ""))
+        kpi = attrs.get("kpi", getattr(self.instance, "kpi", None))
+        if bool(metric) == bool(kpi):
+            raise serializers.ValidationError({"metric": "Choose either a sales metric or a KPI."})
         start = attrs.get("period_start", getattr(self.instance, "period_start", None))
         period = attrs.get("period", getattr(self.instance, "period", SalesTarget.Period.MONTH))
         if start is not None:

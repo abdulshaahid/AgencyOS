@@ -1,0 +1,5 @@
+Customer name,Mobile,Email,City,Course,Follow up
+Anita Rao,+91 98450 12345,anita@example.com,Kochi,SEO,
+Bad Row,,,Kochi,SEO,
+Anita again,9845012345,,Kochi,SEO,
+Vikram,98450 54321,vikram@example.com,Pune,Ads,2030-01-05 10:00

@@ -21,7 +21,8 @@ HEADER = "Idempotency-Key"
 def idempotent(request, scope: str, run) -> Response:
     key = (request.headers.get(HEADER) or "").strip()
     if not key:
-        return run()
+        with transaction.atomic():  # a payment and its ledger posting succeed or fail together
+            return run()
     if len(key) > 100:
         raise ValidationError({HEADER: "Use a key of at most 100 characters (a UUID is ideal)."})
     existing = IdempotencyKey.objects.filter(user=request.user, key=key).first()

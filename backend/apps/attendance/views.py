@@ -81,7 +81,7 @@ class AttendanceViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, viewsets
         return Response({
             "record": AttendanceSerializer(rec).data if rec else None,
             "on_leave": on_leave,
-            "workday_start": workday_start(today).isoformat(),
+            "workday_start": workday_start(today, request.user).isoformat(),
             "server_time": timezone.now().isoformat(),
         })
 
@@ -92,7 +92,7 @@ class AttendanceViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, viewsets
         mode = request.data.get("mode", AttendanceRecord.Mode.OFFICE)
         if mode not in AttendanceRecord.Mode.values:
             raise ValidationError({"mode": "Choose office or remote."})
-        status = AttendanceRecord.Status.LATE if now > workday_start(today) else AttendanceRecord.Status.PRESENT
+        status = AttendanceRecord.Status.LATE if now > workday_start(today, request.user) else AttendanceRecord.Status.PRESENT
         try:
             with transaction.atomic():
                 rec = AttendanceRecord.objects.create(

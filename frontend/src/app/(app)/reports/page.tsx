@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { subDays, startOfMonth } from "date-fns";
 import { ChartBarIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
@@ -41,7 +42,10 @@ function Reports() {
   return (
     <div>
       <PageHeader icon={<ChartBarIcon />} title="Reports" description={wide ? "Organisation-wide numbers, computed live from logged data." : "Scoped to the departments, teams and projects you can see."}
-        actions={canExport ? <a href={downloadUrl(`/reports/${report}`, { ...params, export: "csv" })}><Button variant="ghost" size="sm"><DownloadSimpleIcon /> Export CSV</Button></a> : undefined}>
+        actions={<>
+          <Link href="/reports/centre"><Button size="sm">All reports</Button></Link>
+          {canExport && <a href={downloadUrl(`/reports/${report}`, { ...params, export: "csv" })}><Button variant="ghost" size="sm"><DownloadSimpleIcon /> Export CSV</Button></a>}
+        </>}>
         <Tabs value={report} onValueChange={(v) => setReport(v as Report)} items={available.map((r) => ({ value: r, label: labels[r] }))} />
       </PageHeader>
 

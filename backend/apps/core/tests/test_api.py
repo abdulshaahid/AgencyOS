@@ -99,6 +99,15 @@ class ProjectScopeTests(Base):
         self.assertEqual(self.as_(self.hr).get("/api/projects").data["count"], 0)
         self.assertEqual(self.as_(self.hr).get("/api/clients").status_code, 403)
 
+    def test_client_gst_details(self):
+        url = f"/api/clients/{self.client_obj.pk}"
+        r = self.as_(self.admin).patch(url, {"gstin": "32abcde1234f1z5", "pan": "abcde1234f"}, format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual((r.data["gstin"], r.data["pan"], r.data["state_code"]), ("32ABCDE1234F1Z5", "ABCDE1234F", "32"))
+        bad = self.as_(self.admin).patch(url, {"gstin": "32ABC"}, format="json")
+        self.assertEqual(bad.status_code, 400)
+        self.assertIn("gstin", bad.data.get("errors", bad.data))
+
     def test_employee_cannot_create_project(self):
         r = self.as_(self.emp).post("/api/projects", {"name": "X", "key": "XX", "client_id": self.client_obj.pk})
         self.assertEqual(r.status_code, 403)

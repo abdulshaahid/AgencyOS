@@ -199,6 +199,9 @@ def record_payment(by, enr: Enrolment, *, amount, paid_on=None, mode=FeePayment.
                                     received_by=by)
     log_activity(by, "academy.payment_recorded", enr, label=f"{pay.receipt_no} · ₹{amount:,.2f}", amount=amount,
                  receipt=pay.receipt_no)
+    from apps.finance import posting
+
+    posting.academy_fee_payment(pay, by)
     if first_payment and enr.status in (E.REGISTERED, E.PAYMENT_PENDING):
         _admission_confirmed(enr, by)
     return pay
@@ -244,6 +247,9 @@ def pay_refund(by, refund: Refund, *, mode: str, reference: str = "", paid_on=No
     refund.paid_on = paid_on or timezone.localdate()
     refund.save()
     log_activity(by, "academy.refund_paid", refund.enrolment, amount=refund.amount)
+    from apps.finance import posting
+
+    posting.academy_refund(refund, by)
     return refund
 
 
