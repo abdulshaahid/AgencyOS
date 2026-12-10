@@ -17,10 +17,10 @@ import type { Paginated } from "@/lib/types";
 import { RequireCapability } from "@/components/shell/guard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { StatCard } from "@/components/ui/card";
+import { Callout, StatCard } from "@/components/ui/card";
 import { Dialog, Sheet } from "@/components/ui/dialog";
 import { Checkbox, Field, Input, Select, Switch, Textarea } from "@/components/ui/input";
-import { Callout, ConfirmDialog, EmptyState, FilterSelect, PageHeader, Prop, Skeleton, Tabs, ViewBar } from "@/components/ui/misc";
+import { ConfirmDialog, EmptyState, FilterSelect, PageHeader, Prop, Skeleton, Tabs, ViewBar } from "@/components/ui/misc";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
 import { errorsOf, type Errors } from "@/features/it/common";
 
@@ -264,7 +264,7 @@ function Breaches() {
   const [editing, setEditing] = useState<Breach | "new" | null>(null);
   const q = useQuery({ queryKey: ["privacy-breaches", status], queryFn: () => api.get<Paginated<Breach>>("/privacy/breaches", { status: status || undefined, page_size: 200 }) });
   const rows = q.data?.results ?? [];
-  const now = Date.now();
+  const [now] = useState(() => Date.now());
   return (
     <>
       <ViewBar className="mb-3">
@@ -366,7 +366,7 @@ function Retention() {
   if (!q.data) return <Skeleton className="h-64" />;
   return (
     <>
-      <p className="mb-4 max-w-2xl text-[14px] text-muted">Personal data is kept only as long as it's needed. Active policies run every night; records that reach their period are erased or deleted. Tax and accounting records are never touched.</p>
+      <p className="mb-4 max-w-2xl text-[14px] text-muted">Personal data is kept only as long as it&apos;s needed. Active policies run every night; records that reach their period are erased or deleted. Tax and accounting records are never touched.</p>
       <div className="flex flex-col divide-y divide-border">
         {q.data.map((r) => (
           <div key={r.key} className="flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
@@ -419,7 +419,7 @@ function NoticeTab() {
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <p className="min-w-0 flex-[1_1_18rem] text-[14px] text-muted">
           {current ? <>Version {current.version} is live at <a href="/privacy-notice" target="_blank" rel="noreferrer" className="text-primary hover:underline">/privacy-notice</a>, published {fmtDate(current.published_at)}.</> : "Nothing is published yet."}
-          {" "}Consents record the version the person saw. A published version can't change: write a new one.
+          {" "}Consents record the version the person saw. A published version can&apos;t change: write a new one.
         </p>
         {canEdit && <Button variant="primary" size="sm" onClick={() => setEditing("new")}><PlusIcon /> New version</Button>}
       </div>

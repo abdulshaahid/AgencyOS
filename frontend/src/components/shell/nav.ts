@@ -104,7 +104,7 @@ export function navFor(me: Me): { section: string; items: NavItem[] }[] {
     {
       section: "Business",
       items: [
-        ...(c.view_company_dashboard || c.view_department_dashboard ? [item("/dashboards")] : []),
+        ...(c.view_company_dashboard || (c.view_department_dashboard && me.has_dashboard_grants) ? [item("/dashboards")] : []),
         ...(f.kpi && c.view_kpi ? [item("/kpi")] : []),
         ...(f.finance && c.view_finance ? [item("/finance")] : []),
         ...(f.finance && !c.view_finance && (c.view_leads || c.view_academy) ? [item("/finance/commissions")] : []),

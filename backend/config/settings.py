@@ -175,11 +175,13 @@ SECURITY = {
     "MFA_ISSUER": env("MFA_ISSUER", "FyndBiz 360"),
     # A fixed code every authenticator accepts, for local testing only. Defaults to 000000 in development;
     # never honoured in staging or production (startup fails if it is set there) or in automated tests.
-    "MFA_TEST_CODE": "" if TESTING else env("MFA_TEST_CODE", "000000" if APP_ENV == "development" else ""),
+    "MFA_TEST_CODE": "" if TESTING else env("MFA_TEST_CODE", "000000" if APP_ENV == "development" and DEBUG else ""),
     "MFA_CHALLENGE_SECONDS": 300,
 }
-if SECURITY["MFA_TEST_CODE"] and APP_ENV != "development":
-    raise RuntimeError("MFA_TEST_CODE is for local development only; unset it when APP_ENV is staging or production")
+if SECURITY["MFA_TEST_CODE"] and (APP_ENV != "development" or not DEBUG):
+    # APP_ENV defaults to "development", so DEBUG is checked too: a server deployed without APP_ENV must not
+    # accept a fixed MFA code.
+    raise RuntimeError("MFA_TEST_CODE is for local development only (APP_ENV=development and DJANGO_DEBUG=true)")
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = env("TIME_ZONE", "Asia/Kolkata")
@@ -190,6 +192,10 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_ROOT = Path(env("MEDIA_ROOT", str(BASE_DIR / "media")))  # private: never served directly
+if TESTING:
+    # Tests upload files; keep them out of the real media folder (and out of git).
+    import tempfile
+    MEDIA_ROOT = Path(tempfile.mkdtemp(prefix="fyndbiz-test-media-"))
 
 S3_BUCKET = env("S3_BUCKET")
 if S3_BUCKET:

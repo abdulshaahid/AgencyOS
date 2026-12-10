@@ -226,7 +226,8 @@ class StudentListSerializer(serializers.ModelSerializer):
         fields = ["id", "code", "name", "phone", "email", "academy", "status", "owner", "registered_on", "courses"]
 
     def get_courses(self, o):
-        return [{"id": e.course_id, "name": e.course.name, "status": e.status} for e in o.enrolments.all()]
+        return [{"enrolment_id": e.id, "id": e.course_id, "name": e.course.name, "status": e.status}
+                for e in o.enrolments.all()]
 
 
 class PlacementSerializer(serializers.ModelSerializer):

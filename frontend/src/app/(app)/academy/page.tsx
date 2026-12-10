@@ -108,7 +108,7 @@ function Students({ academyId }: { academyId: number }) {
                 <Tr key={s.id} onClick={() => router.push(`/academy/students/${s.id}`)}>
                   <Td><span className="font-medium">{s.name}</span><span className="ml-1.5 font-mono text-[12px] text-muted">{s.code}</span></Td>
                   <Td className="tabular">{s.phone}</Td>
-                  <Td><span className="flex flex-wrap gap-1">{s.courses.map((c) => <Badge key={c.id} tone={ENROLMENT_STATUS[c.status]?.tone ?? "neutral"}>{c.name}</Badge>)}</span></Td>
+                  <Td><span className="flex flex-wrap gap-1">{s.courses.map((c) => <Badge key={c.enrolment_id} tone={ENROLMENT_STATUS[c.status]?.tone ?? "neutral"}>{c.name}</Badge>)}</span></Td>
                   <Td>{s.owner && <span className="flex items-center gap-1.5 text-muted"><Avatar user={s.owner} size="xs" />{s.owner.full_name}</span>}</Td>
                   <Td className="text-muted">{fmtShortDate(s.registered_on)}</Td>
                 </Tr>

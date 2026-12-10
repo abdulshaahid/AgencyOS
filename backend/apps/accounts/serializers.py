@@ -216,12 +216,13 @@ class MeSerializer(UserSerializer):
     fields_access = serializers.SerializerMethodField()
     features = serializers.SerializerMethodField()
     is_people_manager = serializers.SerializerMethodField()
+    has_dashboard_grants = serializers.SerializerMethodField()
     mfa = serializers.SerializerMethodField()
     organisation = serializers.SerializerMethodField()
 
     class Meta(UserSerializer.Meta):
         fields = UserSerializer.Meta.fields + ["capabilities", "permissions", "fields_access", "features",
-                                               "is_people_manager", "mfa", "organisation"]
+                                               "is_people_manager", "has_dashboard_grants", "mfa", "organisation"]
 
     def get_capabilities(self, obj):
         return access_for(obj).capabilities()
@@ -239,6 +240,10 @@ class MeSerializer(UserSerializer):
 
     def get_is_people_manager(self, obj):
         return obj.direct_reports.filter(is_active=True).exists()
+
+    def get_has_dashboard_grants(self, obj):
+        """Company-dashboard widgets granted to someone without company-wide dashboard access (directors)."""
+        return obj.dashboard_grants.exists()
 
     def get_mfa(self, obj):
         from .security import mfa_enrolled, mfa_required

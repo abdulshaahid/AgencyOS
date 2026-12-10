@@ -14,20 +14,31 @@ import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { useInvalidateTasks, useTaskPeek } from "./hooks";
 
+const AUTO = "auto";
+
 export function NewTaskDialog({
-  open, onOpenChange, projectId, status = "TODO",
-}: { open: boolean; onOpenChange: (o: boolean) => void; projectId?: number; status?: TaskStatus }) {
+  open, onOpenChange, projectId, status = "TODO", assignToMe = false,
+}: {
+  open: boolean; onOpenChange: (o: boolean) => void; projectId?: number; status?: TaskStatus;
+  /** Default the assignee to the current user when they are on the project (used by My work, which only lists your tasks). */
+  assignToMe?: boolean;
+}) {
   const me = useMe();
   const projects = useMyProjects(open && !projectId);
   const invalidate = useInvalidateTasks();
   const { open: openTask } = useTaskPeek();
+  // "auto" = "me if I'm on the selected project, otherwise unassigned" until the user picks someone explicitly.
+  const defaultAssignee = assignToMe ? AUTO : "";
   const [form, setForm] = useState({
     project_id: projectId ? String(projectId) : "", title: "", description: "", priority: "MEDIUM" as Priority,
-    assignee_id: "", due_date: "", estimate_hours: "", status, milestone_id: "",
+    assignee_id: defaultAssignee, due_date: "", estimate_hours: "", status, milestone_id: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   useOnChange(open ? `t:${projectId ?? ""}:${status}` : null, () => {
-      setForm((f) => ({ ...f, project_id: projectId ? String(projectId) : f.project_id, status, title: "", description: "", due_date: "", estimate_hours: "", milestone_id: "" }));
+      setForm((f) => ({
+        ...f, project_id: projectId ? String(projectId) : f.project_id, status, title: "", description: "",
+        assignee_id: defaultAssignee, due_date: "", estimate_hours: "", milestone_id: "",
+      }));
       setErrors({});
     });
 
@@ -45,20 +56,27 @@ export function NewTaskDialog({
   });
   const openMilestones = (milestones.data ?? []).filter((m) => m.status !== "COMPLETED" && m.status !== "CANCELLED");
   const people = project.data ? [project.data.manager, ...project.data.members.filter((m) => m.id !== project.data!.manager.id)] : [];
-  const allowedStatuses: TaskStatus[] = canAssignOthers ? ["BACKLOG", "TODO", "IN_PROGRESS"] : ["BACKLOG", "TODO", "IN_PROGRESS"];
+  const allowedStatuses: TaskStatus[] = ["BACKLOG", "TODO", "IN_PROGRESS"];
+  const amOnProject = people.some((p) => p.id === me.id);
+  const assigneeValue = form.assignee_id === AUTO ? (amOnProject && canAssignOthers ? String(me.id) : "") : form.assignee_id;
+  const noProjects = !projectId && projects.isSuccess && projects.data.length === 0;
 
   const create = useMutation({
     mutationFn: () =>
       api.post<TaskDetail>("/tasks", {
         project_id: pid, title: form.title, description: form.description, priority: form.priority,
-        assignee_id: form.assignee_id ? Number(form.assignee_id) : canAssignOthers ? null : me.id,
+        assignee_id: assigneeValue ? Number(assigneeValue) : canAssignOthers ? null : me.id,
         due_date: form.due_date || null, estimate_hours: form.estimate_hours || null,
         status: allowedStatuses.includes(form.status) ? form.status : "TODO",
         ...(form.milestone_id ? { milestone_id: Number(form.milestone_id) } : {}),
       }),
     meta: { form: true },
     onSuccess: (t) => {
-      toast.success(`${t.code} created`, { action: { label: "Open", onClick: () => openTask(t.id) } });
+      const elsewhere = assignToMe && t.assignee?.id !== me.id;
+      toast.success(`${t.code} created`, {
+        description: elsewhere ? "It isn't assigned to you, so it won't appear in My work." : undefined,
+        action: { label: "Open", onClick: () => openTask(t.id) },
+      });
       invalidate();
       onOpenChange(false);
     },
@@ -95,15 +113,20 @@ export function NewTaskDialog({
         <Textarea value={form.description} onChange={set("description")} placeholder="Add details (optional)" rows={3} />
         <div className="grid gap-3 sm:grid-cols-2">
           {!projectId && (
-            <Field label="Project" required error={errors.project_id}>
-              <Select value={form.project_id} onChange={set("project_id")}>
+            <Field
+              label="Project"
+              required
+              error={errors.project_id}
+              hint={noProjects ? "You aren't on any open project yet. Ask a project manager to add you, then create tasks here." : undefined}
+            >
+              <Select value={form.project_id} onChange={set("project_id")} disabled={noProjects}>
                 <option value="">Select a project…</option>
                 {projects.data?.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </Select>
             </Field>
           )}
           <Field label="Assignee" error={errors.assignee_id} hint={pid && !canAssignOthers ? "You can only assign tasks to yourself" : undefined}>
-            <Select value={form.assignee_id} onChange={set("assignee_id")} disabled={!pid}>
+            <Select value={assigneeValue} onChange={set("assignee_id")} disabled={!pid}>
               <option value="">{canAssignOthers ? "Unassigned" : "Me"}</option>
               {(canAssignOthers ? people : people.filter((p) => p.id === me.id)).map((u) => (
                 <option key={u.id} value={u.id}>{u.full_name}</option>

@@ -140,7 +140,7 @@ export interface Enrolment {
 }
 export interface StudentRow {
   id: number; code: string; name: string; phone: string; email: string; academy: string; status: string; owner: UserMini | null;
-  registered_on: string; courses: { id: number; name: string; status: string }[];
+  registered_on: string; courses: { enrolment_id: number; id: number; name: string; status: string }[];
 }
 export interface Student extends StudentRow {
   contact_id: number; qualification: string; institution: string; guardian_name: string; guardian_phone: string;

@@ -120,6 +120,8 @@ export interface Me extends User {
   fields_access: Record<string, "view" | "edit" | null>;
   features: Record<string, boolean>;
   is_people_manager: boolean;
+  /** Has company-dashboard widgets granted individually (directors without company-wide access). */
+  has_dashboard_grants?: boolean;
   mfa: { enrolled: boolean; required: boolean; setup_required: boolean };
   organisation: { id: number; name: string; timezone: string; currency: string; fy_start_month: number };
 }

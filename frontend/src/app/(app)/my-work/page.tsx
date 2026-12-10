@@ -91,7 +91,7 @@ function MyWork() {
           {groups.filter((g) => g.items.length).map((g) => <Group key={g.status} status={g.status} tasks={g.items} />)}
         </div>
       )}
-      <NewTaskDialog open={creating != null} onOpenChange={(o) => !o && setCreating(null)} status={creating ?? "TODO"} />
+      <NewTaskDialog open={creating != null} onOpenChange={(o) => !o && setCreating(null)} status={creating ?? "TODO"} assignToMe />
     </div>
   );
 }

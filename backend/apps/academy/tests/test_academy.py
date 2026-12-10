@@ -233,3 +233,21 @@ class TrainingTests(AcademyFixture):
         self.admit()
         self.assertEqual(self.as_(self.ac_head).get(f"/api/academy/academies/{self.fa.pk}/report").status_code, 200)
         self.assertEqual(self.as_(self.ac_head).get(f"/api/academy/academies/{self.fta.pk}/report").status_code, 404)
+
+
+class StudentListTests(AcademyFixture):
+    def test_re_enrolment_in_the_same_course_lists_each_enrolment_once(self):
+        # A student who dropped a course and joined it again has two enrolments for one course; the list must
+        # identify each enrolment, not just the course, or the UI renders duplicate keys.
+        enr = self.admit()
+        enr.status = Enrolment.Status.DROPPED
+        enr.save()
+        again = Enrolment.objects.get(pk=enr.pk)
+        again.pk = None
+        again.status = Enrolment.Status.PAYMENT_PENDING
+        again.save()
+        rows = self.as_(self.counsellor).get("/api/academy/students").json()["results"]
+        courses = next(s for s in rows if s["id"] == enr.student_id)["courses"]
+        self.assertEqual(len(courses), 2)
+        self.assertEqual({c["id"] for c in courses}, {self.dm.pk})
+        self.assertEqual({c["enrolment_id"] for c in courses}, {enr.pk, again.pk})
