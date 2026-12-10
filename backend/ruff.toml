@@ -1,0 +1,7 @@
+# Lint for bug classes only (undefined names, unused imports, syntax errors); formatting is not enforced.
+target-version = "py312"
+line-length = 120
+extend-exclude = ["*/migrations/*"]
+
+[lint]
+select = ["F", "E9"]

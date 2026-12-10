@@ -1,17 +1,26 @@
 import re
 import uuid
 
+from django.conf import settings
+
 from . import context
 
 _REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
 
 
 def client_ip(request) -> str | None:
-    """The caller's IP. Behind a proxy, the first X-Forwarded-For hop is trusted (set by our own proxy)."""
+    """The caller's IP, read the same way DRF's throttles read it (settings.TRUSTED_PROXY_COUNT).
+
+    Each of our proxies appends the address it saw to X-Forwarded-For, so with N trusted proxies the client is
+    the N-th entry from the right. Entries further left were sent by the client and can be forged, so they are
+    never used."""
+    remote = request.META.get("REMOTE_ADDR") or None
+    trusted = settings.TRUSTED_PROXY_COUNT
     forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
-    if forwarded:
-        return forwarded.split(",")[0].strip() or None
-    return request.META.get("REMOTE_ADDR") or None
+    if not trusted or not forwarded:
+        return remote
+    hops = [h.strip() for h in forwarded.split(",")]
+    return hops[-min(trusted, len(hops))] or remote
 
 
 class RequestContextMiddleware:

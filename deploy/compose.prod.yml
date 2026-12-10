@@ -1,0 +1,42 @@
+# Production additions on top of docker-compose.yml:
+#     docker compose -f docker-compose.yml -f deploy/compose.prod.yml up -d
+#
+# Adds Caddy in front (automatic HTTPS certificates for $DOMAIN, HTTP→HTTPS redirect) and uses the images
+# the CD pipeline pushed to the registry (IMAGE_PREFIX / IMAGE_TAG in .env) instead of building on the server.
+# Only Caddy publishes ports; everything else stays on the private Docker network.
+services:
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env, e.g. app.example.com}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env (Let's Encrypt expiry notices)}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend: { condition: service_healthy }
+      frontend: { condition: service_healthy }
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  migrate:
+    pull_policy: always
+  backend:
+    pull_policy: always
+  worker:
+    pull_policy: always
+  beat:
+    pull_policy: always
+  frontend:
+    pull_policy: always
+
+volumes:
+  caddy_data:
+  caddy_config:

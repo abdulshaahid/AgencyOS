@@ -1,0 +1,13 @@
+# Local additions, loaded automatically by a plain `docker compose up`.
+# Not used in production: the deploy commands name their files explicitly (-f), which skips this one.
+services:
+  frontend:
+    ports: ["3005:3005"]
+
+  backend:
+    environment:
+      # Plain HTTP on localhost: browsers drop Secure cookies, so sign-in would not stick.
+      SECURE_COOKIES: "false"
+
+  minio:
+    ports: ["9000:9000", "9001:9001"]

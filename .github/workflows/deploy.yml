@@ -1,0 +1,147 @@
+name: Release
+
+# main → run CI → build and push images to GitHub Container Registry → deploy to the production server.
+# Tags v1.2.3 also get semver image tags. "Run workflow" by hand can redeploy any earlier image (rollback).
+#
+# The deploy job is skipped until the server is set up. Configure, in the repository settings:
+#   Environment "production" (Settings → Environments; add required reviewers there for manual approval)
+#     variable  DEPLOY_ENABLED    true
+#     variable  APP_URL           https://app.example.com           (shown on the deployment)
+#     secret    DEPLOY_HOST       server hostname or IP
+#     secret    DEPLOY_USER       SSH user (in the docker group)
+#     secret    DEPLOY_SSH_KEY    private key for that user (ed25519)
+#     secret    DEPLOY_KNOWN_HOSTS  output of: ssh-keyscan -t ed25519 <host>
+#     variable  DEPLOY_PATH       directory on the server, e.g. /opt/fyndbiz
+# See docs/DEPLOYMENT.md for the one-time server setup.
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Redeploy an existing image tag instead of building (e.g. sha-1a2b3c4). Empty = build this commit."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    if: ${{ !inputs.image_tag }}
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Build and push images
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: tag
+        run: |
+          echo "prefix=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: backend-meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.tag.outputs.prefix }}/backend
+          tags: |
+            type=raw,value=${{ steps.tag.outputs.tag }}
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+      - id: frontend-meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.tag.outputs.prefix }}/frontend
+          tags: |
+            type=raw,value=${{ steps.tag.outputs.tag }}
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+      - name: Backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          push: true
+          tags: ${{ steps.backend-meta.outputs.tags }}
+          labels: ${{ steps.backend-meta.outputs.labels }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+      - name: Frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          build-args: BACKEND_URL=http://backend:8000
+          push: true
+          tags: ${{ steps.frontend-meta.outputs.tags }}
+          labels: ${{ steps.frontend-meta.outputs.labels }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max
+
+  deploy:
+    name: Deploy to production
+    needs: publish
+    # Runs after a successful publish, or on its own for a manual redeploy of an existing tag.
+    if: >-
+      always() && vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' &&
+      (needs.publish.result == 'success' || (inputs.image_tag && needs.publish.result == 'skipped'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      TAG: ${{ inputs.image_tag || needs.publish.outputs.tag }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: SSH setup
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host prod\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy\n  StrictHostKeyChecking yes\n' \
+            "${{ secrets.DEPLOY_HOST }}" "${{ secrets.DEPLOY_USER }}" > ~/.ssh/config
+      - name: Copy the stack definition
+        run: |
+          ssh prod "mkdir -p '$DEPLOY_PATH/deploy'"
+          scp docker-compose.yml .env.example prod:"$DEPLOY_PATH/"
+          scp deploy/compose.prod.yml deploy/Caddyfile deploy/*.sh prod:"$DEPLOY_PATH/deploy/"
+      - name: Deploy ${{ env.TAG }}
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "$GHCR_TOKEN" | ssh prod "docker login ghcr.io -u '${{ github.actor }}' --password-stdin"
+          ssh prod "cd '$DEPLOY_PATH' && chmod +x deploy/*.sh \
+            && { test -f .env || { echo 'No .env on the server yet: run ./deploy/init-env.sh <domain> in '$DEPLOY_PATH' first (docs/DEPLOYMENT.md).'; exit 1; }; } \
+            && (grep -q '^IMAGE_PREFIX=' .env && sed -i 's|^IMAGE_PREFIX=.*|IMAGE_PREFIX=$prefix|' .env || echo 'IMAGE_PREFIX=$prefix' >> .env) \
+            && ./deploy/deploy.sh '$TAG'"
+      - name: Sign out of the registry
+        if: always()
+        run: ssh prod "docker logout ghcr.io" || true

@@ -1,0 +1,35 @@
+# Caddy: HTTPS for {$DOMAIN} with automatic Let's Encrypt certificates.
+# /api, /admin and /static go straight to Django; everything else is the Next.js app.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Uploads are capped at UPLOAD_MAX_MB (25 MB by default) by Django; leave some room for form overhead.
+	request_body {
+		max_size 30MB
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	@django path /api/* /admin/* /static/*
+	handle @django {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		reverse_proxy frontend:3005
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

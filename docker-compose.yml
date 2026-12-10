@@ -1,49 +1,69 @@
-# Full stack: PostgreSQL + Redis + Django API + Celery worker/beat + Next.js UI.
-#   docker compose up --build
-#   docker compose exec backend python manage.py seed_demo   # optional demo data
-# Then open http://localhost:3005 (API docs: http://localhost:3005/api/docs)
+# FyndBiz 360: the full stack. PostgreSQL + Redis + Django API + Celery worker/beat + Next.js UI.
+#
+# Settings and secrets come from .env next to this file. Create it once with:
+#     ./deploy/init-env.sh            (writes random secrets; never commit .env)
+#
+# Local, on this machine (docker-compose.override.yml is loaded automatically and publishes port 3005):
+#     docker compose up --build
+#     docker compose exec backend python manage.py seed_demo     # optional demo data
+#     open http://localhost:3005
+#
+# Production server, with HTTPS (Caddy) and images from the registry, see docs/DEPLOYMENT.md:
+#     docker compose -f docker-compose.yml -f deploy/compose.prod.yml up -d
 #
 # Optional services (profiles):
-#   docker compose --profile s3 up      # MinIO object storage (S3-compatible) instead of a local volume
-#   docker compose --profile scan up    # ClamAV virus scanning of uploads
-# When enabling a profile, also set the matching variables (see backend/.env.example), e.g.
-#   S3_BUCKET=fyndbiz S3_ENDPOINT_URL=http://minio:9000 S3_ACCESS_KEY_ID=minio S3_SECRET_ACCESS_KEY=minio-secret
-#   CLAMAV_HOST=clamav
+#     --profile s3     MinIO object storage (S3-compatible) instead of the media volume
+#     --profile scan   ClamAV virus scanning of uploads
+# When enabling a profile, also set the matching variables in .env (see .env.example).
 
-x-backend-env: &backend-env
-  APP_ENV: ${APP_ENV:-production}
-  DJANGO_DEBUG: "false"
-  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY}
-  FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:-}
-  JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:-}
-  DJANGO_ALLOWED_HOSTS: backend,localhost,127.0.0.1
-  DATABASE_URL: postgres://postgres:postgres@db:5432/agencyos_django
-  REDIS_URL: redis://redis:6379/0
-  CELERY_BROKER_URL: redis://redis:6379/1
-  CSRF_TRUSTED_ORIGINS: http://localhost:3005,http://127.0.0.1:3005
-  SECURE_COOKIES: "false" # set true when served over HTTPS
-  MEDIA_ROOT: /data/media
-  MFA_REQUIRED_FOR_PRIVILEGED: ${MFA_REQUIRED_FOR_PRIVILEGED:-true}
-  S3_BUCKET: ${S3_BUCKET:-}
-  S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-}
-  S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
-  S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
-  CLAMAV_HOST: ${CLAMAV_HOST:-}
-  SENTRY_DSN: ${SENTRY_DSN:-}
-  LOG_FORMAT: json
+name: fyndbiz
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+# Every Django/Celery container gets the whole .env (all optional settings: email, S3, Razorpay, Sentry…)
+# plus these values, which are fixed by the stack's own wiring and take precedence.
+x-backend: &backend
+  image: ${IMAGE_PREFIX:-fyndbiz}/backend:${IMAGE_TAG:-local}
+  build: ./backend
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    APP_ENV: ${APP_ENV:-production}
+    DJANGO_DEBUG: "false"
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY in .env (run ./deploy/init-env.sh)}
+    FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:?set FIELD_ENCRYPTION_KEY in .env (run ./deploy/init-env.sh)}
+    DJANGO_ALLOWED_HOSTS: backend,localhost,127.0.0.1,${DOMAIN:-localhost}
+    APP_URL: ${APP_URL:-http://localhost:3005}
+    CSRF_TRUSTED_ORIGINS: ${APP_URL:-http://localhost:3005}
+    CORS_ALLOWED_ORIGINS: ${APP_URL:-http://localhost:3005}
+    DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-agencyos_django}
+    REDIS_URL: redis://redis:6379/0
+    CELERY_BROKER_URL: redis://redis:6379/1
+    MEDIA_ROOT: /data/media
+    SECURE_COOKIES: ${SECURE_COOKIES:-true}
+    TRUSTED_PROXY_COUNT: "1"
+    LOG_FORMAT: json
+  volumes: [media:/data/media]
+  restart: unless-stopped
+  logging: *logging
 
 services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: agencyos_django
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-agencyos_django}
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d agencyos_django"]
-      interval: 3s
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
       retries: 20
+    restart: unless-stopped
+    logging: *logging
 
   redis:
     image: redis:7-alpine
@@ -51,42 +71,58 @@ services:
     volumes: [redisdata:/data]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 3s
+      interval: 5s
       retries: 20
+    restart: unless-stopped
+    logging: *logging
 
-  backend:
-    build: ./backend
-    environment: *backend-env
-    volumes: [media:/data/media]
+  # Runs the database migrations once, then exits. The API and Celery wait for it to succeed.
+  migrate:
+    <<: *backend
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    restart: "no"
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_healthy }
+
+  backend:
+    <<: *backend
+    depends_on:
+      migrate: { condition: service_completed_successfully }
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health/ready')"]
-      interval: 10s
-      retries: 10
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health/ready', timeout=5)"]
+      interval: 15s
+      timeout: 10s
+      start_period: 20s
+      retries: 5
 
   worker:
-    build: ./backend
-    command: ["celery", "-A", "config", "worker", "--loglevel=INFO", "--concurrency=2"]
-    environment: *backend-env
-    volumes: [media:/data/media]
+    <<: *backend
+    command: ["celery", "-A", "config", "worker", "--loglevel=INFO", "--concurrency=${CELERY_CONCURRENCY:-2}"]
     depends_on:
       backend: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME --timeout 10 | grep -q pong"]
+      interval: 60s
+      timeout: 20s
+      start_period: 30s
+      retries: 3
 
   beat:
-    build: ./backend
+    <<: *backend
     command: ["celery", "-A", "config", "beat", "--loglevel=INFO", "--schedule=/tmp/celerybeat-schedule"]
-    environment: *backend-env
     depends_on:
       backend: { condition: service_healthy }
 
   frontend:
+    image: ${IMAGE_PREFIX:-fyndbiz}/frontend:${IMAGE_TAG:-local}
     build:
       context: ./frontend
       args: { BACKEND_URL: http://backend:8000 }
-    ports: ["3005:3005"]
-    depends_on: [backend]
+    depends_on:
+      backend: { condition: service_healthy }
+    restart: unless-stopped
+    logging: *logging
 
   minio:
     profiles: ["s3"]
@@ -95,8 +131,9 @@ services:
     environment:
       MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-minio}
       MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-minio-secret}
-    ports: ["9000:9000", "9001:9001"]
     volumes: [miniodata:/data]
+    restart: unless-stopped
+    logging: *logging
 
   minio-init:
     profiles: ["s3"]
@@ -114,6 +151,8 @@ services:
     profiles: ["scan"]
     image: clamav/clamav:stable
     volumes: [clamdata:/var/lib/clamav]
+    restart: unless-stopped
+    logging: *logging
 
 volumes:
   pgdata:

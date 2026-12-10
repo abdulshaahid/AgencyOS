@@ -65,12 +65,23 @@ Open http://localhost:3005. If you serve the UI on another origin or port, add i
 ### With Docker
 
 ```bash
-DJANGO_SECRET_KEY=$(openssl rand -hex 32) \
-FIELD_ENCRYPTION_KEY=$(python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())") \
-docker compose up --build
+./deploy/init-env.sh                 # once: writes .env with random secrets (never commit it)
+docker compose up --build            # migrations run automatically before the API starts
 docker compose exec backend python manage.py seed_demo
+# open http://localhost:3005
 # optional: docker compose --profile s3 --profile scan up   (see the header of docker-compose.yml)
 ```
+
+The containers run with `DJANGO_DEBUG=false`, so the development MFA code `000000` is not accepted there: demo
+accounts that need an authenticator must enrol one. Accounts without MFA (for example `rahul@agencyos.dev`) sign
+in directly.
+
+## Production, CI and deployment
+
+Every pull request runs the checks in `.github/workflows/ci.yml` (tests, lint, type check, builds, dependency
+audit, and a full Docker stack smoke test). Every push to `main` builds the images, pushes them to GitHub
+Container Registry and deploys them to the production server behind Caddy (automatic HTTPS). Server setup,
+secrets, backups and rollbacks: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ## Demo accounts
 
