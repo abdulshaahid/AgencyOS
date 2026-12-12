@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, use, useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -28,9 +28,10 @@ import { errorsOf } from "@/features/it/common";
 import { AdmissionMoveDialog, ApplyDialog, PayServiceFeeDialog, ServiceFeeDialog, SessionDialog, StudentDialog } from "@/features/admissions/dialogs";
 import { DocumentsPanel } from "@/features/documents/checklist";
 import { VisaPanel } from "@/features/documents/visa";
+import { useRouteParam } from "@/lib/route-param";
 
-export default function StudentPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function StudentPage() {
+  const id = useRouteParam();
   return <RequireCapability cap="view_admissions"><Suspense fallback={<Skeleton className="h-96" />}><StudentView id={Number(id)} /></Suspense></RequireCapability>;
 }
 

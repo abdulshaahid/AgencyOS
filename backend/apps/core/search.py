@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from django.contrib.postgres.search import TrigramWordSimilarity
+from django.db import connection
 from django.db.models import Q, Value
 from django.db.models.functions import Greatest
 
@@ -53,13 +54,19 @@ def search(user, q: str, types: set[str] | None = None) -> list[dict]:
         if p.base:
             qs = p.base(qs)
         qs = acc.filter(qs, "view")
+        fuzzy = connection.vendor == "postgresql"  # SQLite fallback: substring matching only
         match = Q()
         for f in p.fields:
-            match |= Q(**{f"{f}__icontains": q}) | Q(**{f"{f}__trigram_word_similar": q})
+            match |= Q(**{f"{f}__icontains": q})
+            if fuzzy:
+                match |= Q(**{f"{f}__trigram_word_similar": q})
         if p.extra_q:
             match |= p.extra_q(q)
-        sims = [TrigramWordSimilarity(Value(q), f) for f in p.fields]
-        rank = Greatest(*sims) if len(sims) > 1 else sims[0]
-        for obj in qs.filter(match).annotate(_rank=rank).order_by("-_rank")[: p.limit]:
+        if fuzzy:
+            sims = [TrigramWordSimilarity(Value(q), f) for f in p.fields]
+            qs = qs.filter(match).annotate(_rank=Greatest(*sims) if len(sims) > 1 else sims[0]).order_by("-_rank")
+        else:
+            qs = qs.filter(match)
+        for obj in qs[: p.limit]:
             results.append({"type": p.type, "group": p.label, "id": obj.pk, **p.to_result(obj)})
     return results

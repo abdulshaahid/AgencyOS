@@ -9,6 +9,8 @@ as the audit log, ``apps.core.audit.allow_purge``).
 
 from django.db import migrations
 
+from apps.core.db import RunSQLByVendor
+
 FORWARD = """
 CREATE OR REPLACE FUNCTION fb360_ledger_purge_allowed() RETURNS boolean AS $$
 BEGIN
@@ -96,6 +98,42 @@ DROP FUNCTION IF EXISTS fb360_ledger_purge_allowed();
 """
 
 
+# SQLite (single-server hosting): the same rules as triggers. fb360_purge_allowed() comes from config.db.sqlite.
+# Amounts are compared rounded to the paise, since SQLite sums decimals as floating point.
+_PURGE_OFF = "fb360_purge_allowed() = 0"
+_POSTED = "(SELECT status FROM finance_journalentry WHERE id = {}) = 'POSTED'"
+_DR = "round(coalesce((SELECT sum(debit) FROM finance_journalline WHERE entry_id = NEW.id), 0), 2)"
+_CR = "round(coalesce((SELECT sum(credit) FROM finance_journalline WHERE entry_id = NEW.id), 0), 2)"
+
+
+def _trigger(name, when, table, condition, message):
+    return (f"CREATE TRIGGER IF NOT EXISTS {name} BEFORE {when} ON {table} WHEN {_PURGE_OFF} AND ({condition}) "
+            f"BEGIN SELECT RAISE(ABORT, '{message}'); END")
+
+
+SQLITE_FORWARD = [
+    _trigger("finance_journalentry_no_posted_insert", "INSERT", "finance_journalentry", "NEW.status = 'POSTED'",
+             "A journal entry must be created as a draft and then posted"),
+    _trigger("finance_journalentry_posted_update", "UPDATE", "finance_journalentry", "OLD.status = 'POSTED'",
+             "A posted journal entry can''t be changed (UPDATE blocked); reverse it instead"),
+    _trigger("finance_journalentry_posted_delete", "DELETE", "finance_journalentry", "OLD.status = 'POSTED'",
+             "A posted journal entry can''t be changed (DELETE blocked); reverse it instead"),
+    _trigger("finance_journalentry_balance", "UPDATE", "finance_journalentry",
+             f"NEW.status = 'POSTED' AND ({_DR} <> {_CR} OR {_DR} <= 0)", "Journal entry does not balance"),
+    _trigger("finance_journalline_posted_insert", "INSERT", "finance_journalline", _POSTED.format("NEW.entry_id"),
+             "Lines of a posted journal entry can''t be changed (INSERT blocked)"),
+    _trigger("finance_journalline_posted_update", "UPDATE", "finance_journalline",
+             f"{_POSTED.format('OLD.entry_id')} OR {_POSTED.format('NEW.entry_id')}",
+             "Lines of a posted journal entry can''t be changed (UPDATE blocked)"),
+    _trigger("finance_journalline_posted_delete", "DELETE", "finance_journalline", _POSTED.format("OLD.entry_id"),
+             "Lines of a posted journal entry can''t be changed (DELETE blocked)"),
+]
+SQLITE_BACKWARD = [f"DROP TRIGGER IF EXISTS {name}" for name in (
+    "finance_journalentry_no_posted_insert", "finance_journalentry_posted_update",
+    "finance_journalentry_posted_delete", "finance_journalentry_balance", "finance_journalline_posted_insert",
+    "finance_journalline_posted_update", "finance_journalline_posted_delete")]
+
+
 class Migration(migrations.Migration):
     dependencies = [("finance", "0001_initial")]
-    operations = [migrations.RunSQL(FORWARD, BACKWARD)]
+    operations = [RunSQLByVendor(postgresql=(FORWARD, BACKWARD), sqlite=(SQLITE_FORWARD, SQLITE_BACKWARD))]

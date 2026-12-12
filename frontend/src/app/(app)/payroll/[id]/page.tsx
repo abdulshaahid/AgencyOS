@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api, errorMessage } from "@/lib/api";
@@ -22,13 +21,14 @@ import { errorsOf, type Errors } from "@/features/it/common";
 import { AccountSelect, Money } from "@/features/finance/ui";
 import { PayslipSheet, PayslipTable } from "@/features/hr/payslip";
 import { formatINR } from "@/lib/format";
+import { useRouteParam } from "@/lib/route-param";
 
 export default function RunPage() {
   return <RequireCapability cap="view_payroll"><Run /></RequireCapability>;
 }
 
 function Run() {
-  const { id } = useParams<{ id: string }>();
+  const id = useRouteParam();
   const me = useMe();
   const qc = useQueryClient();
   const [open, setOpen] = useState<number | null>(null);

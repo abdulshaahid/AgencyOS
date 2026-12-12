@@ -8,7 +8,8 @@
     "start": "next start -p 3005",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "gen:api": "cd ../backend && .venv/bin/python manage.py spectacular --file ../frontend/openapi.yml --validate && cd ../frontend && openapi-typescript openapi.yml -o src/lib/api-schema.d.ts && rm openapi.yml"
+    "gen:api": "cd ../backend && .venv/bin/python manage.py spectacular --file ../frontend/openapi.yml --validate && cd ../frontend && openapi-typescript openapi.yml -o src/lib/api-schema.d.ts && rm openapi.yml",
+    "build:static": "NEXT_OUTPUT=export next build"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",

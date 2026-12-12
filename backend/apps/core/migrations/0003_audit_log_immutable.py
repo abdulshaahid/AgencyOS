@@ -6,6 +6,8 @@ UPDATE and DELETE raise unless the current transaction ran ``SET LOCAL fb360.all
 
 from django.db import migrations
 
+from apps.core.db import RunSQLByVendor
+
 FORWARD = """
 CREATE OR REPLACE FUNCTION fb360_audit_guard() RETURNS trigger AS $$
 BEGIN
@@ -35,7 +37,23 @@ DROP FUNCTION IF EXISTS fb360_audit_guard();
 """
 
 
+# SQLite (single-server hosting): the same guard as triggers; fb360_purge_allowed() is provided by
+# config.db.sqlite and reflects apps.core.audit.allow_purge(). SQLite has no TRUNCATE.
+SQLITE_FORWARD = [
+    """CREATE TRIGGER IF NOT EXISTS core_activitylog_no_update BEFORE UPDATE ON core_activitylog
+       WHEN fb360_purge_allowed() = 0
+       BEGIN SELECT RAISE(ABORT, 'core_activitylog is append-only (UPDATE blocked)'); END""",
+    """CREATE TRIGGER IF NOT EXISTS core_activitylog_no_delete BEFORE DELETE ON core_activitylog
+       WHEN fb360_purge_allowed() = 0
+       BEGIN SELECT RAISE(ABORT, 'core_activitylog is append-only (DELETE blocked)'); END""",
+]
+SQLITE_BACKWARD = [
+    "DROP TRIGGER IF EXISTS core_activitylog_no_update",
+    "DROP TRIGGER IF EXISTS core_activitylog_no_delete",
+]
+
+
 class Migration(migrations.Migration):
     dependencies = [("core", "0002_platform_foundations")]
 
-    operations = [migrations.RunSQL(FORWARD, BACKWARD)]
+    operations = [RunSQLByVendor(postgresql=(FORWARD, BACKWARD), sqlite=(SQLITE_FORWARD, SQLITE_BACKWARD))]

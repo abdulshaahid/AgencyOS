@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CopyIcon, FilePdfIcon, FileTextIcon, LinkSimpleIcon, PencilSimpleIcon, ReceiptIcon, XCircleIcon } from "@phosphor-icons/react";
@@ -19,9 +19,10 @@ import { ConfirmDialog, EmptyState, PageHeader, Prop, Skeleton } from "@/compone
 import { Table, Td, Th, Tr } from "@/components/ui/table";
 import { InvoiceDialog, ReceiptDialog, STATES } from "@/features/finance/dialogs";
 import { Money } from "@/features/finance/ui";
+import { useRouteParam } from "@/lib/route-param";
 
-export default function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function InvoicePage() {
+  const id = useRouteParam();
   return <RequireCapability cap="view_finance"><InvoiceDetail id={Number(id)} /></RequireCapability>;
 }
 

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BuildingsIcon, CalendarIcon, ClockCounterClockwiseIcon, EnvelopeIcon, GaugeIcon, HashIcon, MoneyIcon, PencilSimpleIcon, PhoneIcon, ShieldIcon, UserIcon,
@@ -23,9 +22,10 @@ import { TaskTable } from "@/features/tasks/task-list";
 import { UserFormDialog } from "@/features/people/user-form";
 import { AccessPanel } from "@/features/people/access-panel";
 import { Tabs } from "@/components/ui/misc";
+import { useRouteParam } from "@/lib/route-param";
 
 export default function PersonPage() {
-  const { id } = useParams<{ id: string }>();
+  const id = useRouteParam();
   const uid = Number(id);
   const me = useMe();
   const qc = useQueryClient();

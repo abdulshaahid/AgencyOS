@@ -1,16 +1,15 @@
-import type { Metadata } from "next";
-import { CheckCircleIcon, XCircleIcon } from "@phosphor-icons/react/dist/ssr";
+"use client";
 
-export const metadata: Metadata = { title: "Certificate verification", robots: { index: false } };
-export const dynamic = "force-dynamic";
+import { useEffect, useState } from "react";
+import { CheckCircleIcon, XCircleIcon } from "@phosphor-icons/react";
+import { useRouteParam } from "@/lib/route-param";
 
 interface Result { valid: boolean; number?: string; name?: string; course?: string; academy?: string; issued_on?: string; grade?: string; revoked?: boolean }
 
-const BACKEND_URL = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
-
+/** Checked in the browser against the same-origin API, so the page also works as a static file. */
 async function lookup(code: string): Promise<Result | "error"> {
   try {
-    const res = await fetch(`${BACKEND_URL}/api/public/certificates/${encodeURIComponent(code)}`, { cache: "no-store" });
+    const res = await fetch(`/api/public/certificates/${encodeURIComponent(code)}`, { cache: "no-store" });
     if (res.status === 404) return { valid: false };
     if (!res.ok) return "error";
     return (await res.json()) as Result;
@@ -20,16 +19,23 @@ async function lookup(code: string): Promise<Result | "error"> {
 }
 
 /** Public page behind the QR code printed on every certificate. Shows only what's printed on it. */
-export default async function VerifyPage({ params }: { params: Promise<{ code: string }> }) {
-  const { code } = await params;
-  const r = await lookup(code);
+export default function VerifyPage() {
+  const code = useRouteParam();
+  const [r, setR] = useState<Result | "error" | null>(null);
+  useEffect(() => {
+    let live = true;
+    lookup(code).then((res) => live && setR(res));
+    return () => { live = false; };
+  }, [code]);
   const date = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "");
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background px-6 py-16">
       <div className="w-full max-w-[440px] rounded-xl p-8 shadow-[inset_0_0_0_1px_var(--border)]">
         <p className="text-[12px] font-medium tracking-wide text-subtle uppercase">Certificate verification</p>
-        {r === "error" ? (
+        {r === null ? (
+          <p className="mt-3 text-[15px] text-muted">Checking…</p>
+        ) : r === "error" ? (
           <>
             <h1 className="mt-3 text-[24px] font-bold">We couldn&apos;t check this right now</h1>
             <p className="mt-2 text-[15px] text-muted">Please try again in a minute.</p>

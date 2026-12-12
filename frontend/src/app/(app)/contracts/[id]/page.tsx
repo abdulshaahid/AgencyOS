@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -24,9 +24,10 @@ import { EmptyState, Prop, Segmented, Skeleton } from "@/components/ui/misc";
 import { errorsOf, Money } from "@/features/it/common";
 import { ContractDialog } from "@/features/sales/sales";
 import { Section } from "@/features/settings/section";
+import { useRouteParam } from "@/lib/route-param";
 
-export default function ContractPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function ContractPage() {
+  const id = useRouteParam();
   return <RequireCapability cap="view_sales"><ContractView id={Number(id)} /></RequireCapability>;
 }
 

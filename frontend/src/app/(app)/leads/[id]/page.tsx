@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowsLeftRightIcon, BuildingsIcon, GraduationCapIcon, IdentificationBadgeIcon, StudentIcon, CalendarIcon, ChatCircleTextIcon, CircleHalfIcon, CurrencyInrIcon, DotsThreeIcon, EnvelopeIcon, FlagIcon, FunnelIcon, GlobeIcon, MapPinIcon, MegaphoneIcon, PhoneIcon, PlusIcon, SealCheckIcon, TagIcon, TrashIcon, TrophyIcon, UserIcon, UserSwitchIcon, WarningIcon, WhatsappLogoIcon, XCircleIcon,
@@ -28,13 +28,14 @@ import { StudentDialog } from "@/features/admissions/dialogs";
 import { CandidateDialog } from "@/features/recruitment/dialogs";
 import { LeadQuotations } from "@/features/sales/related";
 import { hasPermission, useMe } from "@/lib/session";
+import { useRouteParam } from "@/lib/route-param";
 
 export default function LeadPage() {
   return <RequireCapability cap="view_leads"><LeadDetail /></RequireCapability>;
 }
 
 function LeadDetail() {
-  const { id } = useParams<{ id: string }>();
+  const id = useRouteParam();
   const lid = Number(id);
   const router = useRouter();
   const qc = useQueryClient();

@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -28,9 +28,10 @@ import { EmptyState, Prop, Segmented, Skeleton } from "@/components/ui/misc";
 import { cn } from "@/lib/cn";
 import { errorsOf, Stars } from "@/features/it/common";
 import { SlaBadge } from "@/features/support/tickets";
+import { useRouteParam } from "@/lib/route-param";
 
-export default function TicketPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function TicketPage() {
+  const id = useRouteParam();
   return <RequireCapability cap="view_support"><TicketView id={Number(id)} /></RequireCapability>;
 }
 

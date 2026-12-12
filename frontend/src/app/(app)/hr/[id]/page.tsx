@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PencilSimpleIcon, PlusIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
@@ -23,13 +23,14 @@ import { Money, fyLabel } from "@/features/finance/ui";
 import { STATES } from "@/features/finance/dialogs";
 import { Form16View, PayslipSheet, PayslipTable } from "@/features/hr/payslip";
 import { ProfileDialog, ReviewDialog, SalaryDialog, SeparationDialog } from "@/features/hr/ui";
+import { useRouteParam } from "@/lib/route-param";
 
 export default function EmployeePage() {
   return <Suspense fallback={<Skeleton className="h-64" />}><EmployeeDetail /></Suspense>;
 }
 
 function EmployeeDetail() {
-  const { id } = useParams<{ id: string }>();
+  const id = useRouteParam();
   const userId = Number(id);
   const me = useMe();
   const qc = useQueryClient();

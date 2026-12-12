@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, use, useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -27,9 +27,10 @@ import { Table, Td, Th, Tr } from "@/components/ui/table";
 import { errorsOf } from "@/features/it/common";
 import { ApplicationCard } from "@/features/recruitment/applications";
 import { ShortlistDialog, VacancyDialog } from "@/features/recruitment/dialogs";
+import { useRouteParam } from "@/lib/route-param";
 
-export default function VacancyPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function VacancyPage() {
+  const id = useRouteParam();
   return <RequireCapability cap="view_recruitment"><Suspense fallback={<Skeleton className="h-96" />}><VacancyView id={Number(id)} /></Suspense></RequireCapability>;
 }
 

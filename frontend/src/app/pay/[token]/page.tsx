@@ -1,6 +1,5 @@
 "use client";
 
-import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircleIcon, XCircleIcon } from "@phosphor-icons/react";
 import { errorMessage } from "@/lib/api";
@@ -8,12 +7,13 @@ import { fmtDate, formatINR } from "@/lib/format";
 import { publicApi } from "@/lib/portal";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/misc";
+import { useRouteParam } from "@/lib/route-param";
 
 interface Link { description: string; amount: string; status: "CREATED" | "PAID" | "EXPIRED" | "CANCELLED"; status_label: string; customer_name: string; paid_at: string | null; expires_at: string | null; test_mode: boolean; pay_url: string }
 
 /** A customer's payment page, reached from an invoice email, reminder or the portal. */
 export default function PayPage() {
-  const { token } = useParams<{ token: string }>();
+  const token = useRouteParam();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["pay", token], queryFn: () => publicApi.get<Link>(`/pay/${encodeURIComponent(token)}`), retry: false });
   const pay = useMutation({

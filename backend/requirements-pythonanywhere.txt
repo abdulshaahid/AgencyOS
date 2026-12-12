@@ -1,0 +1,23 @@
+# Dependencies for single-server hosting without PostgreSQL, Redis or S3 (e.g. PythonAnywhere's free plan,
+# 512 MB disk). Same pinned versions as requirements.txt, minus Gunicorn, S3
+# (boto3 alone is ~100 MB) and Sentry. Keep the versions in step with requirements.txt.
+Django==6.1.4
+djangorestframework==3.18.3
+django-filter==26.2
+django-cors-headers==4.9.0
+dj-database-url==3.1.2
+# Imported by django.contrib.postgres (search indexes in the models) even when the database is SQLite.
+psycopg[binary]==3.3.9
+python-dotenv==1.2.4
+whitenoise==6.12.0
+celery==5.5.3
+# Small; Celery's transport layer imports it even when tasks run inline (CELERY_TASK_ALWAYS_EAGER).
+redis==5.2.1
+drf-spectacular==0.28.0
+djangorestframework-simplejwt==5.5.1
+argon2-cffi==25.1.0
+pyotp==2.9.0
+qrcode==8.2
+cryptography==51.0.1
+openpyxl==3.1.5
+reportlab==5.1.3

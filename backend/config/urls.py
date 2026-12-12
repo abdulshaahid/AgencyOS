@@ -1,5 +1,6 @@
+from django.conf import settings
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.routers import DefaultRouter
 
@@ -228,3 +229,9 @@ urlpatterns = [
     path("api/", include(api)),
     path("admin/", admin.site.urls),
 ]
+
+if settings.FRONTEND_DIR:
+    # Single-server hosting: the exported Next.js app (apps/core/frontend.py). Must stay last.
+    from apps.core import frontend
+
+    urlpatterns.append(re_path(r"^(?!api/|admin/|static/)(?P<path>.*)$", frontend.serve))

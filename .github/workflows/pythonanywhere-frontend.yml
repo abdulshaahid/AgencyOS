@@ -1,0 +1,58 @@
+name: PythonAnywhere frontend
+
+# Builds the static export of the Next.js app (pnpm build:static) and publishes it to the branch
+# `pythonanywhere-frontend`, which deploy/pythonanywhere/setup.sh and update.sh pull on the server.
+# PythonAnywhere's free plan cannot build it itself (no room for node_modules, 100 CPU-seconds a day).
+#
+# Runs from Release after CI passes on main, or by hand (Actions → PythonAnywhere frontend → Run workflow).
+# Repository variable PA_SHOW_DEMO_ACCOUNTS=true shows the one-click demo sign-in buttons (public demo sites only).
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pythonanywhere-frontend
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and publish static frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Build
+        working-directory: frontend
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS: ${{ vars.PA_SHOW_DEMO_ACCOUNTS == 'true' && 'true' || 'false' }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build:static
+          test -f out/login.html && test -f out/projects/_.html
+      - name: Publish to the pythonanywhere-frontend branch
+        working-directory: frontend/out
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          printf 'Static export of frontend/ at %s. Built by .github/workflows/pythonanywhere-frontend.yml; do not edit.\n' \
+            "$SOURCE_SHA" > BUILD.txt
+          git init -q -b pythonanywhere-frontend
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Static frontend for ${SOURCE_SHA::7}"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" \
+            HEAD:pythonanywhere-frontend
+          echo "Published $(git ls-files | wc -l) files for ${SOURCE_SHA::7}."

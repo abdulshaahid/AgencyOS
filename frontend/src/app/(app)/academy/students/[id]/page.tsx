@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -23,11 +23,12 @@ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/compo
 import { ConfirmDialog, EmptyState, Prop, Skeleton } from "@/components/ui/misc";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
 import { MoneyRequestDialog, PAY_MODE, PaymentDialog } from "@/features/academy/dialogs";
+import { useRouteParam } from "@/lib/route-param";
 
 const ACTIVE = ["REGISTERED", "PAYMENT_PENDING", "CONFIRMED", "IN_TRAINING"];
 
-export default function StudentPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function StudentPage() {
+  const id = useRouteParam();
   return <RequireCapability cap="view_academy"><StudentView id={Number(id)} /></RequireCapability>;
 }
 

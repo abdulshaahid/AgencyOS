@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -20,14 +20,15 @@ import { Table, Td, Th, Tr } from "@/components/ui/table";
 import { LeadStatusBadge, Money, StageBadge } from "@/features/crm/bits";
 import { CONTACT_KIND, ContactFormDialog } from "@/features/crm/contact-form";
 import { LeadFormDialog } from "@/features/crm/lead-form";
+import { useRouteParam } from "@/lib/route-param";
 
 interface History {
   leads: LeadRow[]; activities: Activity[]; accounts: { id: number; name: string }[];
   students: { id: number; code: string; academy: string; status: string; enrolments: { id: number; course: string; status: string; batch: string | null; net_fee: string | null; balance: string | null }[] }[];
 }
 
-export default function ContactPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function ContactPage() {
+  const id = useRouteParam();
   return <RequireCapability cap="view_contacts"><ContactView id={Number(id)} /></RequireCapability>;
 }
 

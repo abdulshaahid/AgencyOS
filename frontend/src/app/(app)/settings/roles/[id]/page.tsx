@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowCounterClockwiseIcon, LockIcon, ShieldCheckIcon, UsersIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
@@ -20,6 +19,7 @@ import { Callout } from "@/components/ui/card";
 import { Select, Switch } from "@/components/ui/input";
 import { EmptyState, Skeleton, Tabs } from "@/components/ui/misc";
 import { Section } from "@/features/settings/section";
+import { useRouteParam } from "@/lib/route-param";
 
 type Member = { user: { id: number; full_name: string; initials: string; email: string; job_title: string; is_active: boolean };
   department: string | null; business_unit: string | null; team: string | null };
@@ -29,7 +29,7 @@ export default function RoleEditorPage() {
 }
 
 function RoleEditor() {
-  const { id } = useParams<{ id: string }>();
+  const id = useRouteParam();
   const me = useMe();
   const qc = useQueryClient();
   const role = useQuery({ queryKey: ["role", id], queryFn: () => api.get<RoleDetail>(`/roles/${id}`) });

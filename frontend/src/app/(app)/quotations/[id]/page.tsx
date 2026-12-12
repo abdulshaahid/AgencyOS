@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -27,9 +27,10 @@ import { Table, Td, Th, Tr } from "@/components/ui/table";
 import { errorsOf, Money, type Errors } from "@/features/it/common";
 import { ContractDialog } from "@/features/sales/sales";
 import { Section } from "@/features/settings/section";
+import { useRouteParam } from "@/lib/route-param";
 
-export default function QuotationPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function QuotationPage() {
+  const id = useRouteParam();
   return <RequireCapability cap="view_sales"><QuotationView id={Number(id)} /></RequireCapability>;
 }
 

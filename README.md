@@ -83,6 +83,9 @@ audit, and a full Docker stack smoke test). Every push to `main` builds the imag
 Container Registry and deploys them to the production server behind Caddy (automatic HTTPS). Server setup,
 secrets, backups and rollbacks: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
+To host it for free on PythonAnywhere (SQLite, with the frontend served by Django), see
+[`docs/PYTHONANYWHERE.md`](docs/PYTHONANYWHERE.md).
+
 ## Demo accounts
 
 All accounts use the password `Agency@2026`. The login page shows one-click demo buttons unless `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=false`.

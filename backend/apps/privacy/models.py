@@ -92,7 +92,8 @@ class DataRequest(TimeStampedModel):
 
     def save(self, *args, **kwargs):
         if not self.due_on:
-            self.due_on = (self.received_at or timezone.now()).date() + timedelta(days=self.RESPONSE_DAYS)
+            # Local date: a request received just after midnight (UTC still the previous day) gets the full period.
+            self.due_on = timezone.localdate(self.received_at or timezone.now()) + timedelta(days=self.RESPONSE_DAYS)
         super().save(*args, **kwargs)
 
     def __str__(self) -> str:

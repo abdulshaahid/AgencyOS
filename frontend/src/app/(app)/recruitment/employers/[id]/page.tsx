@@ -1,7 +1,6 @@
-import { redirect } from "next/navigation";
+import { OpenInList } from "@/components/shell/open-in-list";
 
 /** Links to one employer (search results, notifications, the audit log) open it in its list. */
-export default async function OpenEmployer({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  redirect(`/recruitment/employers?focus=${encodeURIComponent(id)}`);
+export default function OpenEmployer() {
+  return <OpenInList list="/recruitment/employers" param="focus" />;
 }

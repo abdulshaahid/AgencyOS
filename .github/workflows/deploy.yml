@@ -36,6 +36,14 @@ jobs:
     if: ${{ !inputs.image_tag }}
     uses: ./.github/workflows/ci.yml
 
+  pythonanywhere-frontend:
+    # Static frontend for single-server hosting (docs/PYTHONANYWHERE.md), published after CI passes on main.
+    needs: ci
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/pythonanywhere-frontend.yml
+
   publish:
     name: Build and push images
     needs: ci

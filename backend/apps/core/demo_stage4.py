@@ -17,8 +17,9 @@ def purge() -> None:
     from apps.finance import models as F
     from apps.hr import models as H
 
-    with connection.cursor() as cur:
-        cur.execute("SET LOCAL fb360.allow_audit_purge = 'on'")
+    if connection.vendor == "postgresql":  # SQLite: allow_purge() already set the connection flag
+        with connection.cursor() as cur:
+            cur.execute("SET LOCAL fb360.allow_audit_purge = 'on'")
     from apps.commissions import models as CM
     from apps.kpi.models import KPIDefinition, KPIEntry
     from apps.marketing.models import SalesTarget

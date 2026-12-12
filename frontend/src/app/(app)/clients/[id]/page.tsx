@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   AddressBookIcon, BriefcaseIcon, CalendarIcon, CircleHalfIcon, ClockIcon, CurrencyInrIcon, EnvelopeIcon, FactoryIcon, FolderSimpleIcon, GlobeIcon, MapPinIcon, PencilSimpleIcon, PercentIcon, PhoneIcon, TextTIcon, TrashIcon, UserIcon,
@@ -25,13 +25,14 @@ import { ClientFormDialog } from "@/features/clients/client-form";
 import { ShareButton } from "@/features/records/share";
 import { Attachments } from "@/features/records/attachments";
 import { ClientCommercials } from "@/features/sales/related";
+import { useRouteParam } from "@/lib/route-param";
 
 export default function ClientPage() {
   return <RequireCapability cap="view_clients"><ClientDetail /></RequireCapability>;
 }
 
 function ClientDetail() {
-  const { id } = useParams<{ id: string }>();
+  const id = useRouteParam();
   const cid = Number(id);
   const me = useMe();
   const router = useRouter();

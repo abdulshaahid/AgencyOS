@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
@@ -21,14 +21,15 @@ import { Field, Input, Select } from "@/components/ui/input";
 import { EmptyState, Prop, Skeleton, Tabs } from "@/components/ui/misc";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
 import { BatchDialog } from "@/features/academy/catalogue";
+import { useRouteParam } from "@/lib/route-param";
 
 type BatchStudent = Enrolment & { student: { id: number; code: string; name: string; phone: string } };
 interface Assessment { id: number; title: string; kind: string; max_marks: string; weight: string; due_date: string | null; description: string; graded: number }
 const ATT = [["PRESENT", "P", "green"], ["LATE", "L", "amber"], ["ABSENT", "A", "red"], ["EXCUSED", "E", "slate"]] as const;
 const KIND: Record<string, string> = { ASSIGNMENT: "Assignment", QUIZ: "Quiz", EXAM: "Examination", PROJECT: "Project" };
 
-export default function BatchPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function BatchPage() {
+  const id = useRouteParam();
   return <RequireCapability cap="view_academy"><BatchView id={Number(id)} /></RequireCapability>;
 }
 

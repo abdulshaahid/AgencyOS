@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
   BriefcaseIcon, BugBeetleIcon, CalendarIcon, CircleHalfIcon, ClockIcon, CurrencyInrIcon, FlagBannerIcon, GearIcon, HeadsetIcon, KanbanIcon, MagnifyingGlassIcon, PackageIcon, PercentIcon, PlusIcon, PulseIcon, SealCheckIcon, TableIcon, UserIcon, UsersIcon, WrenchIcon,
@@ -33,6 +33,7 @@ import { FinanceView } from "@/features/projects/finance";
 import { ProjectSupport } from "@/features/support/project-support";
 import { BILLING_TYPE } from "@/lib/it";
 import { Money } from "@/features/it/common";
+import { useRouteParam } from "@/lib/route-param";
 
 type View = "board" | "table" | "milestones" | "deliverables" | "bugs" | "finance" | "support" | "team" | "activity";
 const IT_VIEWS: View[] = ["milestones", "deliverables", "bugs", "finance", "support"];
@@ -42,7 +43,7 @@ export default function ProjectPage() {
 }
 
 function ProjectDetail() {
-  const { id } = useParams<{ id: string }>();
+  const id = useRouteParam();
   const pid = Number(id);
   const router = useRouter();
   const pathname = usePathname();
