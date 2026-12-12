@@ -1,0 +1,36 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/22h-j8z5wkjsr.js"
+3:"/_next/static/chunks/03iq21qf8a8_8.js"
+4:"/_next/static/chunks/3e5khyo_c_4ze.js"
+5:I[2534,["$2","$3","$4"],"themeScript"]
+6:I[44636,["$2","$3","$4"],"Providers"]
+7:I[33127,["$2","$3","$4"],"default"]
+8:I[51079,["$2","$3","$4"],"default"]
+9:"/_next/static/chunks/3xr1edbvmxe5w.js"
+a:I[2720,["$2","$3","$4","$9"],""]
+10:I[41827,["$2","$3","$4"],"ClientPageRoot"]
+11:"/_next/static/chunks/2wxfyzpdq1_ey.js"
+12:"/_next/static/chunks/2zdue1li20dg4.js"
+13:I[7600,["$2","$3","$4","$11","$12"],"default"]
+16:I[52317,["$2","$3","$4"],"OutletBoundary"]
+17:"$Sreact.suspense"
+1a:"ViewportBoundary"
+1b:I[52317,["$2","$3","$4"],"$1a"]
+1c:"MetadataBoundary"
+1d:I[52317,["$2","$3","$4"],"$1c"]
+1e:I[10407,["$2","$3","$4"],"IconMark"]
+:HL["/_next/static/chunks/3g1qr6g5uat9-.css","style"]
+c:X
+f:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L10",null,{"Component":"$13","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@14","$@15"]}}],[["$","script","script-0",{"src":"/_next/static/chunks/2wxfyzpdq1_ey.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/2zdue1li20dg4.js","async":true}]],["$","$L16",null,{"children":["$","$17",null,{"name":"Next.MetadataOutlet","children":"$@18"}]}]]}],"p":"$@19","v":null,"s":"$c"}}]]
+d:[["children",{"s":"portal","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","div",null,{"className":"min-h-dvh bg-background","children":["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}]}]}]]}],"p":"$@e","v":null,"s":"$c"},"c":"$Qf"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/3g1qr6g5uat9-.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/22h-j8z5wkjsr.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/03iq21qf8a8_8.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/3e5khyo_c_4ze.js","async":true}]],["$","html",null,{"lang":"en","suppressHydrationWarning":true,"className":"dx4leq_variable","children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"$5"}}]}],["$","body",null,{"className":"font-sans","children":["$","$L6",null,{"children":["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}],"notFound":[["$","div",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-2 bg-background px-6 text-center animate-slide-up","children":[["$","p",null,{"className":"text-[64px] leading-none font-bold tracking-tighter text-subtle","children":"404"}],["$","h1",null,{"className":"mt-3 text-[24px] font-bold","children":"This page doesn't exist"}],["$","p",null,{"className":"text-[15px] text-muted","children":"The link may be broken, or the page was moved."}],["$","$La",null,{"href":"/dashboard","className":"pressable mt-5 rounded-full bg-primary px-5 py-2.5 text-[14px] font-medium text-white hover:bg-primary-hover","children":"Back to dashboard"}]]}],[]]}]}]}]]}]]}],"p":"$@b","v":null,"s":"$c"},"c":"$Qd"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1b",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#ffffff","media":"(prefers-color-scheme: light)"}],["$","meta","3",{"name":"theme-color","content":"#191919","media":"(prefers-color-scheme: dark)"}]]}],["$","$L1d",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$17",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Customer portal · FyndBiz 360"}],["$","meta","1",{"name":"description","content":"Projects, people and time for modern agencies."}],["$","meta","2",{"name":"robots","content":"noindex"}],["$","link","3",{"rel":"icon","href":"/icon.svg?icon.1yl2px_6oj3fy.svg","sizes":"any","type":"image/svg+xml"}],["$","$L1e","4",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1f","v":null,"s":"$c"}},"u":"$@20","b":"Yi_CvI6wnn6QmVs3tW6sF"}
+14:{}
+15:"$f:0:1:d:r:props:children:0:props:serverProvidedParams:params"
+18:null
+c:300
+20:true
+c:C
+e:"$undefined"
+b:"$undefined"
+1f:"$undefined"
+19:"$undefined"

@@ -1,0 +1,1 @@
+Static export of frontend/ at ce0bc857957ec45a8fe7109f7c4abc24e77955a1. Built by .github/workflows/pythonanywhere-frontend.yml; do not edit.

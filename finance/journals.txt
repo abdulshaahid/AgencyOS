@@ -1,0 +1,55 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/22h-j8z5wkjsr.js"
+3:"/_next/static/chunks/03iq21qf8a8_8.js"
+4:"/_next/static/chunks/3e5khyo_c_4ze.js"
+5:I[2534,["$2","$3","$4"],"themeScript"]
+6:I[44636,["$2","$3","$4"],"Providers"]
+7:I[33127,["$2","$3","$4"],"default"]
+8:I[51079,["$2","$3","$4"],"default"]
+9:"/_next/static/chunks/3xr1edbvmxe5w.js"
+a:I[2720,["$2","$3","$4","$9"],""]
+c:"ClientSegmentRoot"
+d:I[468,["$2","$3","$4"],"$c"]
+e:"/_next/static/chunks/08db_2qfl5tve.js"
+f:"/_next/static/chunks/171z6h7woct16.js"
+10:"/_next/static/chunks/2ekazdnvzxpwi.js"
+11:"/_next/static/chunks/2zdue1li20dg4.js"
+12:"/_next/static/chunks/19dx0uvre-srt.js"
+13:"/_next/static/chunks/0myv55po75kbh.js"
+14:"/_next/static/chunks/1x8zsxde0dpmz.js"
+15:"/_next/static/chunks/2gnu_8e-h6vgn.js"
+16:"/_next/static/chunks/43ma1cj0qaoy2.js"
+17:"/_next/static/chunks/2rnlzeszcmkx8.js"
+18:"/_next/static/chunks/3o-y1p-_zgxfo.js"
+19:"/_next/static/chunks/049wlfjet0172.js"
+1a:I[88537,["$2","$3","$4","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18","$19"],"default"]
+20:I[41827,["$2","$3","$4"],"ClientPageRoot"]
+21:"/_next/static/chunks/0670tizn14l5h.js"
+22:"/_next/static/chunks/44iw_zeyio5mj.js"
+23:I[7976,["$2","$3","$4","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18","$19","$21","$22"],"default"]
+29:"ViewportBoundary"
+2a:I[52317,["$2","$3","$4"],"$29"]
+2c:"MetadataBoundary"
+2d:I[52317,["$2","$3","$4"],"$2c"]
+2e:"$Sreact.suspense"
+30:I[98053,["$2","$3","$4"],"default",1]
+:HL["/_next/static/chunks/3g1qr6g5uat9-.css","style"]
+:HL["/_next/static/media/d8aeca813a9ab546-s.p.18rizl4rsrl42.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+1d:X
+1f:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$L20",null,{"Component":"$23","serverProvidedParams":{"searchParams":{},"params":"$b:0:1:d:r:props:children:1:props:serverProvidedParams:params","promises":["$@24","$@25"]}}],["$L26","$L27"],"$L28"]}],"p":false,"v":null}}]]
+1e:[["children",{"s":"journals","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L8",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$1d"},"c":"$Q1f"}]]
+1c:[["children",{"s":"finance","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L8",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$1d"},"c":"$Q1e"}]]
+b:[["children",{"s":"(app)","h":512,"d":{"r":["$","$1","c",{"children":[[["$","script","script-0",{"src":"/_next/static/chunks/08db_2qfl5tve.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/171z6h7woct16.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/_next/static/chunks/2ekazdnvzxpwi.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/_next/static/chunks/2zdue1li20dg4.js","async":true,"nonce":"$undefined"}],["$","script","script-4",{"src":"/_next/static/chunks/19dx0uvre-srt.js","async":true,"nonce":"$undefined"}],["$","script","script-5",{"src":"/_next/static/chunks/0myv55po75kbh.js","async":true,"nonce":"$undefined"}],["$","script","script-6",{"src":"/_next/static/chunks/1x8zsxde0dpmz.js","async":true,"nonce":"$undefined"}],["$","script","script-7",{"src":"/_next/static/chunks/2gnu_8e-h6vgn.js","async":true,"nonce":"$undefined"}],["$","script","script-8",{"src":"/_next/static/chunks/43ma1cj0qaoy2.js","async":true,"nonce":"$undefined"}],["$","script","script-9",{"src":"/_next/static/chunks/2rnlzeszcmkx8.js","async":true,"nonce":"$undefined"}],["$","script","script-10",{"src":"/_next/static/chunks/3o-y1p-_zgxfo.js","async":true,"nonce":"$undefined"}],["$","script","script-11",{"src":"/_next/static/chunks/049wlfjet0172.js","async":true,"nonce":"$undefined"}]],["$","$Ld",null,{"Component":"$1a","slots":{"children":["$","$L7",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L8",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","div",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-2 bg-background px-6 text-center animate-slide-up","children":[["$","p",null,{"className":"text-[64px] leading-none font-bold tracking-tighter text-subtle","children":"404"}],["$","h1",null,{"className":"mt-3 text-[24px] font-bold","children":"This page doesn't exist"}],["$","p",null,{"className":"text-[15px] text-muted","children":"The link may be broken, or the page was moved."}],["$","$La",null,{"href":"/dashboard","className":"pressable mt-5 rounded-full bg-primary px-5 py-2.5 text-[14px] font-medium text-white hover:bg-primary-hover","children":"Back to dashboard"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]},"serverProvidedParams":{"params":{},"promises":["$@1b"]}}]]}],"p":false,"v":null},"c":"$Q1c"}]]
+0:{"P":null,"c":["","finance","journals"],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/3g1qr6g5uat9-.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/22h-j8z5wkjsr.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/03iq21qf8a8_8.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/_next/static/chunks/3e5khyo_c_4ze.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","suppressHydrationWarning":true,"className":"dx4leq_variable","children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"$5"}}]}],["$","body",null,{"className":"font-sans","children":["$","$L6",null,{"children":["$","$L7",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L8",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","div",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-2 bg-background px-6 text-center animate-slide-up","children":[["$","p",null,{"className":"text-[64px] leading-none font-bold tracking-tighter text-subtle","children":"404"}],["$","h1",null,{"className":"mt-3 text-[24px] font-bold","children":"This page doesn't exist"}],["$","p",null,{"className":"text-[15px] text-muted","children":"The link may be broken, or the page was moved."}],["$","$La",null,{"href":"/dashboard","className":"pressable mt-5 rounded-full bg-primary px-5 py-2.5 text-[14px] font-medium text-white hover:bg-primary-hover","children":"Back to dashboard"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]]}]]}],"p":false,"v":null},"c":"$Qb"},"h":{"r":["$","$1","h",{"children":[null,["$","$L2a",null,{"children":"$L2b"}],["$","$L2d",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$2e",null,{"name":"Next.Metadata","children":"$L2f"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$30",[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/3g1qr6g5uat9-.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"Yi_CvI6wnn6QmVs3tW6sF"}
+31:I[52317,["$2","$3","$4"],"OutletBoundary"]
+1d:C
+26:["$","script","script-0",{"src":"/_next/static/chunks/0670tizn14l5h.js","async":true,"nonce":"$undefined"}]
+27:["$","script","script-1",{"src":"/_next/static/chunks/44iw_zeyio5mj.js","async":true,"nonce":"$undefined"}]
+28:["$","$L31",null,{"children":["$","$2e",null,{"name":"Next.MetadataOutlet","children":"$@32"}]}]
+1b:"$b:0:1:d:r:props:children:1:props:serverProvidedParams:params"
+24:{}
+25:"$b:0:1:d:r:props:children:1:props:serverProvidedParams:params"
+2b:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#ffffff","media":"(prefers-color-scheme: light)"}],["$","meta","3",{"name":"theme-color","content":"#191919","media":"(prefers-color-scheme: dark)"}]]
+33:I[10407,["$2","$3","$4"],"IconMark"]
+2f:[["$","title","0",{"children":"FyndBiz 360"}],["$","meta","1",{"name":"description","content":"Projects, people and time for modern agencies."}],["$","link","2",{"rel":"icon","href":"/icon.svg?icon.1yl2px_6oj3fy.svg","sizes":"any","type":"image/svg+xml"}],["$","$L33","3",{}]]
+32:null
