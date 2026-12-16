@@ -29,8 +29,9 @@ if [ -n "$prefix" ]; then
 else
   # No registry configured: build the images here from the source checkout (needs backend/ and frontend/).
   echo "Deploying: images built on this server (IMAGE_PREFIX not set)"
-  "${compose[@]}" build
-  build_flag=
+  # migrate, worker and beat run the backend image: build each image once (parallel builds of one tag collide).
+  "${compose[@]}" build backend frontend
+  build_flag=--no-build
 fi
 # Back up the database before migrations touch it.
 "$(dirname "$0")/backup.sh" pre-deploy

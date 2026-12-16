@@ -25,6 +25,10 @@ Images are built by GitHub Actions, not on the server, so a deploy never compete
 
 1. **DNS.** Add an `A` record for the FyndBiz domain (for example `app.example.com`, or the apex and `www`)
    pointing at the server's IPv4 address. Wait until `dig +short app.example.com` returns it.
+   **No domain yet?** Use the server's IP address in place of the domain in every step below. The site is then
+   served on `http://<server-ip>` (plain HTTP: Let's Encrypt needs a domain), `init-env.sh` sets
+   `SECURE_COOKIES=false` so sign-in works over HTTP, and you switch to HTTPS later
+   ("Connecting a domain later").
 
 2. **Server.** From your machine, copy the setup folder and run it as root:
    ```bash
@@ -45,7 +49,7 @@ Images are built by GitHub Actions, not on the server, so a deploy never compete
    scp .env.example deploy/init-env.sh deploy@<server-ip>:/opt/fyndbiz/
    ssh deploy@<server-ip>
    cd /opt/fyndbiz && mkdir -p deploy && mv init-env.sh deploy/ && ./deploy/init-env.sh app.example.com
-   echo 'DEPLOY_OVERLAY=deploy/compose.hetzner.yml' >> .env
+   printf 'DEPLOY_OVERLAY=deploy/compose.hetzner.yml\nWEB_CONCURRENCY=2\nCELERY_CONCURRENCY=1\n' >> .env
    nano .env     # email/SMTP, Razorpay, Sentry as needed. ACME_EMAIL is not used here.
    ```
    **Save a copy of `.env` in your password manager** (it holds `FIELD_ENCRYPTION_KEY` and
@@ -65,7 +69,8 @@ Images are built by GitHub Actions, not on the server, so a deploy never compete
 
 6. **First deploy.** Push to `main`, or **Actions → Release → Run workflow**. The pipeline tests, builds the
    images, pushes them to GHCR, copies the stack files to `/opt/fyndbiz` and runs `./deploy/deploy.sh`. Then
-   create the first administrator:
+   create the first administrator (sign-in is by email; the account gets the Administrator role and must set up
+   two-factor authentication at first sign-in):
    ```bash
    ssh deploy@<server-ip>
    cd /opt/fyndbiz
@@ -80,10 +85,43 @@ Images are built by GitHub Actions, not on the server, so a deploy never compete
 
 ## Without GitHub Actions (build on the server)
 
-If you would rather not use the pipeline: `git clone` the repository into `/opt/fyndbiz` as `deploy`, do
-step 4 there without the `scp`, leave `IMAGE_PREFIX` unset, and run `./deploy/deploy.sh`. It builds the images
+If you would rather not use the pipeline: copy the repository into `/opt/fyndbiz` as `deploy` (`git clone`, or
+`rsync` of the tracked files), delete `docker-compose.override.yml` there (it is for local development and
+would publish port 3005 to the internet, past the firewall), do step 4 without the `scp`, leave `IMAGE_PREFIX`
+unset, and run `./deploy/deploy.sh`. It builds the images
 on the server. The Next.js build needs about 1.5 GB for a few minutes, so expect the other sites to slow down
 while it runs. Update later with `git pull && ./deploy/deploy.sh`.
+
+## Connecting a domain later
+
+1. Point the domain's `A` record at the server and wait until `dig +short app.example.com` returns its IP.
+2. As root: `sed -i 's/server_name .*;/server_name app.example.com;/' /etc/nginx/sites-available/fyndbiz`, then
+   `nginx -t && systemctl reload nginx` and
+   `certbot --nginx -d app.example.com --non-interactive --agree-tos -m <email> --redirect`.
+3. As `deploy`, in `/opt/fyndbiz/.env`: set `DOMAIN=app.example.com` and `APP_URL=https://app.example.com`, and
+   delete the `SECURE_COOKIES=false` line. Then `./deploy/deploy.sh`.
+4. In GitHub, update the `APP_URL` variable of the `production` environment.
+
+## Layout on the server
+
+| Path | What |
+|---|---|
+| `/opt/fyndbiz/` | owned by `deploy`: `docker-compose.yml`, `deploy/`, `.env` (mode 600), `backups/` |
+| `/etc/nginx/sites-available/fyndbiz` | the FyndBiz Nginx site; other sites have their own files |
+| `/var/log/nginx/fyndbiz.*.log` | FyndBiz access and error logs |
+| Docker volumes `fyndbiz_pgdata`, `fyndbiz_media`, `fyndbiz_redisdata` | database, uploads, Redis |
+
+## Security in place
+
+- Only Nginx listens publicly. PostgreSQL and Redis have no published port; the API and web app listen on
+  127.0.0.1 only. Containers run as unprivileged users, with memory limits.
+- `.env` holds random secrets and is readable only by `deploy`; the `deploy` user signs in with an SSH key only
+  (no password).
+- Nginx rate-limits sign-in, MFA, password reset and the Django admin login (10 a minute per IP) and the whole
+  API (20 a second per IP), refuses dotfiles, and sends security headers. Django adds its own throttles, Argon2
+  password hashing, account lockout and an append-only audit log.
+- Administrators must enrol in two-factor authentication at first sign-in.
+- Every deploy takes a database backup first; nightly backups keep 14 days.
 
 ## Everyday operations
 

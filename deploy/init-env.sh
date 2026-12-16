@@ -19,7 +19,11 @@ secret_key=$(rand_hex 32)
 fernet=$(fernet_key)
 db_password=$(rand_hex 24)
 domain=${1:-localhost}
-if [ "$domain" = localhost ]; then app_url=http://localhost:3005; else app_url="https://$domain"; fi
+is_ip=false
+[[ $domain =~ ^[0-9]+(\.[0-9]+){3}$ ]] && is_ip=true
+if [ "$domain" = localhost ]; then app_url=http://localhost:3005
+elif $is_ip; then app_url="http://$domain"   # no certificate for a bare IP: plain HTTP until a domain is connected
+else app_url="https://$domain"; fi
 
 umask 077
 sed -e "s|^DJANGO_SECRET_KEY=.*|DJANGO_SECRET_KEY=$secret_key|" \
@@ -29,6 +33,12 @@ sed -e "s|^DJANGO_SECRET_KEY=.*|DJANGO_SECRET_KEY=$secret_key|" \
     -e "s|^APP_URL=.*|APP_URL=$app_url|" \
     .env.example > .env
 
+if $is_ip; then
+  # Browsers drop Secure cookies over plain HTTP, so sign-in would not stick. Remove this line (and set the
+  # domain) once HTTPS is in place: docs/HETZNER.md, "Connecting a domain later".
+  printf '\n# Plain HTTP on an IP address: remove once the site has a domain and HTTPS.\nSECURE_COOKIES=false\n' >> .env
+fi
+
 echo "Wrote .env (DOMAIN=$domain, APP_URL=$app_url), readable only by you."
 echo "Back up FIELD_ENCRYPTION_KEY somewhere safe: without it, stored authenticator secrets cannot be read."
-[ "$domain" = localhost ] || echo "Production: also set ACME_EMAIL in .env."
+[ "$domain" = localhost ] || $is_ip || echo "Production: also set ACME_EMAIL in .env (Caddy setup only)."
