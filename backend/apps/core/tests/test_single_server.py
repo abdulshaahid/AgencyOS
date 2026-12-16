@@ -1,4 +1,4 @@
-"""Single-server hosting (PythonAnywhere): the inline scheduler and the static-export frontend view."""
+"""Single-server hosting: the inline scheduler and the static-export frontend view."""
 
 import tempfile
 from pathlib import Path

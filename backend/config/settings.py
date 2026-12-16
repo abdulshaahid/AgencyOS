@@ -137,7 +137,7 @@ DATABASES = {
     )
 }
 if DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3":
-    # Single-server hosting without PostgreSQL (e.g. PythonAnywhere free): DATABASE_URL=sqlite:////abs/path/db.sqlite3
+    # Single-server hosting without PostgreSQL : DATABASE_URL=sqlite:////abs/path/db.sqlite3
     # config.db.sqlite skips PostgreSQL-only indexes and backs the audit/ledger triggers. PostgreSQL remains the
     # recommended database: SQLite allows one writer at a time.
     DATABASES["default"]["ENGINE"] = "config.db.sqlite"
@@ -152,14 +152,14 @@ if REDIS_URL and not TESTING:
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL,
                           "KEY_PREFIX": "fb360"}}
 elif env("CACHE_DIR") and not TESTING:
-    # Single-server hosting without Redis (e.g. PythonAnywhere): a cache on disk is shared by every web worker
+    # Single-server hosting without Redis: a cache on disk is shared by every web worker
     # and survives reloads, so rate limits and the inline scheduler's run times hold.
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
                           "LOCATION": env("CACHE_DIR"), "KEY_PREFIX": "fb360"}}
 else:
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 
-# Hosts without a Celery worker and beat (e.g. PythonAnywhere free): run due periodic jobs inside web requests
+# Hosts without a Celery worker and beat: run due periodic jobs inside web requests
 # (apps.core.inline_scheduler). Use together with CELERY_TASK_ALWAYS_EAGER=true.
 INLINE_SCHEDULER = env_bool("INLINE_SCHEDULER", False)
 
@@ -212,7 +212,7 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Static export of the Next.js app (frontend: `pnpm build:static`), served by Django itself on hosts without
-# Node.js (e.g. PythonAnywhere). Absolute path to frontend/out; leave unset when Next.js runs as a server.
+# Node.js. Absolute path to frontend/out; leave unset when Next.js runs as a server.
 FRONTEND_DIR = env("FRONTEND_DIR")
 if FRONTEND_DIR:
     WHITENOISE_ROOT = FRONTEND_DIR  # exact files: /_next/static/…, icons, router payloads

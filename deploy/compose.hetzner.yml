@@ -1,0 +1,37 @@
+# Production on a server that already runs other sites behind the host's own Nginx (the Hetzner server, which
+# also hosts another site). Used instead of deploy/compose.prod.yml: no Caddy, because Nginx already owns ports
+# 80 and 443 and Certbot issues the certificate. Select it in .env:
+#     DEPLOY_OVERLAY=deploy/compose.hetzner.yml
+# then deploy/deploy.sh, backup.sh and restore.sh use it. See docs/HETZNER.md.
+#
+# The API and the web app are published on 127.0.0.1 only; Nginx (deploy/hetzner/nginx-fyndbiz.conf) proxies to
+# them. Ports 8010 and 3010 stay clear of the other site's 3000.
+#
+# Memory limits keep the whole stack under ~2.3 GB on a 4 GB server, so one runaway container cannot starve
+# the other site. Raise them on a bigger server.
+services:
+  db:
+    mem_limit: 512m
+
+  redis:
+    mem_limit: 128m
+
+  migrate:
+    mem_limit: 384m
+
+  backend:
+    ports: ["127.0.0.1:8010:8000"]
+    environment:
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+    mem_limit: 640m
+
+  worker:
+    command: ["celery", "-A", "config", "worker", "--loglevel=INFO", "--concurrency=${CELERY_CONCURRENCY:-1}"]
+    mem_limit: 448m
+
+  beat:
+    mem_limit: 192m
+
+  frontend:
+    ports: ["127.0.0.1:3010:3005"]
+    mem_limit: 384m

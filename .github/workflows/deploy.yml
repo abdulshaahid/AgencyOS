@@ -36,14 +36,6 @@ jobs:
     if: ${{ !inputs.image_tag }}
     uses: ./.github/workflows/ci.yml
 
-  pythonanywhere-frontend:
-    # Static frontend for single-server hosting (docs/PYTHONANYWHERE.md), published after CI passes on main.
-    needs: ci
-    if: github.ref == 'refs/heads/main'
-    permissions:
-      contents: write
-    uses: ./.github/workflows/pythonanywhere-frontend.yml
-
   publish:
     name: Build and push images
     needs: ci
@@ -139,7 +131,7 @@ jobs:
         run: |
           ssh prod "mkdir -p '$DEPLOY_PATH/deploy'"
           scp docker-compose.yml .env.example prod:"$DEPLOY_PATH/"
-          scp deploy/compose.prod.yml deploy/Caddyfile deploy/*.sh prod:"$DEPLOY_PATH/deploy/"
+          scp deploy/compose.prod.yml deploy/compose.hetzner.yml deploy/Caddyfile deploy/*.sh prod:"$DEPLOY_PATH/deploy/"
       - name: Deploy ${{ env.TAG }}
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}

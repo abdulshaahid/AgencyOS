@@ -1,5 +1,5 @@
-"""Run Celery beat's periodic jobs inside web requests, for hosts with no worker or scheduler process
-(e.g. PythonAnywhere's free plan). Enabled with INLINE_SCHEDULER=true; with Celery beat running, leave it off.
+"""Run Celery beat's periodic jobs inside web requests, for hosts with no worker or scheduler
+process. Enabled with INLINE_SCHEDULER=true; with Celery beat running, leave it off.
 
 At most once a minute, after an API request, every job in CELERY_BEAT_SCHEDULE whose schedule is due runs
 synchronously. Run times live in the cache (use CACHE_DIR so every web worker shares them), and a cache lock

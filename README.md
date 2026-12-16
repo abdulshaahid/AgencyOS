@@ -83,8 +83,8 @@ audit, and a full Docker stack smoke test). Every push to `main` builds the imag
 Container Registry and deploys them to the production server behind Caddy (automatic HTTPS). Server setup,
 secrets, backups and rollbacks: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
-To host it for free on PythonAnywhere (SQLite, with the frontend served by Django), see
-[`docs/PYTHONANYWHERE.md`](docs/PYTHONANYWHERE.md).
+To host it on a server that already runs other sites behind Nginx (for example the Hetzner server), see
+[`docs/HETZNER.md`](docs/HETZNER.md).
 
 ## Demo accounts
 

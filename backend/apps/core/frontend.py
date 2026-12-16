@@ -1,6 +1,6 @@
 """Serve the statically exported Next.js app (``pnpm build:static`` → frontend/out) from Django.
 
-Used on hosts that run only Python, such as PythonAnywhere, where no Node.js server is available. Enabled by
+Used on hosts that run only Python, where no Node.js server is available. Enabled by
 setting FRONTEND_DIR to the export folder; with a Node.js frontend (Docker, Vercel) this module is unused.
 
 * Exact files (``/_next/static/…``, ``/icon.svg``, ``/projects.txt``) are served by WhiteNoise before Django's URL

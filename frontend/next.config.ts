@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const BACKEND_URL = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
 
 /** NEXT_OUTPUT=export builds plain static files (out/) that Django serves itself, for hosts that run only
- *  Python (e.g. PythonAnywhere). See `pnpm build:static` and backend apps/core/frontend.py. */
+ *  Python. See `pnpm build:static` and backend apps/core/frontend.py. */
 const staticExport = process.env.NEXT_OUTPUT === "export";
 
 const nextConfig: NextConfig = staticExport

@@ -13,22 +13,21 @@ stamp=$(date +%Y%m%d-%H%M%S)
 mkdir -p backups
 chmod 700 backups
 
-files=(-f docker-compose.yml)
-[ -f deploy/compose.prod.yml ] && [ "${LOCAL:-}" != 1 ] && files+=(-f deploy/compose.prod.yml)
+source deploy/lib.sh   # sets compose=(docker compose -f … -f <overlay>)
 
-if ! docker compose "${files[@]}" ps --status running db | grep -q db; then
+if ! "${compose[@]}" ps --status running db | grep -q db; then
   echo "Database container is not running; nothing to back up yet."
   exit 0
 fi
 
 db_file="backups/db-$stamp-$label.sql.gz"
-docker compose "${files[@]}" exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --clean --if-exists' \
+"${compose[@]}" exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --clean --if-exists' \
   | gzip > "$db_file"
 echo "Database: $db_file ($(du -h "$db_file" | cut -f1))"
 
 media_file="backups/media-$stamp-$label.tar.gz"
-if docker compose "${files[@]}" ps --status running backend | grep -q backend; then
-  docker compose "${files[@]}" exec -T backend tar -C /data -czf - media > "$media_file"
+if "${compose[@]}" ps --status running backend | grep -q backend; then
+  "${compose[@]}" exec -T backend tar -C /data -czf - media > "$media_file"
   echo "Uploads:  $media_file ($(du -h "$media_file" | cut -f1))"
 fi
 

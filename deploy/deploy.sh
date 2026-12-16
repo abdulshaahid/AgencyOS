@@ -17,16 +17,25 @@ if [ $# -ge 1 ]; then
   fi
 fi
 
-compose=(docker compose -f docker-compose.yml -f deploy/compose.prod.yml)
+source deploy/lib.sh   # sets compose=(docker compose -f docker-compose.yml -f <DEPLOY_OVERLAY>)
+echo "Compose files: ${compose[*]:2}"
 previous=$(docker inspect --format '{{.Config.Image}}' fyndbiz-backend-1 2>/dev/null || echo none)
 echo "Currently running: $previous"
-echo "Deploying: $(grep '^IMAGE_PREFIX=' .env | cut -d= -f2)/*:$(grep '^IMAGE_TAG=' .env | cut -d= -f2)"
-
-"${compose[@]}" pull --quiet
+prefix=$(grep -s '^IMAGE_PREFIX=' .env | tail -1 | cut -d= -f2- || true)
+if [ -n "$prefix" ]; then
+  echo "Deploying: $prefix/*:$(grep '^IMAGE_TAG=' .env | cut -d= -f2)"
+  "${compose[@]}" pull --quiet
+  build_flag=--no-build
+else
+  # No registry configured: build the images here from the source checkout (needs backend/ and frontend/).
+  echo "Deploying: images built on this server (IMAGE_PREFIX not set)"
+  "${compose[@]}" build
+  build_flag=
+fi
 # Back up the database before migrations touch it.
 "$(dirname "$0")/backup.sh" pre-deploy
 # --wait returns once every service is healthy (and fails if one is not); migrate runs first.
-"${compose[@]}" up -d --no-build --remove-orphans --wait --wait-timeout 300
+"${compose[@]}" up -d $build_flag --remove-orphans --wait --wait-timeout 300
 
 echo "Deployed. Health:"
 "${compose[@]}" exec -T backend python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8000/api/health/ready', timeout=10).read().decode())"

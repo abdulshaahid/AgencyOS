@@ -29,6 +29,9 @@ Protect `main` in **Settings → Branches**: require the `CI` checks to pass and
 
 Any Linux server with Docker Engine 24+ and the Compose plugin (2.24+). 2 CPU / 4 GB RAM is enough to start.
 
+Server already running other sites behind its own Nginx (ports 80/443 taken)? Follow
+[`HETZNER.md`](HETZNER.md) instead: same pipeline, Nginx + Certbot in place of Caddy.
+
 1. **DNS:** point the domain (for example `app.example.com`) at the server. Open ports 80 and 443; keep 22 for SSH.
 2. **Deploy user** with Docker access and an SSH key that GitHub Actions will use:
    ```bash

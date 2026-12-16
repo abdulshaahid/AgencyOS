@@ -9,17 +9,16 @@ db_file=${1:?usage: restore.sh <db-backup.sql.gz> [media-backup.tar.gz]}
 media_file=${2:-}
 [ -f "$db_file" ] || { echo "No such file: $db_file" >&2; exit 1; }
 
-files=(-f docker-compose.yml)
-[ -f deploy/compose.prod.yml ] && [ "${LOCAL:-}" != 1 ] && files+=(-f deploy/compose.prod.yml)
+source deploy/lib.sh   # sets compose=(docker compose -f … -f <overlay>)
 
 read -r -p "Replace the current database with $db_file? Type 'restore' to continue: " answer
 [ "$answer" = restore ] || { echo "Cancelled."; exit 1; }
 
 ./deploy/backup.sh pre-restore
-docker compose "${files[@]}" stop backend worker beat
-gunzip -c "$db_file" | docker compose "${files[@]}" exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -q -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+"${compose[@]}" stop backend worker beat
+gunzip -c "$db_file" | "${compose[@]}" exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -q -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 if [ -n "$media_file" ]; then
-  docker compose "${files[@]}" run --rm --no-deps -T backend sh -c 'rm -rf /data/media/* && tar -C /data -xzf -' < "$media_file"
+  "${compose[@]}" run --rm --no-deps -T backend sh -c 'rm -rf /data/media/* && tar -C /data -xzf -' < "$media_file"
 fi
-docker compose "${files[@]}" up -d --no-build --wait
+"${compose[@]}" up -d --wait
 echo "Restored."

@@ -1,4 +1,4 @@
-"""SQLite backend for single-server hosting without PostgreSQL (e.g. PythonAnywhere's free plan).
+"""SQLite backend for single-server hosting without PostgreSQL.
 
 PostgreSQL stays the primary database. This backend only papers over what SQLite lacks:
 
