@@ -98,8 +98,10 @@ while it runs. Update later with `git pull && ./deploy/deploy.sh`.
 2. As root: `sed -i 's/server_name .*;/server_name app.example.com;/' /etc/nginx/sites-available/fyndbiz`, then
    `nginx -t && systemctl reload nginx` and
    `certbot --nginx -d app.example.com --non-interactive --agree-tos -m <email> --redirect`.
-3. As `deploy`, in `/opt/fyndbiz/.env`: set `DOMAIN=app.example.com` and `APP_URL=https://app.example.com`, and
-   delete the `SECURE_COOKIES=false` line. Then `./deploy/deploy.sh`.
+   Optionally send the bare IP to the domain: append to that file a server block with `listen 80;`,
+   `server_name <server-ip>;` and `return 301 https://app.example.com$request_uri;`.
+3. As `deploy`, in `/opt/fyndbiz/.env`: set `DOMAIN=app.example.com` and `APP_URL=https://app.example.com`,
+   delete the `SECURE_COOKIES=false` line, and add `SECURE_HSTS_SECONDS=31536000`. Then `./deploy/deploy.sh`.
 4. In GitHub, update the `APP_URL` variable of the `production` environment.
 
 ## Layout on the server
