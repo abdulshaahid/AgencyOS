@@ -1,6 +1,8 @@
 """Populate a realistic FyndBiz Global demo workspace with data for every role.
 
-Usage: python manage.py seed_demo [--reset]
+Usage: python manage.py seed_demo [--reset] [--light]
+
+--light keeps two weeks of attendance, time and timesheet history instead of six (a smaller demo database).
 
 Demo logins (password ``Agency@2026``):
     admin@agencyos.dev    Administrator          — everything, including roles, settings and the audit log
@@ -55,6 +57,7 @@ from apps.core import demo_stage1, demo_stage2, demo_stage3, demo_stage4, demo_s
 
 PASSWORD = "Agency@2026"
 HISTORY_DAYS = 42  # six weeks of attendance and time
+LIGHT_HISTORY_DAYS = 14  # --light: two weeks
 
 # SRS §2.2. code, name, kind, description, business units [(code, name, kind)]
 DEPARTMENTS = [
@@ -261,10 +264,13 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--reset", action="store_true", help="Delete existing data first")
+        parser.add_argument("--light", action="store_true",
+                            help=f"Only {LIGHT_HISTORY_DAYS} days of attendance and time history (smaller database)")
 
     @transaction.atomic
-    def handle(self, *args, reset=False, **opts):
+    def handle(self, *args, reset=False, light=False, **opts):
         self.rnd = rnd = random.Random(42)
+        self.history_days = LIGHT_HISTORY_DAYS if light else HISTORY_DAYS
         with allow_purge():  # the audit log is append-only; seeding backdates and resets it
             self._handle(rnd, reset)
 
@@ -618,7 +624,7 @@ class Command(BaseCommand):
         # The demo logins start "not checked in" so the check-in flow can be tried.
         not_in_today = {u[h].pk for h in ("admin", "hr", "arjun", "sara", "rahul", "leela")} | {u["kiran"].pk}
         for person in people:
-            for back in range(HISTORY_DAYS):
+            for back in range(self.history_days):
                 day = today - timedelta(days=back)
                 if day.weekday() >= 5 or day in on_leave.get(person.pk, ()):
                     continue
@@ -663,7 +669,7 @@ class Command(BaseCommand):
             daily = {Role.ADMIN: (60, 150), Role.MANAGER: (180, 330)}.get(role_of(person), (360, 480))
             if person.weekly_capacity_hours <= 20:
                 daily = (180, 240)
-            for back in range(1, HISTORY_DAYS):
+            for back in range(1, self.history_days):
                 day = today - timedelta(days=back)
                 if day.weekday() >= 5 or day in on_leave.get(person.pk, ()):
                     continue
@@ -682,7 +688,7 @@ class Command(BaseCommand):
                     remaining -= m
             # Timesheets: older weeks approved; last week mostly awaiting approval; one returned.
             approver = person.manager if person.manager and role_of(person.manager) in (Role.MANAGER, Role.ADMIN) else u["admin"]
-            for w in range(1, 6):
+            for w in range(1, min(6, self.history_days // 7 + 1)):
                 ws = this_week - timedelta(weeks=w)
                 if w > 2:
                     st = Timesheet.Status.APPROVED

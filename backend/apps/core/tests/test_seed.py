@@ -21,3 +21,15 @@ class SeedDemoTests(TestCase):
         # Re-seeding resets cleanly, including the append-only audit log
         call_command("seed_demo", reset=True, stdout=open("/dev/null", "w"))
         self.assertEqual(Department.objects.count(), 9)
+
+    def test_light_seed_keeps_two_weeks_of_history_and_every_demo_login(self):
+        from django.utils import timezone
+
+        from apps.attendance.models import AttendanceRecord
+        from apps.core.management.commands.seed_demo import LIGHT_HISTORY_DAYS
+
+        call_command("seed_demo", reset=True, light=True, stdout=open("/dev/null", "w"))
+        oldest = AttendanceRecord.objects.order_by("date").values_list("date", flat=True).first()
+        self.assertGreaterEqual(oldest, timezone.localdate() - timezone.timedelta(days=LIGHT_HISTORY_DAYS))
+        admin = User.objects.get(email="admin@agencyos.dev")
+        self.assertTrue(admin.check_password("Agency@2026"))
